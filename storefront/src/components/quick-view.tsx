@@ -4,8 +4,9 @@ import Link from "next/link";
 import { createContext, useContext, useState, type ReactNode } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { ChevronRight, X } from "lucide-react";
-import { messages, type CatalogProduct, type Locale } from "@/lib/content";
-import { variantLabel } from "@/lib/products";
+import { connectionKind, isRtl, messages, type CatalogProduct, type Locale } from "@/lib/content";
+import { dimensionsText, variantLabel } from "@/lib/products";
+import { TechDrawing } from "./tech-drawing";
 import { Photo } from "./media";
 import { AddToQuote } from "./basket";
 import { quickFacts } from "./catalog";
@@ -34,8 +35,9 @@ export function RangePreview({ locale }: { locale: Locale }) {
   if (!product) return null;
   // Portrait scenes show the whole radiator in a card over the room; the facts are the ones on the model's own card.
   const facts = quickFacts(product);
-  return <span className={`range-preview${on ? " on" : ""}`} aria-hidden="true">
-    <Photo key={product.id} src={product.image} alt="" sizes="(max-width: 921px) 40vw, 240px" />
+  const drawn = product.variants.find(variant => variant.dimensions[0] > 0 && variant.dimensions[1] > 0);
+  return <span className={`range-preview${on ? " on" : ""}${product.image ? "" : " drawn"}`} aria-hidden="true">
+    {product.image ? <Photo key={product.id} src={product.image} alt="" sizes="(max-width: 921px) 40vw, 240px" /> : drawn && <TechDrawing key={product.id} locale={locale} product={product} variant={drawn} kind={connectionKind(product)} />}
     <span className="range-preview-caption"><bdi>{product.title[locale]}</bdi>{facts && facts.split(" · ").map(fact => <small key={fact} dir="ltr">{fact}</small>)}</span>
   </span>;
 }
@@ -62,7 +64,7 @@ export function ModelChips({ locale, label, models }: { locale: Locale; label: s
     <Dialog.Root open={open !== null} onOpenChange={value => { if (!value) setOpen(null); }}>
       <Dialog.Portal>
         <Dialog.Overlay className="quick-overlay" />
-        <Dialog.Content className="quick-view" dir={locale === "ar" ? "rtl" : "ltr"} aria-describedby={undefined} onCloseAutoFocus={() => preview?.(null)}>
+        <Dialog.Content className="quick-view" dir={isRtl(locale) ? "rtl" : "ltr"} aria-describedby={undefined} onCloseAutoFocus={() => preview?.(null)}>
           {open && <QuickView key={open.id} locale={locale} product={open} />}
           <Dialog.Close asChild><button type="button" className="quick-close icon-button" aria-label={messages[locale].close}><X size={22} /></button></Dialog.Close>
         </Dialog.Content>
@@ -76,8 +78,10 @@ function QuickView({ locale, product }: { locale: Locale; product: CatalogProduc
   const [variantId, setVariantId] = useState(product.variants[0]?.id ?? "");
   const variant = product.variants.find(item => item.id === variantId) ?? product.variants[0];
   const power = product.category === "eclat" ? variant?.resistance : variant?.thermalPower;
+  // An article EDDFA has not photographed yet (EDEN 150) is shown by its drawing.
+  const drawable = variant && variant.dimensions[0] > 0 && variant.dimensions[1] > 0;
   return <div className="quick-grid">
-    <div className="quick-photo"><Photo src={product.image} alt={product.title[locale]} sizes="(max-width: 921px) 90vw, 420px" /></div>
+    <div className={`quick-photo${product.image ? "" : " drawn"}`}>{product.image ? <Photo src={product.image} alt={product.title[locale]} sizes="(max-width: 921px) 90vw, 420px" /> : drawable && <TechDrawing locale={locale} product={product} variant={variant} kind={connectionKind(product)} />}</div>
     <div className="quick-copy">
       <Dialog.Title className="quick-title"><bdi>{product.title[locale]}</bdi></Dialog.Title>
       <p>{product.description[locale]}</p>
@@ -87,7 +91,8 @@ function QuickView({ locale, product }: { locale: Locale; product: CatalogProduc
         </label>)}</div>
       </fieldset>}
       {variant && <dl className="quick-specs" key={variant.id}>
-        {variant.dimensions[0] > 0 && <div><dt>{t.dimensions}</dt><dd dir="ltr">{variant.dimensions.join(" × ")} mm</dd></div>}
+        {variant.dimensions[0] > 0 && <div><dt>{variant.dimensions.every(value => value > 0) && (product.category === "eden" || product.category === "eclat") ? t.dimensions : t.dimensionsPlain}</dt><dd dir="ltr">{dimensionsText(variant)}</dd></div>}
+        {variant.centres !== undefined && <div><dt>{t.centres}</dt><dd dir="ltr">{variant.centres} mm</dd></div>}
         {power ? <div><dt>{product.category === "eclat" ? t.resistance : t.thermalPower}</dt><dd dir="ltr">{power} W</dd></div> : null}
       </dl>}
       <div className="quick-actions">

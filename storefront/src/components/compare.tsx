@@ -2,19 +2,21 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { asset, messages, type Locale } from "@/lib/content";
+import { asset, isRtl, messages, type Locale } from "@/lib/content";
 import { Photo } from "./media";
 import { Lines } from "./lines";
 import { Emblem } from "./emblem";
 
 // « Le même mur. Avec un EDEN 80. »: the same bathroom without a towel radiator and with the black EDEN 80, one over
-// the other, and a handle the visitor drags (or moves with the arrow keys) to compare. When it first comes into view,
+// the other, and a handle the visitor drags (or moves with the arrow keys) to compare. Since the client's notes of
+// 18 December 2026 the two pictures differ in mood too: with the radiator the room is lighter and warmer, without it
+// cold and without atmosphere (graded from the same two pictures, see ASSET-PROVENANCE.md). When it first comes into view,
 // the handle shows once how it moves; visitors who ask for reduced motion get it still.
 const clamp = (value: number) => Math.min(100, Math.max(0, value));
 
 export function BeforeAfter({ locale }: { locale: Locale }) {
   const t = messages[locale];
-  const rtl = locale === "ar";
+  const rtl = isRtl(locale);
   const frame = useRef<HTMLDivElement>(null);
   const [position, setPosition] = useState(50);
   const [hint, setHint] = useState(false);
@@ -58,8 +60,8 @@ export function BeforeAfter({ locale }: { locale: Locale }) {
       onPointerMove={event => { if (dragging.current) fromPointer(event.clientX); }}
       onPointerUp={() => { dragging.current = false; }}
       onPointerCancel={() => { dragging.current = false; }}>
-      <div className="compare-after"><Photo src={asset("scene-eden-80-after")} alt={t.afterAlt} sizes="(max-width: 921px) 100vw, 1200px" /></div>
-      <div className="compare-before"><Photo src={asset("scene-eden-80-before")} alt={t.beforeAlt} sizes="(max-width: 921px) 100vw, 1200px" /></div>
+      <div className="compare-after"><Photo src={asset("scene-eden-80-after-chaud")} alt={t.afterAlt} sizes="(max-width: 921px) 100vw, 1200px" /></div>
+      <div className="compare-before"><Photo src={asset("scene-eden-80-before-froid")} alt={t.beforeAlt} sizes="(max-width: 921px) 100vw, 1200px" /></div>
       <span className="compare-label before" aria-hidden="true">{t.beforeLabel}</span>
       <span className="compare-label after" aria-hidden="true"><bdi>{t.afterLabel}</bdi></span>
       <span className="compare-line" aria-hidden="true"><span className="compare-handle"><ChevronLeft size={18} /><ChevronRight size={18} /></span></span>

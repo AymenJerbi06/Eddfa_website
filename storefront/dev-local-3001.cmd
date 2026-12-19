@@ -1,9 +1,11 @@
 @echo off
-title EDDFA storefront (live preview) - http://127.0.0.1:3001
+title EDDFA site preview - http://127.0.0.1:3001/fr
 cd /d "%~dp0"
-set EDDFA_DEMO_MODE=true
-echo EDDFA storefront, presentation mode, with live reload.
-echo Open http://127.0.0.1:3001/fr  -  close this window to stop the preview.
-echo Server log: dev-3001.log
-call npm run dev -- --port 3001 > dev-3001.log 2>&1
+where node >nul 2>nul || (echo Node.js is not installed on this computer. Install the LTS version from nodejs.org, then run this again. & pause & exit /b 1)
+if not exist node_modules\next\package.json (echo Installing the site's packages, this takes a minute... & call npm install)
+echo EDDFA site, presentation mode, with live reload.
+echo The site opens in your browser at http://127.0.0.1:3001/fr as soon as it is ready.
+echo Close this window to stop the preview. Its messages are also saved in dev-3001.log.
+echo.
+node scripts\dev-preview.mjs
 pause

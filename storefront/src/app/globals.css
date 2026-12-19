@@ -89,7 +89,9 @@ address { font-style: normal; }
 .hero-content { width: min(1080px, calc(100% - var(--gutter))); padding-block: 120px 60px; color: var(--graphite); }
 .hero h1 { max-width: 660px; font-weight: 500; margin-bottom: 6px; }
 .hero-brand { display: block; font-weight: 700; }
-.hero-content p { color: rgb(35 37 38 / 84%); max-width: 1080px; font-size: 16px; margin-bottom: 36px; }
+/* The line under the title wraps under it (the user, 18 December 2026: the article in focus): at full width it ran
+   into the article on the right. */
+.hero-content p { color: rgb(35 37 38 / 84%); max-width: min(560px, 44vw); font-size: 16px; margin-bottom: 36px; }
 .hero-next { position: absolute; bottom: 18px; inset-inline: 0; display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--graphite); font-size: 11px; }
 .hero-next:hover { color: var(--brass-deep); }
 /* The first section in the marble's own light (the user, 26 November 2026: the white words were hard to read on the
@@ -101,7 +103,9 @@ address { font-style: normal; }
 .hero-actions { display: inline-grid; gap: 12px; }
 .hero .pill-button.light { border-color: var(--graphite); background: var(--graphite); color: var(--on-dark); }
 .hero .pill-button.light:hover { border-color: var(--graphite-3); background: var(--graphite-3); color: var(--on-dark); }
-.hero .pill-button.hero-products { border-color: var(--graphite); background: transparent; color: var(--graphite); }
+/* Over the real rooms behind the words (a garage shelf, a washing machine: 18 December 2026, night), the outlined button
+   keeps its words readable on a frosted marble backing; on the veil it looks as before. */
+.hero .pill-button.hero-products { border-color: var(--graphite); background: rgb(242 241 239 / 74%); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); color: var(--graphite); }
 .hero .pill-button.hero-products:hover { border-color: var(--graphite); background: var(--graphite); color: var(--on-dark); }
 /* The cue at the bottom of the first section asks for the scroll (client request, 25 November 2026): « Fabricant
    tunisien » over a thin rail where a light runs down, like the light along the aluminium tubes, and an arrow in a thin
@@ -364,7 +368,15 @@ address { font-style: normal; }
      readable there. */
   .hero-next > span:first-child { text-shadow: 0 0 4px rgb(242 241 239 / 95%), 0 0 10px rgb(242 241 239 / 85%), 0 0 18px rgb(242 241 239 / 60%); }
   .cue-ring { width: 30px; height: 30px; transform: translateY(calc(var(--cue) * 12px)); }
-  .hero-poster { inset: auto; top: 18.7%; left: 50%; width: auto; min-width: 100%; height: 102%; aspect-ratio: 1080 / 1910; translate: -50% 0; object-fit: cover; object-position: 50% 62%; -webkit-mask-image: linear-gradient(180deg, transparent, black 8%); mask-image: linear-gradient(180deg, transparent, black 8%); }
+  /* Each phone picture fills the whole first section, held by its bottom edge (the user, 18 December 2026: « make sure
+     that the photos focus on the products… not too zoomed in and not too far… especially… the mobile version »). Every
+     phone picture puts its article on the right third, between about 52 % and 84 % of its height, with plain wall above
+     and to the left: on any phone the article then stands whole beside or under the buttons, above « Fabricant
+     tunisien ». The picture is as wide as the screen, or as tall as the section when the screen is taller than it. */
+  .hero-poster { inset: auto; bottom: 0; right: 0; width: auto; min-width: 100%; height: max(100%, calc(100vw * 1910 / 1080)); aspect-ratio: 1080 / 1910; object-fit: cover; object-position: 100% 100%; }
+  /* The article stands on the picture's right (on its left in Arabic): on a tall phone, where the picture is wider than
+     the screen, the extra width is cut on the plain-wall side, never on the article's. */
+  [dir="rtl"] .hero-poster { right: auto; left: 0; object-position: 0 100%; }
   .about-grid, .commitment-grid, .product-detail-grid, .contact-grid { grid-template-columns: 1fr; gap: 32px; }
   .about-photo { height: auto; aspect-ratio: 1.08; border-radius: 16px; }
   .about-copy h2 { font-size: 32px; }
@@ -419,6 +431,16 @@ address { font-style: normal; }
   .gallery-close { top: -43px; inset-inline-end: 0; }
   .lightbox-controls { gap: 10px; font-size: 13px; }
 }
+/* Tablets held upright get the phones' upright picture (the user, 18 December 2026: the article in focus, « especially
+   … the mobile version »): the wide one would put the article in the middle, behind the words. The words keep to the
+   start half, the veil runs behind them only, and the article stands whole on the other side, above the cue. */
+@media (min-width: 641px) and (max-width: 921px) and (orientation: portrait) {
+  .hero { overflow: clip; }
+  .hero-poster { inset: auto; bottom: 0; right: 0; width: auto; min-width: 100%; height: max(100%, calc(100vw * 1910 / 1080)); aspect-ratio: 1080 / 1910; object-fit: cover; object-position: 100% 100%; }
+  [dir="rtl"] .hero-poster { right: auto; left: 0; object-position: 0 100%; }
+  .hero h1, .hero-content p { max-width: 54%; }
+  .hero-shade { background: linear-gradient(90deg, rgb(242 241 239 / 82%) 0%, rgb(242 241 239 / 70%) 46%, rgb(242 241 239 / 0%) 64%); }
+}
 @media (max-width: 380px) {
   .hero h1 { font-size: 28px; }
   .catalog-grid { grid-template-columns: 1fr; }
@@ -443,3 +465,34 @@ address { font-style: normal; }
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
   .section-reveal[data-visible="false"] { opacity: 1; transform: none; }
 }
+
+/* The first section's loop (the client's notes, 18 December 2026: « tous les articles en boucle. Chaque image reste
+   5 secondes »). Every picture is placed exactly like the first section's photo; the next one fades in over the last.
+   The words, the buttons and the cue keep their place. The loop is background only (the user, 18 December 2026,
+   evening: no bar, no pause button, no name over it). Pictures with writing on the article (ELAN) are never
+   mirrored: Arabic gets its own picture. Here and not in layers.css or signature.css, which leave the first section
+   alone. */
+.hero-slides { position: absolute; inset: 0; z-index: -3; overflow: hidden; }
+.hero-slides .hero-poster { opacity: 0; transition: opacity 1.6s ease; }
+.hero-slides .hero-poster.is-shown { opacity: 1; }
+/* The slides with writing have their own Arabic picture, the article on its left: framed from that side. */
+[dir="rtl"] .hero-poster:is(.keep-text, .is-rtl-cut) { scale: none; object-position: 15% center; }
+/* The timer of the loop (the user, 18 December 2026, late evening: « a bar timer thing… on a small part… be creative »,
+   then « more integrated into the first section »): a row of brass segments right above the two buttons and exactly as
+   wide as them, one per article, in the margin under the words (nothing moves). The segment of the picture on screen
+   fills with heat in exactly its five seconds (linear, like a clock), then glows once and stays warm; the next one takes
+   over. When the loop starts again the last one glows and they cool down one after the other, the last first. No box,
+   button or words; nothing for visitors who ask for less motion (the loop does not run for them). */
+.hero-actions { position: relative; }
+.hero-timer { position: absolute; inset-inline: 0; bottom: calc(100% + 16px); display: flex; gap: 5px; pointer-events: none; }
+.hero-timer-tube { position: relative; flex: 1; height: 3px; border-radius: 3px; background: rgb(35 37 38 / 15%); }
+.hero-timer-heat { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(90deg, var(--brass-deep), var(--brass)); transform: scaleX(0); transform-origin: left center; transition: transform 0.55s cubic-bezier(0.22, 0.68, 0.2, 1) calc(var(--i, 0) * 60ms); }
+[dir="rtl"] .hero-timer-heat { background: linear-gradient(270deg, var(--brass-deep), var(--brass)); transform-origin: right center; }
+.hero-timer-tube.is-warm .hero-timer-heat { transform: none; transition: none; animation: hero-timer-glow 0.9s ease-out; }
+.hero-timer.is-running .hero-timer-tube.is-now .hero-timer-heat { transition: none; animation: hero-timer-heat var(--slide-ms, 5s) linear both; }
+@keyframes hero-timer-heat { from { transform: scaleX(0); } to { transform: none; } }
+@keyframes hero-timer-glow { 0% { box-shadow: 0 0 0 0 rgb(201 169 110 / 0%); scale: 1 1; } 25% { box-shadow: 0 0 8px 1px rgb(201 169 110 / 85%); scale: 1.04 1.7; } 100% { box-shadow: 0 0 0 0 rgb(201 169 110 / 0%); scale: 1 1; } }
+@media (max-width: 640px) {
+  .hero-timer { bottom: calc(100% + 13px); gap: 4px; }
+}
+@media (prefers-reduced-motion: reduce) { .hero-slides .hero-poster { transition: none; } }

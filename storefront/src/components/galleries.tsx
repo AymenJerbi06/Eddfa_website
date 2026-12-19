@@ -89,15 +89,19 @@ export function GalleryGrid({ locale }: { locale: Locale }) {
     if (page.startViewTransition && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) page.startViewTransition(() => flushSync(apply));
     else apply();
   };
-  const views: [PhotoView, string][] = [["all", t.all], ["eden", "EDEN"], ["eclat", "ECLAT"]];
+  // One choice per range that has photos (EXTRA, EOLE and ELAN joined on 18 December 2026); the finish choice only where
+  // the chosen range comes in black and white.
+  const ranges: Inspiration["range"][] = ["eden", "eclat", "extra", "eole", "elan", "eclipse"];
+  const views: [PhotoView, string][] = [["all", t.all], ...ranges.filter(range => inspirations.some(photo => photo.range === range)).map(range => [range, range.toUpperCase()] as [PhotoView, string])];
   const finishes: [Finish, string][] = [["noir", t.black], ["blanc", t.white]];
+  const finishable = inspirations.some(photo => (view === "all" || photo.range === view) && photo.category === "blanc") && inspirations.some(photo => (view === "all" || photo.range === view) && photo.category === "noir");
   return <>
     <div className="mosaic-bar">
       <fieldset className="segmented mosaic-views" style={{ "--index": views.findIndex(([key]) => key === view), "--count": views.length } as React.CSSProperties}>
         <legend className="sr-only">{t.rangesNav}</legend>
-        <div className="segmented-track"><SegmentedThumb index={views.findIndex(([key]) => key === view)} />{views.map(([key, label]) => <label key={key} className={view === key ? "active" : undefined}><input type="radio" name={`${id}-view`} value={key} checked={view === key} onChange={() => change(() => setView(key))} /><span>{label}</span></label>)}</div>
+        <div className="segmented-track"><SegmentedThumb index={views.findIndex(([key]) => key === view)} />{views.map(([key, label]) => <label key={key} className={view === key ? "active" : undefined}><input type="radio" name={`${id}-view`} value={key} checked={view === key} onChange={() => change(() => { setView(key); if (finish && !inspirations.some(photo => (key === "all" || photo.range === key) && photo.category === finish)) setFinish(null); })} /><span>{label}</span></label>)}</div>
       </fieldset>
-      <div className="mosaic-finish" role="group" aria-label={t.finish}>{finishes.map(([key, label]) => <button key={key} type="button" className={`finish-dot ${key}`} aria-pressed={finish === key} onClick={() => change(() => setFinish(finish === key ? null : key))}><span aria-hidden="true" />{label}</button>)}</div>
+      {finishable && <div className="mosaic-finish" role="group" aria-label={t.finish}>{finishes.map(([key, label]) => <button key={key} type="button" className={`finish-dot ${key}`} aria-pressed={finish === key} onClick={() => change(() => setFinish(finish === key ? null : key))}><span aria-hidden="true" />{label}</button>)}</div>}
       <bdi className="mosaic-count" dir="ltr" aria-hidden="true">{`${shown.length} / ${inspirations.length}`}</bdi>
       <p className="sr-only" aria-live="polite">{`${shown.length} ${t.nav[3]}`}</p>
     </div>

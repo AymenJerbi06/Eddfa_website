@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { useEffect, useId, useState } from "react";
 import { ChevronRight } from "lucide-react";
-import { messages, type Locale, type ProductFamily, type ProductVariant } from "@/lib/content";
-import { formatDecimal, formatWhole, insulationCoefficients, insulationLevels, recommend, requiredPower, sizingRanges, type Insulation } from "@/lib/sizing";
+import { colon, edenCentres, messages, type Locale, type ProductFamily, type ProductVariant } from "@/lib/content";
+import { centimetres, coefficient, formatDecimal, formatWhole, recommend, requiredPower, sizingRanges } from "@/lib/sizing";
 import { useCatalog } from "./catalog-context";
-import { SegmentedThumb, useTweenedNumber } from "./motion";
+import { keep, remember, SegmentedThumb, useTweenedNumber } from "./motion";
 import { Photo } from "./media";
 import { AddToQuote } from "./basket";
 
@@ -24,50 +24,58 @@ function WarmRadiators({ units, load }: { units: number; load: number }) {
   </svg>)}</div>;
 }
 
-// "Choisir son sèche-serviettes": on the EDEN and ECLAT pages only, as the client asked.
+// "Choisir son sèche-serviettes": on the EDEN and ECLAT pages only, as the client asked. Since 18 December 2026 it
+// follows the client's notes like the home page's guide: no insulation question (the insulation is taken as correct,
+// 40 W per m³), the surface from 1.5 m² to « plus de 15 m² », and on EDEN the pipe centres of the visitor's installation
+// (40 to 60 cm), which decide the radiator's width.
 export function SizingCalculator({ locale, family }: { locale: Locale; family: ProductFamily }) {
   const t = messages[locale];
   const id = useId();
   const catalog = useCatalog();
   const [surface, setSurface] = useState<number>(sizingRanges.surface.initial);
   const [ceiling, setCeiling] = useState<number>(sizingRanges.ceiling.initial);
-  const [insulation, setInsulation] = useState<Insulation>("average");
+  const [centres, setCentres] = useState<number | null>(null);
   // Frequency of use: the visitor's last room is kept for the visit, so coming back to the tool does not start again.
   useEffect(() => {
     try {
-      const saved = JSON.parse(window.sessionStorage.getItem("eddfa-room") ?? "null") as { surface?: number; ceiling?: number; insulation?: Insulation } | null;
-      if (!saved) return;
-      if (typeof saved.surface === "number" && saved.surface >= sizingRanges.surface.min && saved.surface <= sizingRanges.surface.max) setSurface(saved.surface);
-      if (typeof saved.ceiling === "number" && saved.ceiling >= sizingRanges.ceiling.min && saved.ceiling <= sizingRanges.ceiling.max) setCeiling(saved.ceiling);
-      if (saved.insulation && insulationLevels.includes(saved.insulation)) setInsulation(saved.insulation);
+      const saved = JSON.parse(window.sessionStorage.getItem("eddfa-room") ?? "null") as { surface?: number; ceiling?: number } | null;
+      if (saved && typeof saved.surface === "number" && saved.surface >= sizingRanges.surface.min && saved.surface <= sizingRanges.surface.max) setSurface(saved.surface);
+      if (saved && typeof saved.ceiling === "number" && saved.ceiling >= sizingRanges.ceiling.min && saved.ceiling <= sizingRanges.ceiling.max) setCeiling(saved.ceiling);
     } catch { /* private mode or a damaged entry: the defaults stay */ }
+    const savedCentres = remember<number | null>("eddfa-centres", null);
+    if (savedCentres !== null && edenCentres.includes(savedCentres)) setCentres(savedCentres);
   }, []);
   useEffect(() => {
-    try { window.sessionStorage.setItem("eddfa-room", JSON.stringify({ surface, ceiling, insulation })); } catch { /* storage unavailable */ }
-  }, [surface, ceiling, insulation]);
-  const power = requiredPower(surface, ceiling, insulation);
+    try { window.sessionStorage.setItem("eddfa-room", JSON.stringify({ surface, ceiling })); } catch { /* storage unavailable */ }
+  }, [surface, ceiling]);
+  useEffect(() => { if (centres !== null) keep("eddfa-centres", centres); }, [centres]);
+  const power = requiredPower(surface, ceiling);
   const shownPower = useTweenedNumber(power);
   if (!family.sizing) return null;
-  const { best, alternatives } = recommend(catalog.filter(product => product.category === family.id), family.sizing, power);
-  const other = family.id === "eden" ? { href: `/${locale}/produits/eclat#choisir`, label: t.switchToEclat } : { href: `/${locale}/produits/eden#choisir`, label: t.switchToEden };
+  const eden = family.id === "eden";
+  const { best, alternatives } = recommend(catalog.filter(product => product.category === family.id), family.sizing, power, eden && centres !== null ? centres : undefined);
+  const other = eden ? { href: `/${locale}/produits/eclat#choisir`, label: t.switchToEclat } : { href: `/${locale}/produits/eden#choisir`, label: t.switchToEden };
   const pickName = best ? `${best.units > 1 ? `${best.units} × ` : ""}${best.product.title[locale]}` : "";
+  const large = surface >= sizingRanges.surface.max;
+  const surfaceText = large ? t.surfaceMore : `${formatDecimal(surface, locale)} m²`;
+  const spec = (variant: ProductVariant) => `${size(variant)}${variant.centres !== undefined ? ` · E ${centimetres(variant.centres, locale)} cm` : ""}`;
   return <section id="choisir" className="section plate sizing-section"><div className="container">
     <div className="section-heading"><span className="eyebrow">{t.sizingEyebrow}</span><h2>{t.sizingTitle}</h2><p>{t.sizingText}</p></div>
     <div className="sizing-panel">
       <div className="sizing-controls">
         <div className="slider-field">
-          <div className="slider-head"><label htmlFor={`${id}-surface`}>{t.surface}</label><output htmlFor={`${id}-surface`} dir="ltr">{formatDecimal(surface, locale)} m²</output></div>
-          <input id={`${id}-surface`} type="range" min={sizingRanges.surface.min} max={sizingRanges.surface.max} step={sizingRanges.surface.step} value={surface} style={fill(surface, sizingRanges.surface)} onChange={event => setSurface(Number(event.target.value))} />
+          <div className="slider-head"><label htmlFor={`${id}-surface`}>{t.surface}</label><output htmlFor={`${id}-surface`} dir="ltr">{surfaceText}</output></div>
+          <input id={`${id}-surface`} type="range" aria-valuetext={surfaceText} min={sizingRanges.surface.min} max={sizingRanges.surface.max} step={sizingRanges.surface.step} value={surface} style={fill(surface, sizingRanges.surface)} onChange={event => setSurface(Number(event.target.value))} />
         </div>
         <div className="slider-field">
           <div className="slider-head"><label htmlFor={`${id}-ceiling`}>{t.ceiling}</label><output htmlFor={`${id}-ceiling`} dir="ltr">{formatDecimal(ceiling, locale, 2)} m</output></div>
           <input id={`${id}-ceiling`} type="range" min={sizingRanges.ceiling.min} max={sizingRanges.ceiling.max} step={sizingRanges.ceiling.step} value={ceiling} style={fill(ceiling, sizingRanges.ceiling)} onChange={event => setCeiling(Number(event.target.value))} />
         </div>
-        <fieldset className="segmented" style={{ "--index": insulationLevels.indexOf(insulation), "--count": insulationLevels.length } as React.CSSProperties}>
-          <legend>{t.insulation}</legend>
-          <div className="segmented-track"><SegmentedThumb index={insulationLevels.indexOf(insulation)} />{insulationLevels.map(level => <label key={level} className={insulation === level ? "active" : undefined}><input type="radio" name={`${id}-insulation`} value={level} checked={insulation === level} onChange={() => setInsulation(level)} /><span>{t.insulationLevels[level]}</span></label>)}</div>
-          <p className="segmented-hint">{t.insulationHints[insulation]}</p>
-        </fieldset>
+        {eden && <fieldset className="segmented centres" style={{ "--index": centres === null ? -1 : edenCentres.indexOf(centres), "--count": edenCentres.length } as React.CSSProperties}>
+          <legend>{t.guideCentres}</legend>
+          <div className="segmented-track">{centres !== null && <SegmentedThumb index={edenCentres.indexOf(centres)} />}{edenCentres.map(value => <label key={value} className={centres === value ? "active" : undefined}><input type="radio" name={`${id}-centres`} value={value} checked={centres === value} onChange={() => setCentres(value)} /><span dir="ltr">{centimetres(value, locale)} cm</span></label>)}</div>
+          <p className="segmented-hint">{t.guideCentresHint}</p>
+        </fieldset>}
         <Link className="text-link" href={other.href}><span>{other.label}</span><ChevronRight size={16} className="directional-icon" /></Link>
       </div>
       <div className="sizing-output">
@@ -75,25 +83,25 @@ export function SizingCalculator({ locale, family }: { locale: Locale; family: P
           <div className="sizing-head"><div>
             <span className="eyebrow">{t.requiredPower}</span>
             <strong className="sizing-power" dir="ltr">≈ {formatWhole(shownPower)} W</strong>
-            <span className="sizing-volume">{t.volume}{locale === "fr" ? " : " : ": "}<bdi dir="ltr">{formatDecimal(surface * ceiling, locale)} m³</bdi></span>
+            <span className="sizing-volume">{t.volume}{colon(locale)}<bdi dir="ltr">{formatDecimal(surface * ceiling, locale)} m³</bdi></span>
           </div>{best && <WarmRadiators key={`${best.variant.id}-${best.units}`} units={best.units} load={power / (best.output * best.units)} />}</div>
           {best ? <div className="sizing-pick" key={`${best.variant.id}-${best.units}`}>
-            <div className="sizing-thumb"><Photo src={best.product.image} alt={`${best.product.title[locale]} ${t.roomAlt}`} sizes="(max-width: 640px) 42vw, 200px" /></div>
-            <div><span className="eyebrow">{t.recommended}</span><h3><bdi>{pickName}</bdi></h3><p className="sizing-spec" dir="ltr">{size(best.variant)} · {best.units > 1 ? `${best.units} × ` : ""}{best.output} W</p></div>
+            <div className="sizing-thumb">{best.product.image && <Photo src={best.product.image} alt={`${best.product.title[locale]} ${t.roomAlt}`} sizes="(max-width: 640px) 42vw, 200px" />}</div>
+            <div><span className="eyebrow">{t.recommended}</span><h3><bdi>{pickName}</bdi></h3><p className="sizing-spec" dir="ltr">{spec(best.variant)} · {best.units > 1 ? `${best.units} × ` : ""}{formatWhole(best.output)} W</p></div>
           </div> : <p className="sizing-warning">{t.noneAtAll}</p>}
           {best && best.units > 1 && <p className="sizing-warning">{t.noneSingle}</p>}
+          {large && <p className="sizing-warning">{t.largeRoom}</p>}
           {best && <div className="sizing-actions"><AddToQuote key={`${best.variant.id}-${best.units}`} locale={locale} lineId={`v:${best.variant.id}`} quantity={best.units} /><Link className="pill-button ghost-light" href={`/${locale}/produits/${best.product.handle}`}>{t.viewModel}</Link></div>}
-          {alternatives.length > 0 && <div className="sizing-alternatives"><span className="eyebrow">{t.alternatives}</span><div>{alternatives.map(option => <Link key={option.variant.id} href={`/${locale}/produits/${option.product.handle}`}><bdi>{option.product.title[locale]}</bdi> <span dir="ltr">{option.output} W</span></Link>)}</div></div>}
-          <p className="sr-only" aria-live="polite">{`${t.requiredPower} ${power} W. ${best ? `${t.recommended} ${pickName}, ${size(best.variant)}.` : t.noneAtAll}`}</p>
+          {alternatives.length > 0 && <div className="sizing-alternatives"><span className="eyebrow">{t.alternatives}</span><div>{alternatives.map(option => <Link key={option.variant.id} href={`/${locale}/produits/${option.product.handle}`}><bdi>{option.product.title[locale]}</bdi> <span dir="ltr">{option.variant.dimensions[0]} mm{option.variant.centres !== undefined ? ` · E ${centimetres(option.variant.centres, locale)}` : ""} · {formatWhole(option.output)} W</span></Link>)}</div></div>}
+          <p className="sr-only" aria-live="polite">{`${t.requiredPower} ${power} W. ${best ? `${t.recommended} ${pickName}, ${spec(best.variant)}.` : t.noneAtAll}`}</p>
         </div>
         <div className="sizing-formula">
           <span className="eyebrow">{t.method}</span>
-          <p dir="ltr">{formatDecimal(surface, locale)} m² × {formatDecimal(ceiling, locale, 2)} m × {insulationCoefficients[insulation]} W/m³ = {formatWhole(power)} W</p>
+          <p dir="ltr">{formatDecimal(surface, locale)} m² × {formatDecimal(ceiling, locale, 2)} m × {coefficient} W/m³ = {formatWhole(power)} W</p>
           <details className="soft-details">
             <summary>{t.howCalculated}</summary>
             <div className="soft-details-body">
               <p className="formula-words"><bdi>{t.formula}</bdi></p>
-              <dl className="coefficient-list">{insulationLevels.map(level => <div key={level} className={level === insulation ? "active" : undefined}><dt>{t.insulationLevels[level]}</dt><dd dir="ltr">{insulationCoefficients[level]} W/m³</dd></div>)}</dl>
               <p className="specification-note">{family.sizing === "electric" ? t.sizingElectric : t.sizingThermal} {t.sizingDisclaimer}</p>
             </div>
           </details>

@@ -1184,3 +1184,232 @@
   :is(.model-chips a, .version-options label, .quick-versions label, .guide-answer, .sizing-alternatives a, .contact-chip, .range-others a, .range-index a, .stage-arrow, .story-steps button, .thumbnails button, .quick-close, .quantity-stepper .icon-button, .details-card-nav .icon-button, .lightbox-controls .icon-button, .gallery-close, .progress-jump, .spot):active { scale: none; }
   .back-to-top:active svg, .detail-photo:hover img { translate: none; scale: none; }
 }
+
+/* ——— The client's notes of 18 December 2026 ——— */
+/* Three towel-radiator windows: EDEN, ECLAT and EXTRA side by side, their pictures in 4:3 so the three fit one row. */
+@media (min-width: 922px) {
+  .range-duo.range-trio { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .range-trio .range-card-body { padding: 22px 22px 18px; }
+}
+.range-trio .range-card-photo::before { padding-top: 75%; }
+.range-card-photo > img { object-fit: cover; object-position: 50% 42%; transition: transform 0.9s var(--ease); }
+.range-card:hover .range-card-photo > img { transform: scale(1.03); }
+.range-preview.drawn, .quick-photo.drawn { background: var(--white); }
+.range-preview.drawn > .tech-drawing { position: absolute; inset: 10% 8% 26%; width: auto; max-width: none; height: auto; margin: 0; }
+.quick-photo.drawn > .tech-drawing { position: absolute; inset: 8%; width: auto; max-width: none; height: 84%; margin: auto; }
+/* « Rubrique Echelle »: EDEN's four heights at one scale, standing on one line, with E, L and the tubes under each. */
+.eden-lineup { margin: 0; padding: 28px 22px 22px; border: 1px solid var(--line-soft); border-radius: 20px; background: var(--white); }
+.lineup-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; align-items: end; }
+.lineup-item { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.tech-drawing.lineup-drawing { max-width: 230px; }
+.tech-drawing .lineup-height { fill: var(--brass-deep); font-family: var(--font); font-size: 11px; font-weight: 700; }
+.lineup-copy { width: 100%; max-width: 230px; margin-top: 4px; padding-top: 14px; border-top: 1px solid var(--line-soft); text-align: center; }
+.lineup-copy h3 { margin: 0 0 8px; font-size: 18px; font-weight: 700; letter-spacing: 0.01em; }
+.lineup-copy dl { display: grid; gap: 4px; margin: 0; }
+.lineup-copy dl > div { display: flex; justify-content: center; gap: 6px; font-size: 13px; line-height: 1.4; }
+.lineup-copy dt { color: var(--muted); font-weight: 700; }
+.lineup-copy dd { margin: 0; font-variant-numeric: tabular-nums; }
+.lineup-tubes { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
+.lineup-tubes strong { color: var(--brass-deep); font-size: 15px; }
+.eden-lineup figcaption { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 10px; margin-top: 18px; text-align: center; }
+/* An article's documents (EDDFA's PDF sheets and brochures). */
+.document-list { margin-top: 26px; }
+.document-list h3 { margin: 0 0 10px; font-size: 16px; font-weight: 700; }
+.document-list ul { display: grid; gap: 8px; max-width: 620px; margin: 0; padding: 0; list-style: none; }
+.document-link { display: flex; align-items: center; gap: 14px; min-height: 58px; padding: 10px 16px; border: 1px solid var(--line-soft); border-radius: 14px; background: var(--white); color: var(--ink); transition: border-color 0.2s, box-shadow 0.35s var(--ease), translate 0.35s var(--ease); }
+.document-link:hover { border-color: var(--brass); box-shadow: var(--soft); translate: 0 -2px; }
+.document-link:active { translate: 0 0; scale: 0.99; }
+.document-link > svg:first-child { flex-shrink: 0; color: var(--brass-deep); }
+.document-link > span { display: flex; flex-direction: column; min-width: 0; font-size: 15px; font-weight: 600; }
+.document-link small { color: var(--muted); font-size: 12px; font-weight: 600; }
+.document-link > svg:last-child { flex-shrink: 0; margin-inline-start: auto; color: var(--muted); }
+/* The article's own details, from its brochure or sheet. */
+.spec-list { margin: 22px 0 0; border-top: 1px solid var(--line-soft); }
+.spec-list > div { display: grid; grid-template-columns: minmax(120px, 210px) minmax(0, 1fr); gap: 16px; padding-block: 11px; border-bottom: 1px solid var(--line-soft); }
+.spec-list dt { color: var(--muted); font-size: 14px; }
+.spec-list dd { margin: 0; font-size: 15px; }
+/* An article EDDFA has not photographed yet: its drawing in place of the photos. */
+.detail-drawn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; margin: 0; aspect-ratio: 4 / 5; padding: 26px; border: 1px solid var(--line-soft); border-radius: var(--radius); background: var(--white); }
+.detail-drawn .tech-drawing { flex: 1; width: 100%; max-width: 360px; min-height: 0; }
+.detail-drawn figcaption { color: var(--muted); font-size: 13px; text-align: center; }
+/* A professional's company, under « Vous êtes ». */
+.company-fields { display: grid; gap: 14px; min-width: 0; margin: 0; padding: 16px 18px 6px; border: 1px solid var(--line-soft); border-radius: 16px; background: var(--marble-2); animation: fade-up 0.45s var(--ease); }
+.company-fields legend { padding: 0 6px; font-size: 14px; font-weight: 700; }
+/* One button that opens a short list: the languages in the header, EDDFA's numbers in « Nous trouver » and on the
+   contact page (the user, 18 December 2026, evening). The list drops from its button with a small spring, its rows
+   follow one another, the chevron turns over and a press dips the button. On phones the lists open inside the page
+   (nothing floats there). */
+.pop-menu { position: relative; }
+.pop-menu-button { display: inline-flex; align-items: center; gap: 8px; background: transparent; }
+.pop-menu-button:active { scale: 0.96; }
+.pop-menu-chevron { transition: rotate 0.35s var(--spring); }
+.pop-menu.is-open .pop-menu-chevron { rotate: 180deg; }
+.pop-menu-panel { position: absolute; z-index: 70; top: calc(100% + 8px); inset-inline-end: 0; min-width: 220px; padding: 6px; border: 1px solid var(--line-dark); border-radius: 16px; background: var(--graphite-2); color: var(--on-dark); box-shadow: 0 24px 40px -18px rgb(0 0 0 / 60%); transform-origin: 50% 0; }
+.pop-menu-panel[hidden] { display: none; }
+.pop-menu-panel:not([hidden]) { animation: pop-in 0.26s var(--spring); }
+.pop-menu-panel:not([hidden]) li { animation: line-in 0.3s var(--ease) both; }
+.pop-menu-panel:not([hidden]) li:nth-child(2) { animation-delay: 30ms; }
+.pop-menu-panel:not([hidden]) li:nth-child(3) { animation-delay: 60ms; }
+@keyframes pop-in { from { opacity: 0; scale: 0.94; translate: 0 -6px; } }
+.pop-menu-title { margin: 6px 12px 4px; color: var(--on-dark-soft); font-size: 12px; font-weight: 600; }
+.pop-menu-panel ul { margin: 0; padding: 0; list-style: none; }
+.pop-menu .pop-menu-option { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 46px; padding: 10px 12px; border-radius: 10px; font-size: 15px; font-weight: 500; white-space: nowrap; transition: background 0.2s, color 0.2s, scale 0.2s var(--spring); }
+a.pop-menu-option:hover, a.pop-menu-option:focus-visible { background: var(--graphite-3); color: var(--brass); }
+a.pop-menu-option:active { scale: 0.97; }
+.pop-menu-option.is-current { color: var(--brass); }
+.pop-menu-option svg { color: var(--brass); }
+/* In the header the list hangs from the header's lower edge, like the products menu. */
+.desktop-nav .pop-menu-panel { top: 100%; border-top: 0; border-radius: 0 0 16px 16px; }
+/* The numbers: the list opens from the start of the button, over what follows it. */
+.phone-menu .pop-menu-panel { inset-inline: 0 auto; }
+.pop-menu.phone-menu .pop-menu-option { justify-content: flex-start; }
+.phone-menu.is-light .pop-menu-panel { border-color: var(--line); background: var(--white); color: var(--ink); box-shadow: 0 24px 40px -22px rgb(0 0 0 / 28%); }
+.phone-menu.is-light .pop-menu-title { color: var(--muted); }
+.phone-menu.is-light a.pop-menu-option:hover, .phone-menu.is-light a.pop-menu-option:focus-visible { background: var(--marble-2); color: var(--ink); }
+.phone-menu.is-light .pop-menu-option svg { color: var(--brass-deep); }
+/* In the phone menu of the header, the languages open inside the menu, under their row. */
+.mobile-nav .language-menu .pop-menu-button { width: 100%; }
+.mobile-nav .pop-menu-panel { position: static; margin: 2px 16px 10px; box-shadow: none; }
+@media (max-width: 640px) {
+  .phone-menu .pop-menu-panel { position: static; margin-top: 8px; box-shadow: none; }
+}
+.info-values { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+/* « Parcours »: five dated steps. */
+.timeline-steps { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.timeline-steps::before, .timeline-steps::after { inset-inline-start: 10%; width: 80%; }
+.timeline-copy h3 { display: block; margin: 0; color: var(--ink); font-size: 22px; font-weight: 600; line-height: 1.5; }
+.range-index { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* The home page's guide: the bathroom in one step, the pipe centres for EDEN, the colour, and the summary. */
+.guide-room { display: grid; gap: 20px; }
+.guide-room .guide-live { margin-top: 0; }
+.guide-centres-title { margin: 0 0 10px; color: var(--ink); font-size: 14px; font-weight: 600; }
+.segmented.centres label span { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.guide-choices.guide-colors label { flex-direction: row; align-items: center; justify-content: flex-start; gap: 14px; }
+.swatch { flex-shrink: 0; width: 30px; height: 30px; border: 1px solid var(--line); border-radius: 50%; }
+.swatch.blanc { background: var(--white); }
+.swatch.noir { border-color: var(--graphite); background: var(--graphite); }
+.guide-choices label.active .swatch { box-shadow: 0 0 0 2px var(--graphite), 0 0 0 4px var(--brass); }
+.swatch.small { display: inline-block; width: 14px; height: 14px; margin-inline-end: 8px; vertical-align: -2px; }
+.guide-card.is-result .swatch.noir { border-color: var(--on-dark-soft); }
+.guide-summary { display: grid; gap: 10px; min-width: 0; margin: 0; }
+.guide-summary > div { display: grid; gap: 2px; }
+.guide-summary dt { color: var(--on-dark-soft); font-size: 12px; font-weight: 600; }
+.guide-summary dd { margin: 0; color: var(--on-dark); font-size: 15px; font-weight: 600; }
+.guide-summary dd small { color: var(--on-dark-soft); font-size: 12px; font-weight: 500; }
+.guide-summary h3 { margin: 0; }
+.guide-thumb .radiator-mark { position: absolute; inset: 22% 18%; width: auto; height: auto; }
+@media (min-width: 922px) {
+  .presentation-section .facts-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .presentation-section .facts-grid > div { padding: 22px 18px; }
+  .presentation-section .facts-grid dd { font-size: clamp(20px, 0.9vw + 10px, 26px); hyphens: auto; }
+}
+@media (max-width: 921px) {
+  .eden-lineup { padding: 22px 14px 18px; }
+  .lineup-row { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 26px; }
+  .range-index { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .facts-grid > div:last-child:nth-child(odd) { grid-column: 1 / -1; padding-inline-end: 0; border-inline-end: 0; }
+  .facts-grid dd { font-size: 22px; hyphens: auto; overflow-wrap: break-word; }
+}
+@media (max-width: 640px) {
+  .spec-list > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .timeline-copy h3 { font-size: 16px; font-weight: 500; }
+  .document-link { padding: 10px 12px; }
+  .guide-colors label { min-height: 64px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .document-link, .range-card-photo > img, .company-fields { transition: none; animation: none; }
+  .document-link:hover, .range-card:hover .range-card-photo > img { translate: none; transform: none; }
+}
+/* 18 December 2026 (evening): the articles open on the scenes made from EDDFA's photos, and EDDFA's own photos follow, so
+   a gallery can hold six pictures. The thumbnails wrap instead of widening the column (on phones they had pushed the
+   photo past the screen's edge), and the EXTRA window shows the whole MICHELAIRE of its scene (it showed the top of the
+   brochure's picture before). */
+@media screen { .product-detail-grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); } }
+@media screen and (max-width: 640px) { .product-detail-grid { grid-template-columns: minmax(0, 1fr); } }
+.thumbnails { flex-wrap: wrap; }
+.thumbnails button { flex: none; }
+.range-extra .range-card-photo > img { object-position: 50% 57%; }
+/* The other ranges with a picture of each article (the user, 18 December 2026, evening: « include like a kind of a
+   preview picture of what EOLE, ELAN and ECLIPSE are »). From 922 px the three sit side by side, the picture over the
+   name; below, they stack and the picture sits beside the name. Each picture is the range's upright slide, framed on
+   its article (--focus); it comes a little closer under the pointer. */
+.range-others-photo { position: relative; display: block; flex: none; overflow: hidden; border-radius: 12px; background: var(--marble-2); }
+.band .range-others-photo { background: var(--graphite-3); }
+.range-others-photo img { object-fit: cover; object-position: var(--focus, 50% 50%); scale: var(--zoom, 1); transform-origin: var(--focus, 50% 50%); transition: scale 0.6s var(--ease); }
+.range-others a:is(:hover, :focus-visible) .range-others-photo img { scale: calc(var(--zoom, 1) * 1.06); }
+.range-others-name { display: grid; gap: 2px; min-width: 0; }
+[data-range="eole"] { --focus: 50% 80%; }
+[data-range="elan"] { --focus: 50% 66%; }
+[data-range="eclipse"] { --focus: 50% 70%; }
+@media (min-width: 922px) {
+  .range-others { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 18px 18px 14px; }
+  [dir="rtl"] .range-others { padding: 18px 18px 14px; }
+  .range-others h3 { padding-inline: 10px; }
+  .range-others ul { gap: 12px; }
+  .range-others a { flex-wrap: wrap; row-gap: 12px; padding: 10px 10px 12px; }
+  .range-others-photo { flex: 0 0 100%; aspect-ratio: 16 / 10; }
+  .range-others-name { flex: 1; }
+}
+@media (max-width: 921px) {
+  .range-others a { gap: 14px; }
+  .range-others-photo { width: 84px; height: 84px; }
+}
+@media (prefers-reduced-motion: reduce) { .range-others-photo img { transition: none; } }
+
+/* Ideas from Rayda's site, in EDDFA's own materials (the user, 18 December 2026, night: « take the Issolatej website as
+   a reference … see what kind of components or interactivity … you can add »). */
+
+/* 1. « Produits » opens the ranges with a picture of each article, like Issolatej's families panel; the newest range is
+   marked. On computers a panel of two columns under the header; in the phone menu the same rows, smaller. */
+.new-tag { display: inline-flex; align-items: center; padding: 1px 8px; border-radius: 999px; background: var(--brass); color: var(--graphite); font-size: 11px; font-weight: 600; line-height: 1.5; letter-spacing: 0; white-space: nowrap; }
+.nav-panel .nav-range { display: flex; align-items: center; gap: 14px; }
+.nav-range-photo { position: relative; flex: none; width: 76px; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 10px; background: var(--graphite-3); }
+.nav-range-photo img { object-fit: cover; transition: scale 0.5s var(--ease); }
+.nav-range:is(:hover, :focus-visible) .nav-range-photo img { scale: 1.08; }
+.nav-range-text { display: flex; flex-direction: column; min-width: 0; }
+.nav-range-name { display: flex; align-items: center; gap: 8px; }
+@media (min-width: 922px) {
+  .desktop-nav .nav-panel:not([hidden]) { left: 50%; right: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; width: min(620px, calc(100vw - 48px)); padding: 10px; transform: translateX(-50%); }
+  .desktop-nav .nav-panel .nav-range { padding: 9px 10px; border-radius: 14px; }
+  .desktop-nav .nav-panel .nav-dropdown-tool { margin-top: 8px; padding: 12px 10px 6px; border-radius: 0; }
+}
+.mobile-nav .nav-panel .nav-range { padding: 8px 24px; }
+.mobile-nav .nav-range-photo { width: 56px; border-radius: 8px; }
+.range-others-name .new-tag { align-self: flex-start; margin-block: 2px; }
+
+/* 2. On a computer, the article follows once « Ajouter au devis » has scrolled away (Issolatej's buying bar). Never on
+   phones or tablets, where nothing floats over the page (the user's rule). */
+.follow-quote { display: none; }
+@media (min-width: 1025px) {
+  .follow-quote { position: fixed; z-index: 60; bottom: 18px; left: 50%; display: flex; align-items: center; gap: 16px; width: min(760px, calc(100vw - 220px)); padding: 10px 12px; border: 1px solid var(--line-dark); border-radius: 20px; background: var(--graphite); color: var(--on-dark); box-shadow: 0 26px 50px -26px rgb(0 0 0 / 60%); transform: translateX(-50%); animation: follow-rise 0.45s var(--ease); }
+  .follow-photo { position: relative; flex: none; width: 68px; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 12px; background: var(--graphite-3); --mark-rail: rgb(242 241 239 / 30%); --mark-bar: rgb(242 241 239 / 14%); }
+  .follow-photo img { object-fit: cover; }
+  .follow-photo .radiator-mark { width: 26px; margin: 9px auto 0; display: block; }
+  .follow-text { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+  .follow-text strong { overflow: hidden; font-size: 15px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+  .follow-text small { color: var(--on-dark-soft); font-size: 13px; }
+  .follow-quote .add-to-quote { display: flex; flex: none; align-items: center; gap: 12px; }
+  .follow-quote .pill-button.primary { border-color: var(--on-dark); background: var(--on-dark); color: var(--graphite); }
+  .follow-quote .pill-button.primary:hover { border-color: var(--white); background: var(--white); box-shadow: var(--heat); }
+  .follow-quote .quote-next { color: var(--brass); }
+}
+@keyframes follow-rise { from { opacity: 0; translate: 0 26px; } }
+
+/* 3. « Vos coordonnées » one step at a time on the quote page, like the guide and Issolatej's checkout: the radiator
+   warms with each step, the answers lead back, « Continuer » stays in its place and says what comes next. */
+.quote-steps .guide-progress { margin-bottom: 4px; }
+.quote-track { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.quote-step { display: grid; gap: 16px; min-width: 0; }
+.quote-step[hidden], .quote-form[hidden] { display: none; }
+.quote-steps.go-next .quote-step:not([hidden]) { animation: guide-from-next 0.45s var(--ease); }
+.quote-steps.go-back .quote-step:not([hidden]) { animation: guide-from-back 0.45s var(--ease); }
+[dir="rtl"] .quote-steps.go-next .quote-step:not([hidden]) { animation-name: guide-from-back; }
+[dir="rtl"] .quote-steps.go-back .quote-step:not([hidden]) { animation-name: guide-from-next; }
+.quote-step-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.quote-step-actions .pill-button.primary { margin-inline-start: auto; }
+.quote-next-hint { margin: -4px 0 0; color: var(--muted); font-size: 13px; text-align: end; }
+
+@media (prefers-reduced-motion: reduce) {
+  .follow-quote, .quote-steps .quote-step:not([hidden]) { animation: none; }
+  .nav-range-photo img { transition: none; }
+}

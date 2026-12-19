@@ -112,3 +112,208 @@ layout are unchanged.
 | scene-eden-80-after | scene-eden-80-wide cut to 16:9 (1536 × 864). | « Le même mur. Avec un EDEN 80. » on the home page. |
 | scene-eden-80-before | GPT Image 2.6 (2 credits) from scene-eden-80-after: the same bathroom with the radiator and its towel taken away, then aligned to it point by point (feature matching and a perspective fit) so the two photos meet exactly under the handle. | « Le même mur. Avec un EDEN 80. » on the home page. |
 
+## 18 December 2026: EDDFA's own photos and sheets (the client's notes)
+
+The client: « Utiliser seulement les photos de nos sèche-serviettes car il y a des photos qui sont différentes de nos articles ». Every article, range and Photos-page picture is now one of EDDFA's own, from the folder EDDFA sent on 18 December 2026 (Abbess/newMedia/Site web EDDFA). Each was cut to the site's 4:5 frame and saved as webp (quality 86, 1400 px wide at most) by Abbess/tmp/eddfa-photos-2026-12-18/make_photos.py. The article itself is never retouched: where a radiator fills the photo's height, the plain wall beside it is continued (its edge pixels, softened) to reach the frame. Tube counts were checked by eye on each photo. EDEN 150 and ECLAT NOUNOU have no photo yet (NOUNOU only appears inside its brochure's page design): the site shows their drawing. Of the scenes made with AI earlier, scene-eden-100, scene-eclat-service and the doubtful ECLAT and EDEN scenes are no longer shown. The first section (hero-eden, hero-eden-phone) and the closing film still show the white radiator of EDDFA's former EDEN cover photo, 4 + 6 + 6 = 16 tubes, which is none of the EDEN heights in the client's table (13, 17, 21, 25 tubes): they are to be made again from the photos above, once the user approves the cost.
+
+| Local stem in public/eddfa | Supplied source | Use |
+| --- | --- | --- |
+| photo-atelier-cnc | newMedia/Site web EDDFA/Image générale (au lieu de photo équipe EDDFA).png, unchanged (1672 × 941). | The home page and Présentation: « Remplacer la photo générale de EDDFA par la photo du CNC ». |
+| photo-eden-80-noir | newMedia/Site web EDDFA/Photos EDEN/defi-165.jpg (black EDEN 80, 3 + 3 + 7 tubes). | EDEN 80 page, ranges band preview, the guide in black. |
+| photo-eden-80-noir-face | newMedia/Site web EDDFA/Photos EDEN/defi-179.jpg (black EDEN 80 from the front); the plain wall continued at the sides to fit 4:5. | EDEN 80 gallery, Photos page. |
+| photo-eden-80-blanc | newMedia/Site web EDDFA/Photos EDEN/defi-064.jpg (white EDEN 80, 13 tubes in 3 + 6 + 4); wall continued at the sides. | EDEN 80 gallery, the guide in white, Photos page. |
+| photo-eden-purgeur | newMedia/Site web EDDFA/Photos EDEN/defi-191.jpg (close-up: square collector, nickel-plated brass bleed plug, console). | EDEN 80 gallery, Photos page. |
+| photo-eden-100-noir | newMedia/Site web EDDFA/Photos EDEN/defi-181-2.jpg (black EDEN 100: 16 tubes in 4 + 6 + 6, recounted on the original on 18 December 2026; EDDFA's table gives 17); wall continued at the sides. | EDEN 100 page, the guide in black. |
+| photo-eden-100-noir-serviette | newMedia/Site web EDDFA/Photos EDEN/defi-187-2.jpg (black EDEN 100, purple towel, flowers); wall continued on the right only. | EDEN 100 gallery, Photos page, home photo strip. |
+| photo-eden-100-blanc | newMedia/Site web EDDFA/Photos EDEN/defi-110.jpg (white EDEN 100, 17 tubes); wall continued at the sides. | EDEN 100 gallery, the guide in white, Photos page. |
+| photo-eden-console | newMedia/Site web EDDFA/Photos EDEN/defi-149.jpg (white close-up: a console on its tube, the square collector). | EDEN 100 gallery. |
+| photo-eden-120-noir | newMedia/Site web EDDFA/Photos EDEN/defi-200.jpg (black EDEN 120, 3 + 6 + 12 tubes). | EDEN 120 page, the guide in black. |
+| photo-eden-120-noir-serviette | newMedia/Site web EDDFA/Photos EDEN/defi-208.jpg (black EDEN 120, yellow towel, round mirror). | EDEN 120 gallery, EDEN range, Photos page, home photo strip. |
+| photo-eden-120-blanc | newMedia/Site web EDDFA/Photos EDEN/defi-127.png (white EDEN 120 from the front: 20 tubes in 4 + 6 + 10, like defi-133; EDDFA's table gives 21, the black EDEN 120 has 21). | EDEN 120 gallery, the guide in white, Photos page. |
+| photo-eclat-classique-noir | newMedia/Site web EDDFA/Photos ECLAT/ECLAT CLASSIQUE 100 NOIR.png (17 tubes in 3 + 5 + 9), set on white to fit 4:5. | ECLAT CLASSIQUE page. |
+| photo-eclat-classique-blanc | newMedia/Site web EDDFA/Photos ECLAT/ECLAT CLASSIQUE 100 BLANC.png (16 tubes in 3 + 5 + 8, one fewer than the black one), set on white to fit 4:5. | ECLAT CLASSIQUE gallery, the guide in white. |
+| photo-eclat-confort-blanc | newMedia/Site web EDDFA/Photos ECLAT/Confort blanc.jpg (white ECLAT CONFORT, 4 + 6 + 6 tubes, round thermostat); wall continued on the right. | ECLAT CONFORT page, ECLAT range, Photos page. |
+| photo-eclat-confort-noir | newMedia/Site web EDDFA/Photos ECLAT/Confort noir.jpg. | ECLAT CONFORT gallery, the guide in black. |
+| photo-eclat-confort-thermostat | newMedia/Site web EDDFA/Photos ECLAT/Confort.jpg (the thermostat close up), cut to 4:5. | ECLAT CONFORT gallery. |
+| photo-eclat-confort-noir-serviette | newMedia/Site web EDDFA/Photos ECLAT/defi-217.jpg (black ECLAT, towel, basket); wall continued on the right. | ECLAT CONFORT gallery, Photos page. |
+| photo-michelaire | newMedia/Site web EDDFA/Photos EXTRA michelaire/IMG_20250613_153112.jpg (black MICHELAIRE, 10 flat blades in 4 + 6). | MICHELAIRE page. |
+| photo-michelaire-serviette | newMedia/Site web EDDFA/Photos EXTRA michelaire/IMG_20250613_153532.jpg (blue towel). | MICHELAIRE gallery, Photos page. |
+| photo-michelaire-detail | newMedia/Site web EDDFA/Photos EXTRA michelaire/IMG_20250613_154908.jpg (collector and blade ends), cut to 4:5. | MICHELAIRE gallery. |
+| photo-michelaire-salle-de-bain | newMedia/Site web EDDFA/Photos EXTRA michelaire/Brochure Extra MICHELAIRE.pdf, its bathroom picture (1024 × 1536), cut to 4:5. | EXTRA window on the home page, EXTRA range, MICHELAIRE gallery, Photos page. |
+| photo-eole-confort | newMedia/Site web EDDFA/EOLE/Brochure EOLE confort.pdf, its balcony picture (1024 × 1536), cut to 4:5. | EOLE CONFORT page, EOLE range, Photos page. |
+| photo-eole-confort-plan | newMedia/Site web EDDFA/EOLE/Brochure EOLE confort.pdf, its drawing of the dryer with its own mask, set on a pale ground. | EOLE CONFORT gallery. |
+| photo-eole-forever | newMedia/Site web EDDFA/EOLE/photo réel.png (EOLE FOREVER on a balcony), cut to 4:5. | EOLE FOREVER page. |
+| photo-eole-forever-large | newMedia/Site web EDDFA/EOLE/photo réel.png, unchanged (1448 × 1086). | Reference for scene-eole-forever; not displayed since 18 December 2026 (evening). |
+| photo-elan | newMedia/Site web EDDFA/ELAN/image principale.png, cut to 4:5. | ELAN page, ELAN range. |
+| photo-elan-tuyau | newMedia/Site web EDDFA/ELAN/image réel.png (with its hose), cut to 4:5. | ELAN gallery, Photos page. |
+| photo-elan-produit | newMedia/Site web EDDFA/ELAN/image réel fond blanc.png, set on white (its transparent ground) and fitted to 4:5. | ELAN gallery. |
+| scene-eden-80-before-froid | scene-eden-80-before, colour-graded on 18 December 2026: cooler, greyer and flatter (no other change). | « Le même mur » on the home page, the side without the radiator: « froide et sans ambiance ». |
+| scene-eden-80-after-chaud | scene-eden-80-after, colour-graded on 18 December 2026: lighter and warmer, a soft glow in the highlights (no other change). | « Le même mur » on the home page, the side with the EDEN 80: « plus claire et plus chaleureuse ». |
+| docs/eclat-element-chauffant-classique.pdf | newMedia/Site web EDDFA/Photos ECLAT/Fiche technique élément chauffant classique.pdf, page 1 (its four pages are the same). | ECLAT CLASSIQUE and NOUNOU documents. |
+| docs/eclat-element-chauffant-confort.pdf | newMedia/Site web EDDFA/Photos ECLAT/Fiche technique élément chauffant confort.pdf, pages 1–2 (the eight pages are four copies of two). | ECLAT CONFORT documents. |
+| docs/eclat-installation-fixation.pdf | newMedia/Site web EDDFA/Photos ECLAT/Installation et fixation des sèche-serviettes (tubulaire) ECLAT.pdf, pages 1–2 (four copies of two). | ECLAT CLASSIQUE and CONFORT documents. |
+| docs/extra-michelaire-brochure.pdf | newMedia/Site web EDDFA/Photos EXTRA michelaire/Brochure Extra MICHELAIRE.pdf, unchanged. | MICHELAIRE documents. |
+| docs/eole-brochure.pdf | newMedia/Site web EDDFA/EOLE/Brochure EOLE confort.pdf, rewritten by qpdf to repair its object count (content unchanged). | EOLE CONFORT documents. |
+| docs/eole-confort-montage.pdf | newMedia/Site web EDDFA/EOLE/Manuel de montage et de fixation EOLE confort.pdf, pages 1–2 (four copies of two). | EOLE CONFORT documents. |
+| docs/eole-forever-fiche.pdf | newMedia/Site web EDDFA/EOLE/Fiche d'installation EOLE Forever.pdf, unchanged. | EOLE FOREVER documents. |
+| docs/elan-fiche-technique.pdf | newMedia/Site web EDDFA/ELAN/Fiche Technique ELAN.pdf, unchanged. | ELAN documents. |
+
+## 18 December 2026 (night, later): EOLE outdoors, ELAN and ECLIPSE in real rooms, a tile per range
+
+The user, after the framing round: « the EOLE … should be an outside kind of product and not inside », and « if you think
+that you can change it to the better, change the other ones to the better ». EOLE was made again outdoors, and ELAN and
+ECLIPSE, whose re-framed pictures stood on a bare wall like a studio, were made again in real rooms; EDEN, ECLAT and EXTRA
+keep their bathrooms. Each in its own ChatGPT chat, from EDDFA's photo of the article, read at full size: EOLE's rods
+counted (the first versions had 2 or 3 between the tubes; asked again for 4, as on EDDFA's photo), ELAN read letter by
+letter, ECLIPSE's cap read pixel by pixel (its letters come out about 6 px tall; on both versions they were wrong and were
+replaced by the letters of the cap already corrected and read at 10×, hero-eclipse-v2). Placed by the same scripts: on
+nine laptop screens the article stands whole on the right third, about half to two thirds of the height, at least 69 px
+under the header; on nine phone sizes it stands clear of the words and the buttons, above « Fabricant tunisien ». The
+Arabic pictures of ELAN and ECLIPSE are mirrors with the writing turned back. The tiles (4:3) are cut from the first
+section's pictures, framed on the article, for the products menu in the header and the ranges band.
+
+| File | Source and what was checked | Used on the site |
+| --- | --- | --- |
+| hero-eole-terrasse | The EOLE chat: the dryer outdoors on a whitewashed rooftop terrace (terracotta coping and tiles, an olive tree in a pot, white rooftops and a minaret far away), late-afternoon sun; framed at 1.2× from the picture made; checked: the two triangular brackets with their wall plates and black pivot bolts, 4 rods between the back and front tubes (asked again: the first had fewer), black end caps, two towels and a shirt. | First section, EOLE slide (mirrored in Arabic). |
+| hero-eole-terrasse-phone | Same chat, upright: the sky in the upper half, the dryer on the right; checked as above. | First section on phones, EOLE slide. |
+| hero-elan-garage-v3 | The ELAN chat: the reel on the side wall of a bright garage (the open door onto a sunny courtyard and a blue door, a wooden shelf with plants and a watering can, a green bicycle, a floor drain); framed at 1.25×; checked: ELAN engraved letter by letter, not mirrored, the folded top plate, four arms, the arched opening with the brass tap, the tray, the green hose, nozzle and brush. | First section, ELAN slide. |
+| hero-elan-garage-rtl-v3 | hero-elan-garage-v3 mirrored for the Arabic page, the engraving turned back; checked: ELAN reads letter by letter. | First section in Arabic, ELAN slide. |
+| hero-elan-garage-phone-v3 | Same chat, upright, the reel on the right, the plain wall and ceiling above; checked: ELAN letter by letter. | First section on phones, ELAN slide. |
+| hero-elan-garage-phone-rtl-v3 | hero-elan-garage-phone-v3 mirrored the same way; checked: ELAN reads letter by letter. | First section on phones in Arabic, ELAN slide. |
+| hero-eclipse-buanderie | The ECLIPSE chat: the handle on its hook rail in a bright laundry room (a window with a plant, a washing machine with a basket of towels, a wooden shelf with plain bottles, a bucket and a dustpan); checked: cap with its teardrop hole, the 22 mm tube, threaded tip, no label; the cap's letters set back to EDDFA from the corrected cap, read at 10×. | First section, ECLIPSE slide. |
+| hero-eclipse-buanderie-rtl | hero-eclipse-buanderie mirrored for the Arabic page, the cap's writing turned back; checked: EDDFA bottom to top. | First section in Arabic, ECLIPSE slide. |
+| hero-eclipse-buanderie-phone | Same chat, upright, the rail at mid-height on the right; the cap's letters (they read « EDDGA ») set back to EDDFA the same way; checked at 7×. | First section on phones, ECLIPSE slide. |
+| hero-eclipse-buanderie-phone-rtl | hero-eclipse-buanderie-phone mirrored, the writing turned back; checked: EDDFA bottom to top. | First section on phones in Arabic, ECLIPSE slide. |
+| hero-tile-eden | Cut from hero-eden-paris-v2, 4:3, framed on the radiator; checked: 17 tubes in 3 + 6 + 8. | Products menu (header). |
+| hero-tile-eclat | Cut from hero-eclat-jardin-v2; checked: 21 tubes in 3 + 6 + 12, thermostat. | Products menu. |
+| hero-tile-extra | Cut from hero-extra-travertin-v2; checked: 10 blades in 4 + 6. | Products menu. |
+| hero-tile-eole | Cut from hero-eole-terrasse; checked: 4 rods, brackets, end caps. | Products menu; ranges band, EOLE. |
+| hero-tile-elan | Cut from hero-elan-garage-v3; checked: ELAN letter by letter. | Products menu; ranges band, ELAN. |
+| hero-tile-eclipse | Cut from hero-eclipse-buanderie; checked: the cap as above (too small to read at this size). | Products menu; ranges band, ECLIPSE. |
+
+## 18 December 2026 (night): the first section framed further back
+
+The user, with two screenshots of the first section on a laptop (the ECLAT radiator running under the header, the ECLIPSE
+handle filling the whole height): « make sure that the photos focus on the products in the first section, not too zoomed
+in and not too far », then « especially of course accommodated to the mobile version ». Each slide was made again in its
+own ChatGPT chat, in the same room, with the article smaller and placed by measure: on the wide pictures the article
+between about 25 % and 80 % of the height, on the right third; on the upright ones on the right, between about 52 % and
+85 % of the height, with plain wall above and to the left. A script then placed every picture as the site shows it, on
+nine laptop screens (1024 × 768 to 2560 × 960) and nine phone screens (360 × 640 to 430 × 932) in French, Arabic and
+English: on a laptop the article is whole, at least 40 px under the header and above the bottom edge, about two thirds of
+the height; on a phone it is whole, clear of the words and the buttons, and above « Fabricant tunisien ». Where ChatGPT
+made an article too large for small phones (EOLE, ELAN, ECLIPSE), it was made smaller in the same photo (scaled with its
+shadow, the plain wall around it rebuilt from its edges); where a detail came out wrong, the photo was corrected by hand
+and read again (ECLAT: the lower consoles moved from the 19th to the 18th tube, as on EDDFA's photo; ECLIPSE: the cap's
+letters set back to EDDFA). ELAN's and ECLIPSE's Arabic pictures are their own pictures mirrored with the writing turned
+back, so ELAN and EDDFA still read letter by letter.
+
+| File | Source and what was checked | Used on the site |
+| --- | --- | --- |
+| hero-eden-paris-v2 | The hero-eden-paris chat, the radiator smaller, x 70–83 %, y 23–77 %; checked: 17 tubes in 3 + 6 + 8, consoles on the 4th and 16th tubes, valves, plugs. | First section, EDEN slide (mirrored in Arabic). |
+| hero-eden-paris-phone-v2 | Same chat, upright, the radiator on the right, x 66–88 %, y 52–82 %; checked: 17 tubes in 3 + 6 + 8, consoles on the 4th and 16th tubes. | First section on phones, EDEN slide. |
+| hero-eclat-jardin-v2 | The hero-eclat-jardin chat, x 70–81 %, y 29–82 %; checked: 21 tubes in 3 + 6 + 12, consoles on the 6th and 18th tubes, thermostat. | First section, ECLAT slide (mirrored in Arabic). |
+| hero-eclat-jardin-phone-v2 | Same chat, upright, x 65–87 %, y 52–85 %; checked: 21 tubes in 3 + 6 + 12, thermostat; the lower consoles came on the 19th tube each time they were asked for and were moved by hand to the 18th, three plain tubes below them as on EDDFA's photo. | First section on phones, ECLAT slide. |
+| hero-extra-travertin-v2 | The hero-extra-travertin chat, x 68–85 %, y 27–83 %; checked: 10 blades in 4 + 6, side rails, round fixings. | First section, EXTRA slide (mirrored in Arabic). |
+| hero-extra-travertin-phone-v2 | Same chat, upright, x 63–93 %, y 53–85 %; checked: 10 blades in 4 + 6. | First section on phones, EXTRA slide. |
+| hero-eole-balcon-v2 | The hero-eole-balcon chat, then made smaller in the same photo so it stays clear of the title on narrower screens, x 63–95 %, y 30–74 %; checked: the two triangular brackets with their wall plates, 4 rods, black end caps, towels and shirt. | Not displayed since 18 December 2026 (night, later): replaced by hero-eole-terrasse (EOLE outdoors). |
+| hero-eole-balcon-phone-v2 | Same chat, upright; the dryer came too large and was made smaller in the same photo, x 61–96 %, y 66–83 %; checked: brackets, 4 rods, end caps, no seam on the wall. | Not displayed since 18 December 2026 (night, later): replaced by hero-eole-terrasse-phone. |
+| hero-elan-garage-v2 | The hero-elan-garage chat, x 56–84 %, y 27–77 %; checked: ELAN engraved letter by letter, not mirrored, folded top plate, four arms, the oval opening with its tap, the tray. | Not displayed since 18 December 2026 (night, later): replaced by hero-elan-garage-v3 (a real garage). |
+| hero-elan-garage-phone-v2 | Same chat, upright; made smaller in the same photo so the nozzle clears the buttons on small phones, x 62–94 %, y 57–82 %; checked: ELAN readable, not mirrored. | Not displayed since 18 December 2026 (night, later): replaced by hero-elan-garage-phone-v3. |
+| hero-elan-garage-rtl-v2 | hero-elan-garage-v2 mirrored for the Arabic page, the engraving turned back; checked: ELAN reads letter by letter, no edge around it. | Not displayed since 18 December 2026 (night, later): replaced by hero-elan-garage-rtl-v3. |
+| hero-elan-garage-phone-rtl-v2 | hero-elan-garage-phone-v2 mirrored the same way; checked: ELAN reads letter by letter. | Not displayed since 18 December 2026 (night, later): replaced by hero-elan-garage-phone-rtl-v3. |
+| hero-eclipse-v2 | The hero-eclipse chat, the hook rail at 26 %, the handle to 80 %, then made smaller in the same photo so it stays clear of the header on wide, short laptop screens (rail x 72–85 % at 30 %, the tip at 76 %); checked: cap with its teardrop hole, the 22 mm tube, threaded tip; the cap's letters came out wrong (EDBEA) and were set back to EDDFA by hand, read at 10×. | Not displayed since 18 December 2026 (night, later): replaced by hero-eclipse-buanderie (a laundry room). |
+| hero-eclipse-phone-v2 | Same chat, upright; made smaller in the same photo so the rail stays under the words on short phones, rail x 66–93 % at 53 %, the tip at 87 %; checked: the cap reads EDDFA bottom to top (its fourth letter set back from E to F by hand), tube, tip. | Not displayed since 18 December 2026 (night, later): replaced by hero-eclipse-buanderie-phone. |
+| hero-eclipse-rtl-v2 | hero-eclipse-v2 mirrored for the Arabic page, the cap's writing turned back; checked: EDDFA reads bottom to top, letter for letter. | Not displayed since 18 December 2026 (night, later): replaced by hero-eclipse-buanderie-rtl. |
+| hero-eclipse-phone-rtl-v2 | hero-eclipse-phone-v2 mirrored the same way; checked: EDDFA reads bottom to top, letter for letter. | Not displayed since 18 December 2026 (night, later): replaced by hero-eclipse-buanderie-phone-rtl. |
+
+## 18 December 2026 (late evening): a room of its own for each picture, and ECLIPSE
+
+The user, after the evening's scenes: « I'm not telling you to use the same background in all pictures you create in
+the UGC pipeline… give more variations because this is getting very repetitive ». Each new picture gets its own room,
+material and light (none of the limewash wall, leaf shadows, olive branch or pampas grass that kept coming back). Made the
+same way, in ChatGPT in the user's own Chrome: the evening's scene of the article and EDDFA's own photo of it as
+references, the new room described in words; every result was read at full size and its tubes counted against EDDFA's
+photo. ECLIPSE was made from EDDFA's four photos sent the same evening (e795ccff, 69f2ba3e, 6ab6e3f8, f1b0e644); its cap
+is embossed EDDFA, read bottom to top, as on the real cap. Two other pictures that came with them show a tag reading
+« ECLIPSEA » and a garbled sticker: they were not used. Retired, used nowhere: scene-eden-100-blanc,
+scene-eclat-confort-noir, scene-eden-120-noir, scene-michelaire, scene-eden-100-noir, scene-eclat-classique-noir, scene-eden-80-blanc, scene-eden-120-blanc, scene-eole-confort, scene-elan, scene-eclat-classique-blanc, scene-eole-forever, hero-eden-100, hero-eden-100-phone, hero-eclat,
+hero-eclat-phone, hero-extra, hero-extra-phone, hero-eole, hero-eole-phone, hero-elan, hero-elan-phone, hero-elan-rtl.
+
+| Local stem in public/eddfa | Made from, and what was checked | Use |
+| --- | --- | --- |
+| scene-eden-100-blanc-paris | scene-eden-100-blanc and photo-eden-100-blanc, in a Paris-style bathroom (white panelled walls, black-and-white checkerboard marble floor, gilt mirror, pedestal basin); checked: 17 tubes in 3 + 6 + 8, consoles on the 4th and 16th tubes, bleed plugs, valves with white caps. | EDEN 100 page (first picture), EDEN range, Photos page. |
+| scene-eclat-confort-noir-jardin | scene-eclat-confort-noir and photo-eclat-confort-noir, in a bright white bathroom with a window onto a garden, light grey stone floor, stone basin on a black console; checked: 21 tubes in 3 + 6 + 12, consoles, the chrome collar and the round black thermostat under the right collector. | ECLAT CONFORT gallery (black finish), ECLAT range, Photos page. |
+| scene-eclipse | EDDFA's ECLIPSE photos, hanging from a white hook rail in a pale blue-grey utility room (white shelves, grey cloths, a zinc bucket, light oak floor); checked: one straight silver-grey tube, the black tapered cap with its teardrop hole and EDDFA embossed bottom to top as on the real cap, the black threaded tip with its small engraved mark; no tag or sticker. | ECLIPSE page (first picture), ECLIPSE range, ranges band, Photos page. |
+| scene-eden-120-noir-zellige | scene-eden-120-noir and photo-eden-120-noir (defi-200), in a bathroom of glossy bottle-green zellige, a round brass mirror over a walnut vanity, warm evening lamplight; checked: 21 tubes in 3 + 6 + 12, consoles on the 6th and 18th tubes, collectors, bleed plugs, valves. | EDEN 120 page (first picture), Photos page. |
+| scene-michelaire-travertin | scene-michelaire and EDDFA's photo of it from the front, in a honey travertine bathroom with a stone basin and a linen curtain, late-morning sun; checked: 10 flat blades in 4 + 6, the side rails, the round wall fixings. | MICHELAIRE page (first picture), EXTRA window and range, Photos page. |
+| scene-eden-100-noir-scandi | scene-eden-100-noir and photo-eden-100-noir (defi-181-2), in a bright Scandinavian bathroom (white wall, light oak slats, grey terrazzo floor, fluted glass shower screen, a fern); checked: 16 tubes in 4 + 6 + 6 as on EDDFA's photo, consoles on the 4th and 14th tubes as on the photo, bleed plugs, valves with white caps. | EDEN 100 gallery (black finish), Photos page. |
+| scene-eclat-classique-noir-metro | scene-eclat-classique-noir and ECLAT CLASSIQUE 100 NOIR.png, in a bathroom of white subway tiles with a black-and-white hexagon floor, a black-framed window and a freestanding bath; asked again once (the first try had 10 tubes in the bottom group and a black cable); checked: 17 tubes in 3 + 5 + 9, consoles on the 3rd and 15th tubes, round collectors, the cream coiled cable and its plug under the right collector as on EDDFA's photo. | ECLAT CLASSIQUE page (first picture), Photos page. |
+| hero-extra-travertin | From the scene-michelaire-travertin chat, wide, the radiator on the right third and the travertine wall plain on the left; checked: 10 blades in 4 + 6, side rails, round fixings. | Not displayed since 18 December 2026 (night): replaced by hero-extra-travertin-v2, framed further back. |
+| hero-extra-travertin-phone | Same chat, upright, the radiator centred low and the wall plain above it; checked: 10 blades in 4 + 6. | Not displayed since 18 December 2026 (night, later): replaced by the range tiles (hero-tile-*) in the ranges band. |
+| scene-eden-80-blanc-sauge | scene-eden-80-blanc and photo-eden-80-blanc (defi-064), in a bathroom with sage-green wood panelling under white plaster, an oak floor and an oak stool; checked: 13 tubes in 3 + 6 + 4, square collectors, consoles, bleed plugs, valves with white caps. | EDEN 80 gallery (white finish), Photos page. |
+| scene-eden-120-blanc-anthracite | scene-eden-120-blanc and photo-eden-120-blanc (defi-127), in a dark charcoal microcement bathroom with a glass walk-in shower and a candle, warm evening light; checked: 20 tubes in 4 + 6 + 10, as on EDDFA's photos, consoles on the 4th and 15th tubes, bleed plugs, valves with white caps. | EDEN 120 gallery (white finish), Photos page. |
+| scene-eole-confort-balcon | scene-eole-confort and photo-eole-confort / photo-eole-confort-plan, on a city balcony (light grey wall, black railing, basil and rosemary, white buildings and blue sky); asked again once (the first try had lost the brackets); checked: white square-tube frame, 4 round rods, black end caps on the front bar, the two triangular folding brackets with black pivot bolts and their wall plates. | EOLE CONFORT page (first picture), EOLE range, ranges band, Photos page. |
+| scene-elan-garage | scene-elan and photo-elan-produit / photo-elan-tuyau, on the light grey wall of a bright garage and car-wash corner (an open garage door, a car, a blue bucket); checked: ELAN engraved letter by letter and not mirrored, the folded top plate, the four side arms, the oval opening with the tap, the lower tray. | ELAN page (first picture), ELAN range, ranges band, Photos page. |
+| scene-eclat-classique-blanc-bleu | scene-eclat-classique-blanc and ECLAT CLASSIQUE 100 BLANC.png, against a dusty-blue wall by a bedroom window, oak herringbone floor, a linen robe and an oak bench; checked: 16 tubes in 3 + 5 + 8 as on EDDFA's photo, consoles on the 3rd and 13th tubes, the white coiled cable under the right collector as on the photo. | ECLAT CLASSIQUE gallery (white finish), Photos page. |
+| hero-eole-balcon | From the scene-eole-confort-balcon chat, wide, the dryer on the right third and the grey wall and sky calm on the left; checked: the two triangular brackets with their wall plates and black pivot bolts, 4 rods, black end caps. | Not displayed since 18 December 2026 (night): replaced by hero-eole-balcon-v2, framed further back. |
+| hero-eole-balcon-phone | Same chat, upright, the dryer low and the wall and sky plain above it; checked as above. | Not displayed since 18 December 2026 (night, later): replaced by hero-tile-eole in the ranges band. |
+| scene-eole-forever-cour | scene-eole-forever and photo-eole-forever-large / photo-eole-forever, in a whitewashed Tunisian courtyard (blue shutters and door, blue-and-white cement tiles, bougainvillea, midday sun); asked again once (the first try showed 3 rods); checked: 4 thick round rods, the two arms with black end caps, the wall plates with three screws and black bottom caps, the gussets; fixed, not folding. | EOLE FOREVER page (first picture), Photos page. |
+| hero-elan-garage | From the scene-elan-garage chat, wide, the reel on the right third and the grey wall plain on the left; checked: ELAN engraved letter by letter, not mirrored, plate, arms, opening, tray. | Not displayed since 18 December 2026 (night): replaced by hero-elan-garage-v2, framed further back. |
+| hero-elan-garage-phone | Same chat, upright, the reel low and the wall plain above it; checked: ELAN readable, not mirrored. | Not displayed since 18 December 2026 (night, later): replaced by hero-tile-elan in the ranges band. |
+| hero-elan-garage-rtl | Same chat, wide, the reel on the left third for the Arabic page, made again and not mirrored; checked: the engraving still reads ELAN letter by letter. | Not displayed since 18 December 2026 (night): replaced by hero-elan-garage-rtl-v2. |
+| hero-eden-paris | From the scene-eden-100-blanc-paris chat, wide, the radiator on the right third and the panelled wall plain on the left; checked: 17 tubes in 3 + 6 + 8, consoles on the 4th and 16th tubes. | Not displayed since 18 December 2026 (night): replaced by hero-eden-paris-v2, framed further back. |
+| hero-eclat-jardin | From the scene-eclat-confort-noir-jardin chat, wide, the radiator on the right third and the white wall plain on the left; checked: 21 tubes in 3 + 6 + 12, consoles, thermostat. | Not displayed since 18 December 2026 (night): replaced by hero-eclat-jardin-v2, framed further back. |
+| hero-eclipse | From the scene-eclipse chat, wide, the handle on its hook rail on the right third, the wall plain on the left; checked: cap, tube and threaded tip as above (the cap's letters are too small to read at this size). | Not displayed since 18 December 2026 (night): replaced by hero-eclipse-v2, framed further back. |
+| hero-eden-paris-phone | Same chat, upright, the radiator centred low and the panelled wall plain above it for the words; checked: 17 tubes in 3 + 6 + 8, consoles on the 4th and 16th tubes, plugs, valves. | Not displayed since 18 December 2026 (night, later): replaced by the range tiles (hero-tile-*) in the ranges band. |
+| hero-eclat-jardin-phone | Same chat, upright, the radiator centred low and the white wall plain above it; checked: 21 tubes in 3 + 6 + 12, consoles on the 6th and 18th tubes as on the other two, thermostat. | Not displayed since 18 December 2026 (night, later): replaced by the range tiles (hero-tile-*) in the ranges band. |
+| hero-eclipse-phone | Same chat, upright, the handle centred low on its hook rail and the wall plain above it; checked: the cap reads EDDFA bottom to top, letter for letter as on EDDFA's photo of the cap, not mirrored; tube; threaded tip. | Not displayed since 18 December 2026 (night, later): replaced by hero-tile-eclipse in the ranges band. |
+| hero-eclipse-rtl | Same chat, wide, the handle on the left third for the Arabic page, made again and not mirrored; checked: the cap still reads EDDFA bottom to top, letter for letter. | Not displayed since 18 December 2026 (night): replaced by hero-eclipse-rtl-v2. |
+| scene-eclipse-terrasse | From the scene-eclipse chat: the handle screwed into an outdoor push broom, sweeping leaves on a sunny rooftop terrace (glass balustrade, white rooftops, a lemon tree), seen from the sweeper's eyes, hands only; checked: the cap reads EDDFA bottom to top, letter for letter as on EDDFA's photo of the cap; the straight silver-grey tube; no tag or sticker. | ECLIPSE gallery, Photos page. |
+| scene-eclipse-cuisine | EDDFA's ECLIPSE photos and scene-eclipse as references, in a bright kitchen (cream cabinets with brass handles, white tiled splashback, lemons, a pothos at the window), the handle screwed into an indoor broom leaning on the cabinets; checked: the cap reads EDDFA bottom to top, the black threaded tip screwed into the broom head, the straight tube; no tag or sticker. | ECLIPSE gallery, Photos page. |
+| scene-eclipse-entree | EDDFA's ECLIPSE photos and scene-eclipse as references, hanging by its cap from an oak peg rail in a warm entrance hallway (a camel coat, a canvas tote, rain boots, a jute mat), late-afternoon sun; asked again once (the cap's last letter came out smudged); checked: the cap reads EDDFA bottom to top, letter for letter; the black threaded tip; the straight tube; no tag or sticker. | ECLIPSE gallery, Photos page. |
+| scene-eclipse-embout | From the scene-eclipse chat: a close-up of two hands screwing the black threaded tip into an indoor broom head on a pale wood floor, a linen sofa and a wool rug behind; checked: the black screw thread and the small mark engraved just above it, as on EDDFA's photo of the tip; the straight tube; no text. | ECLIPSE gallery. |
+| photo-eclipse | EDDFA's photo of ECLIPSE leaning on a white wall (e795ccff). | Not displayed: the user had it taken off the page (« remove the real ones they dont look good », 18 December 2026); kept as the reference for the scenes. |
+| photo-eclipse-embout | EDDFA's photo of the cap, EDDFA embossed (69f2ba3e). | Not displayed: the user had it taken off the page (« remove the real ones they dont look good », 18 December 2026); kept as the reference for the scenes. |
+| photo-eclipse-bout | EDDFA's photo of the threaded tip (6ab6e3f8). | Not displayed: the user had it taken off the page (« remove the real ones they dont look good », 18 December 2026); kept as the reference for the scenes. |
+| photo-eclipse-etiquette | EDDFA's photo with its tag: « ECLIPSE – UN GESTE QUI DURE LONGTEMPS – Robuste et inoxydable – Longueur : 140 cm » (f1b0e644). | Not displayed: the user had it taken off the page (« remove the real ones they dont look good », 18 December 2026); kept as the reference for the scenes. |
+
+## 18 December 2026 (evening): scenes made from EDDFA's photos (the UGC pipeline)
+
+The user: « use the UGC pipeline to create photos that match with the style of our website and the photos already
+created… the details of the product has to be right ». Made in ChatGPT in the user's own Chrome (his Plus plan, no
+credits), one chat per article: EDDFA's photo of that very article as the product reference, a room already on the site
+as the style reference (limewash: scene-eden-80-before; marble: the left of hero-eden; greige: the left of
+scene-eclat-confort-wide). Every result was read at full size and its tubes, blades or rods counted against EDDFA's photo;
+those that came out wrong were asked again in the same chat until they matched. The files here are 1:1 captures of
+ChatGPT's images at its full size (1086 × 1448, 1672 × 941 or 941 × 1672), saved as WebP; the originals stay in the
+user's ChatGPT chats of 18 December 2026. The article pages now open on these scenes, EDDFA's own photos follow in each
+gallery. Retired, used nowhere: scene-eden-100, scene-eden-120, scene-eclat-classic, scene-eclat-classic-terracotta,
+scene-eclat-service, hero-eden, hero-eden-phone, hero-eden-alt1, hero-eden-alt2.
+
+| Local stem in public/eddfa | Made from, and what was checked | Use |
+| --- | --- | --- |
+| scene-eden-80-blanc | photo-eden-80-blanc (defi-064) in the greige room; checked: 13 tubes in 3 + 6 + 4, square collectors, nickel-plated bleed plugs, chrome valves with white caps. | EDEN 80 gallery (white finish), Photos page. |
+| scene-eden-100-blanc | photo-eden-100-blanc (defi-110) in the limewash room; checked: 17 tubes in 3 + 6 + 8, consoles on the 4th and 16th tubes, collectors, plugs, valves. | EDEN 100 page (first picture), EDEN range, Photos page. |
+| scene-eden-100-noir | photo-eden-100-noir (defi-181-2) in the limewash room; checked: 16 tubes in 4 + 6 + 6, as on EDDFA's photo (EDDFA's table gives 17: to confirm with EDDFA). | EDEN 100 gallery (black finish), Photos page. |
+| scene-eden-120-noir | photo-eden-120-noir (defi-200) in the marble room; checked: 21 tubes in 3 + 6 + 12, consoles, collectors, plugs, valves. | EDEN 120 page (first picture), Photos page. |
+| scene-eden-120-blanc | photo-eden-120-blanc (defi-127, checked with defi-133) in the marble room; checked: 20 tubes in 4 + 6 + 10, as on both of EDDFA's photos of the white EDEN 120; the lower consoles sit one tube lower than on the photo. | EDEN 120 gallery (white finish), Photos page. |
+| scene-eclat-classique-noir | ECLAT CLASSIQUE 100 NOIR.png in the limewash room; checked: 17 tubes in 3 + 5 + 9, round collectors, the coiled cable and its plug under the right collector. | ECLAT CLASSIQUE page (first picture), Photos page. |
+| scene-eclat-classique-blanc | ECLAT CLASSIQUE 100 BLANC.png in the marble room; checked: 16 tubes in 3 + 5 + 8 as on EDDFA's photo, the coiled cable; the lower console sits one tube lower than on the photo. | ECLAT CLASSIQUE gallery (white finish), Photos page. |
+| scene-eclat-confort-noir | photo-eclat-confort-noir (Confort noir.jpg) in the greige room; checked: 21 tubes in 3 + 6 + 12, consoles, the chrome collar and the round black thermostat under the right collector. | ECLAT CONFORT gallery (black finish), ECLAT range, Photos page. |
+| scene-michelaire | Photos EXTRA michelaire/Image modifiée.jpg in the marble room; checked: 10 flat blades in 4 + 6, side rails, the round wall fixings. | MICHELAIRE page (first picture), EXTRA window and range, Photos page. |
+| scene-eole-confort | photo-eole-confort and photo-eole-confort-plan, on a balcony in the site's light; checked: white square-tube frame, 4 round rods, black end caps on the front bar, the two folding brackets with black pivot bolts and wall plates. | EOLE CONFORT page (first picture), EOLE range, Photos page. |
+| scene-eole-forever | photo-eole-forever-large, on a terrace in the site's light; checked: two arms with black end caps, wall plates with three screws and black bottom caps, gussets, 4 thick rods; fixed, not folding. | EOLE FOREVER page (first picture), Photos page. |
+| scene-elan | photo-elan-produit and photo-elan-tuyau, on a garden wall in the site's light; checked: ELAN engraved letter by letter and not mirrored, the folded top plate, side arms, oval opening for the tap, lower tray. | ELAN page (first picture), ELAN range, Photos page. |
+| hero-eden-100 | hero-eden edited in ChatGPT: its radiator replaced by the white EDEN 100 of defi-110, the room unchanged; checked: 17 tubes in 3 + 6 + 8, consoles on the 4th and 16th tubes (asked twice: the first tries had 7, then 5 tubes in the middle). | First section, EDEN slide. |
+| hero-eden-100-phone | hero-eden-phone edited the same way; checked: 17 tubes in 3 + 6 + 8, consoles moved to the 4th and 16th tubes on request. | First section on phones, EDEN slide. |
+| hero-eclat | From the scene-eclat-confort-noir chat, wide, the article on the right third; checked: 21 tubes in 3 + 6 + 12 (one extra tube removed on request), thermostat. | First section, ECLAT slide (mirrored in Arabic: EDDFA's photos show the thermostat on either side). |
+| hero-eclat-phone | Same chat, upright, asked again three times until the radiator sat between the buttons and the slide bar on a phone (its top at about 40 % of the height, a third of the height tall); checked each time: 21 tubes in 3 + 6 + 12, consoles, thermostat. | First section on phones, ECLAT slide. |
+| hero-extra | From the scene-michelaire chat, wide; checked: 10 blades in 4 + 6. | First section, EXTRA slide. |
+| hero-extra-phone | Same chat, upright; checked as above. | First section on phones, EXTRA slide. |
+| hero-eole | From the scene-eole-confort chat, wide; checked: 4 rods, end caps, brackets. | First section, EOLE slide. |
+| hero-eole-phone | Same chat, upright; checked as above. | First section on phones, EOLE slide. |
+| hero-elan | From the scene-elan chat, wide, the reel on the right third; checked: ELAN readable, not mirrored. | First section, ELAN slide. |
+| hero-elan-rtl | Same chat, the reel on the left third for the Arabic page; checked: the engraving still reads ELAN (not a mirror of hero-elan). | First section in Arabic, ELAN slide. |
+| hero-elan-phone | Same chat, upright; checked: ELAN readable, not mirrored. | First section on phones, ELAN slide. |
+

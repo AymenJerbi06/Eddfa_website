@@ -50,9 +50,9 @@ test("slow in and slow out, timing, solid drawing", () => {
 
 test("secondary action and exaggerated feedback", () => {
   assert.ok(pass.includes(".inquiry-form > label:focus-within, .inquiry-form .form-row > label:focus-within { color: var(--brass-deep); }") && pass.includes("@keyframes ring-tilt"));
-  assert.ok(source("../src/components/guide.tsx").includes("setMissing(true); shake(choices.current); return;"), "the guide's answers shake without an answer");
+  assert.ok(source("../src/components/guide.tsx").includes("const refuse = (message: string) => { setMissing(message); shake(choices.current); };"), "the guide's answers shake without an answer");
   const quote = source("../src/components/quote-builder.tsx");
-  assert.ok(quote.includes("window.setTimeout(() => shake(catalogBox.current), 450);") && quote.includes('<form ref={shakeRef} className="inquiry-form quote-form"'), "the quote shakes what is missing");
+  assert.ok(quote.includes("window.setTimeout(() => shake(catalogBox.current), 450);") && quote.includes('<form ref={shakeRef} className={`inquiry-form quote-form quote-steps'), "the quote shakes what is missing");
   assert.ok(source("../src/components/inquiry-form.tsx").includes('<form ref={shakeRef} className="inquiry-form"'), "so does the contact form");
   assert.ok(source("../src/components/form-help.ts").includes('form.addEventListener("invalid", refused, true);'), "whatever the browser refuses, the first refused field shakes");
   assert.ok(pass.includes(":user-invalid { border-color: var(--brass-deep);") && pass.includes(".pill-button.primary.added { animation: added-flash"));
@@ -68,7 +68,10 @@ test("Fitts's law and bigger hit areas", () => {
 });
 
 test("Hick's law and Miller's law: the models grouped by range; long numbers and phone numbers in chunks", () => {
-  assert.ok(source("../src/components/inquiry-form.tsx").includes("<optgroup key={family.id} label={`${family.name} · ${family.kind[locale]}`}>"));
+  // The contact form lost its model list on 18 December 2026 (« Pas de modèle … message général »); the quote page still
+  // groups the models under their range, one range open at a time.
+  assert.ok(!source("../src/components/inquiry-form.tsx").includes("<optgroup"));
+  assert.ok(source("../src/components/quote-builder.tsx").includes('<details key={group.key} className="quote-group" id={`gamme-${group.key}`}'));
   assert.equal(formatWhole(1248).replace(/[   ]/g, " "), "1 248");
   assert.equal(formatWhole(530), "530");
   for (const file of ["guide", "sizing-calculator"]) assert.ok(source(`../src/components/${file}.tsx`).includes("≈ {formatWhole(shownPower)} W"));

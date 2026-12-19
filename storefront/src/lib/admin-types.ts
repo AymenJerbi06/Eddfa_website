@@ -24,7 +24,8 @@ export type AdminProduct = {
   descriptionAr: string;
   installation: string;
   installationAr: string;
-  category: "eden" | "eclat" | "bundle";
+  // The six ranges of the client's notes of 18 December 2026, and the packs.
+  category: "eden" | "eclat" | "extra" | "eole" | "elan" | "eclipse" | "bundle";
   status: "published" | "draft";
   images: string[];
   tubes: number | null;

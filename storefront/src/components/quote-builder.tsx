@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
-import { Check, ChevronDown, Download, Mail, MessageCircle, Minus, Plus, RotateCcw } from "lucide-react";
-import { company, governorates, messages, whatsappHref, type Locale } from "@/lib/content";
+import { Check, ChevronDown, Download, Mail, MessageCircle, Minus, Pencil, Plus, RotateCcw } from "lucide-react";
+import { colon, company, governorates, messages, whatsappHref, type Locale } from "@/lib/content";
 import { normalizeTunisianPhone } from "@/lib/inquiry";
 import { clampQuantity, countLabel, initialSelection, maxQuantity, quoteDraft, quoteGroups, selectedLines, type QuoteQuery, type QuoteSelection } from "@/lib/quote";
 import { mergeSelections, readBasket, writeBasket } from "@/lib/basket";
@@ -35,6 +35,13 @@ export function QuoteBuilder({ locale, query }: { locale: Locale; query: QuoteQu
   // The quantity a visitor is typing, kept as typed until they leave the field (Postel's law).
   const [typing, setTyping] = useState<{ id: string; text: string } | null>(null);
   const shakeRef = useShakeOnInvalid();
+  // « Vos coordonnées » one step at a time, like the guide and the checkout of Rayda's site (the user, 18 December 2026,
+  // night): who you are, then what kind of customer, then the region and anything to add. Every field stays in the form
+  // (a step is only hidden), so going back keeps what was typed; each « Continuer » checks its own step only.
+  const [formStep, setFormStep] = useState(0);
+  const [formMove, setFormMove] = useState<"next" | "back" | null>(null);
+  const [answered, setAnswered] = useState<Record<number, string>>({});
+  const lastStep = 2;
   useEffect(() => {
     const basket = readBasket();
     if (Object.keys(basket).length) {
@@ -63,9 +70,45 @@ export function QuoteBuilder({ locale, query }: { locale: Locale; query: QuoteQu
   const setGroupOpen = (key: string, value: boolean) => setOpen(current => { const next = new Set(current); if (value) next.add(key); else next.delete(key); return next; });
   const reveal = (node: HTMLElement | null) => node?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
 
+  // A step's fields are checked on their own; the first refused one is shown (its step opened) and shakes.
+  function checkStep(form: HTMLFormElement, n: number) {
+    if (n === 0) {
+      const input = form.elements.namedItem("phone") as HTMLInputElement;
+      input.setCustomValidity(normalizeTunisianPhone(input.value) ? "" : t.invalidPhone);
+    }
+    const box = form.querySelector<HTMLElement>(`[data-step="${n}"]`);
+    const refused = Array.from(box?.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>("input, select, textarea") ?? []).find(field => !field.checkValidity());
+    if (!refused) return true;
+    if (n !== formStep) { setFormMove("back"); setFormStep(n); window.setTimeout(() => refused.reportValidity(), 80); } else refused.reportValidity();
+    return false;
+  }
+  function showStep(form: HTMLFormElement | null, n: number, move: "next" | "back") {
+    setFormMove(move);
+    setFormStep(n);
+    // The step's first field takes the focus, and the form's top stays in view.
+    window.requestAnimationFrame(() => {
+      if (!form) return;
+      form.querySelector<HTMLElement>(`[data-step="${n}"] :is(input, select, textarea)`)?.focus({ preventScroll: true });
+      const top = form.getBoundingClientRect().top;
+      if (top < 80) window.scrollBy({ top: top - 96, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    });
+  }
+  function answer(form: HTMLFormElement, n: number) {
+    const data = new FormData(form);
+    const text = n === 0 ? `${String(data.get("name")).trim()} · ${String(data.get("phone")).trim()}`
+      : customerType === "professional" ? [t.professional.split(" (")[0], String(data.get("company") ?? "").trim()].filter(Boolean).join(" · ") : t.individual;
+    setAnswered(current => ({ ...current, [n]: text }));
+  }
+
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
+    if (formStep < lastStep) {
+      if (!checkStep(form, formStep)) return;
+      answer(form, formStep);
+      showStep(form, formStep + 1, "next");
+      return;
+    }
     if (!chosen.length) {
       setMissing(true);
       setGroupOpen(groups[0].key, true);
@@ -76,16 +119,17 @@ export function QuoteBuilder({ locale, query }: { locale: Locale; query: QuoteQu
       window.setTimeout(() => shake(catalogBox.current), 450);
       return;
     }
+    for (let n = 0; n <= lastStep; n += 1) if (!checkStep(form, n)) return;
     const data = new FormData(form);
     const phone = normalizeTunisianPhone(String(data.get("phone")));
-    const input = form.elements.namedItem("phone") as HTMLInputElement;
-    input.setCustomValidity(phone ? "" : t.invalidPhone);
-    if (!form.reportValidity() || !phone) return;
+    if (!phone) return;
     const region = governorates.find(item => item.fr === data.get("region"));
+    const pro = customerType === "professional";
     setDraft(quoteDraft(locale, {
       name: String(data.get("name")).trim(), phone, email: String(data.get("email")).trim(),
-      region: region?.[locale] ?? "", customerType: customerType === "professional" ? t.professional : t.individual,
+      region: region?.[locale] ?? "", customerType: pro ? t.professional : t.individual,
       details: String(data.get("details")).trim(),
+      company: pro ? { name: String(data.get("company")).trim(), seat: String(data.get("seat")).trim(), specialty: String(data.get("specialty")).trim() } : undefined,
     }, groups, selection));
   }
 
@@ -106,7 +150,7 @@ export function QuoteBuilder({ locale, query }: { locale: Locale; query: QuoteQu
         {index < 2 && draft === null ? <button type="button" className="progress-jump" onClick={() => {
           const target = index === 0 ? document.getElementById(`${id}-catalog`) : finish.current;
           reveal(target);
-          (index === 0 ? target?.querySelector<HTMLElement>("summary") : target?.querySelector<HTMLElement>("input[name=name]"))?.focus({ preventScroll: true });
+          (index === 0 ? target?.querySelector<HTMLElement>("summary") : target?.querySelector<HTMLElement>(`[data-step="${formStep}"] :is(input, select, textarea)`))?.focus({ preventScroll: true });
         }}>{inner}</button> : inner}
       </li>;
     })}</ol>
@@ -159,23 +203,52 @@ export function QuoteBuilder({ locale, query }: { locale: Locale; query: QuoteQu
         </div>
         <button className="text-button" type="button" onClick={() => setDraft(null)}><RotateCcw size={15} />{t.editRequest}</button>
       </div>}
-      <form ref={shakeRef} className="inquiry-form quote-form" onSubmit={submit} hidden={draft !== null}>
+      <form ref={shakeRef} className={`inquiry-form quote-form quote-steps${formMove ? ` go-${formMove}` : ""}`} onSubmit={submit} hidden={draft !== null} noValidate>
         <h2>{t.customer}</h2>
-        <div className="form-row">
-          <label htmlFor={`${id}-name`}>{t.name}<input id={`${id}-name`} name="name" autoComplete="name" required maxLength={100} onBlur={event => tidyName(event.currentTarget)} /></label>
-          <label htmlFor={`${id}-phone`}>{t.phone}<input id={`${id}-phone`} name="phone" autoComplete="tel" type="tel" inputMode="tel" dir="ltr" required maxLength={24} placeholder={t.phoneHint} onInput={event => event.currentTarget.setCustomValidity("")} onBlur={event => tidyPhone(event.currentTarget)} /></label>
+        <div className="guide-progress">
+          <RadiatorMark key={formStep} warm={(formStep + 1) * 2} className="guide-progress-mark" />
+          <div className="guide-progress-copy">
+            <p aria-live="polite">{`${t.guideProgress.replace("{n}", String(formStep + 1))} · ${t.quoteFormSteps[formStep]}`}</p>
+            <ol className="guide-track quote-track" aria-hidden="true">{[0, 1, 2].map(n => <li key={n} className={n < formStep ? "done" : n === formStep ? "current" : undefined} />)}</ol>
+          </div>
         </div>
-        <div className="form-row">
-          <label htmlFor={`${id}-email`}>{t.email}<input id={`${id}-email`} name="email" autoComplete="email" type="email" dir="ltr" maxLength={254} onBlur={event => tidyEmail(event.currentTarget)} /></label>
-          <label htmlFor={`${id}-region`}>{t.region}<select id={`${id}-region`} name="region" required defaultValue=""><option value="" disabled>{t.chooseRegion}</option>{governorates.map(item => <option key={item.fr} value={item.fr}>{item[locale]}</option>)}</select></label>
+        {/* The answers so far: each one leads back to its step (as in the guide). */}
+        {Object.keys(answered).length > 0 && <div className="guide-answers">{Object.entries(answered).filter(([n]) => Number(n) < formStep).map(([n, text]) => <button key={n} type="button" className="guide-answer" onClick={event => showStep(event.currentTarget.form, Number(n), "back")} aria-label={`${t.guideChange}${colon(locale)}${text}`}><bdi>{text}</bdi><Pencil size={14} aria-hidden="true" /></button>)}</div>}
+        <div className="quote-step" data-step="0" hidden={formStep !== 0}>
+          <div className="form-row">
+            <label htmlFor={`${id}-name`}>{t.name}<input id={`${id}-name`} name="name" autoComplete="name" required maxLength={100} onBlur={event => tidyName(event.currentTarget)} /></label>
+            <label htmlFor={`${id}-phone`}>{t.phone}<input id={`${id}-phone`} name="phone" autoComplete="tel" type="tel" inputMode="tel" dir="ltr" required maxLength={24} placeholder={t.phoneHint} onInput={event => event.currentTarget.setCustomValidity("")} onBlur={event => tidyPhone(event.currentTarget)} /></label>
+          </div>
         </div>
-        <fieldset className="segmented compact" style={{ "--index": customerType === "individual" ? 0 : 1, "--count": 2 } as React.CSSProperties}>
-          <legend>{t.customerType}</legend>
-          <div className="segmented-track"><SegmentedThumb index={customerType === "individual" ? 0 : 1} />{(["individual", "professional"] as const).map(type => <label key={type} className={customerType === type ? "active" : undefined}><input type="radio" name="customer-type" value={type} checked={customerType === type} onChange={() => setCustomerType(type)} /><span>{type === "individual" ? t.individual : t.professional}</span></label>)}</div>
-        </fieldset>
-        <label htmlFor={`${id}-details`}>{t.details}<textarea id={`${id}-details`} name="details" rows={3} maxLength={2000} /></label>
+        {/* Who is asking comes before the region, so a professional sees the company's boxes and the email turn required
+            before filling them in (the client's notes, 18 December 2026). */}
+        <div className="quote-step" data-step="1" hidden={formStep !== 1}>
+          <fieldset className="segmented compact" style={{ "--index": customerType === "individual" ? 0 : 1, "--count": 2 } as React.CSSProperties}>
+            <legend>{t.customerType}</legend>
+            <div className="segmented-track"><SegmentedThumb index={customerType === "individual" ? 0 : 1} />{(["individual", "professional"] as const).map(type => <label key={type} className={customerType === type ? "active" : undefined}><input type="radio" name="customer-type" value={type} checked={customerType === type} onChange={() => setCustomerType(type)} /><span>{type === "individual" ? t.individual : t.professional}</span></label>)}</div>
+          </fieldset>
+          {customerType === "professional" && <fieldset className="company-fields">
+            <legend>{t.companyTitle}</legend>
+            <label htmlFor={`${id}-company`}>{t.companyName}<input id={`${id}-company`} name="company" autoComplete="organization" required maxLength={160} onBlur={event => tidyName(event.currentTarget)} /></label>
+            <div className="form-row">
+              <label htmlFor={`${id}-seat`}>{t.companySeat}<input id={`${id}-seat`} name="seat" autoComplete="street-address" required maxLength={200} /></label>
+              <label htmlFor={`${id}-specialty`}>{t.companySpecialty}<input id={`${id}-specialty`} name="specialty" required maxLength={160} /></label>
+            </div>
+          </fieldset>}
+        </div>
+        <div className="quote-step" data-step="2" hidden={formStep !== 2}>
+          <div className="form-row">
+            <label htmlFor={`${id}-email`}>{customerType === "professional" ? t.emailRequired : t.email}<input id={`${id}-email`} name="email" autoComplete="email" type="email" dir="ltr" maxLength={254} required={customerType === "professional"} onBlur={event => tidyEmail(event.currentTarget)} /></label>
+            <label htmlFor={`${id}-region`}>{t.region}<select id={`${id}-region`} name="region" required defaultValue=""><option value="" disabled>{t.chooseRegion}</option>{governorates.map(item => <option key={item.fr} value={item.fr}>{item[locale]}</option>)}</select></label>
+          </div>
+          <label htmlFor={`${id}-details`}>{t.details}<textarea id={`${id}-details`} name="details" rows={3} maxLength={2000} /></label>
+        </div>
         {missing && <p className="form-error" role="alert">{t.selectAtLeastOne}</p>}
-        <button className="pill-button primary" type="submit">{t.submitQuote}</button>
+        <div className="quote-step-actions">
+          {formStep > 0 && <button type="button" className="text-button" onClick={event => showStep(event.currentTarget.form, formStep - 1, "back")}>{t.guideBack}</button>}
+          <button className="pill-button primary" type="submit">{formStep < lastStep ? t.guideContinue : t.submitQuote}</button>
+        </div>
+        {formStep < lastStep && <p className="quote-next-hint">{t.nextStep}{t.quoteFormSteps[formStep + 1]}</p>}
       </form>
     </div>
   </>;

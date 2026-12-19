@@ -8,6 +8,6 @@ export function normalizeTunisianPhone(input: string): string | null {
   return /^[2-9]\d{7}$/.test(digits) ? `+216${digits}` : null;
 }
 
-export function switchLocalePath(pathname: string, locale: "fr" | "ar"): string {
-  return pathname.replace(/^\/(fr|ar)(?=\/|$)/, `/${locale}`);
+export function switchLocalePath(pathname: string, locale: "fr" | "ar" | "en"): string {
+  return pathname.replace(/^\/(fr|ar|en)(?=\/|$)/, `/${locale}`);
 }

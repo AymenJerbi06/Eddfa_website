@@ -10,7 +10,7 @@ export const productSchema = z.object({
   title: text.min(1).max(160), titleAr: text.max(160),
   handle: z.string().trim().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Utilisez des lettres minuscules, des chiffres et des tirets.").max(160),
   description: text, descriptionAr: text, installation: text, installationAr: text,
-  category: z.enum(["eden", "eclat", "bundle"]), status: z.enum(["published", "draft"]),
+  category: z.enum(["eden", "eclat", "extra", "eole", "elan", "eclipse", "bundle"]), status: z.enum(["published", "draft"]),
   images: z.array(imageFilename).max(12), tubes: z.number().int().positive().max(1000).nullable(),
   variants: z.array(z.object({
     id: id.optional(), title: text.min(1).max(160), sku: text.max(100), price,

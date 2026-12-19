@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { FileText } from "lucide-react";
 import { messages, type Locale } from "@/lib/content";
-import { Exigences, principleFacts } from "./showcase";
+import { Exigences } from "./showcase";
 import { RadiatorMark } from "./radiator-mark";
 import { createGlide, drawFrames, frameSrc, loadFrames, sequences, useReducedMotion, warmFrames } from "./film";
 
@@ -94,9 +94,8 @@ export function ScrollStory({ locale }: { locale: Locale }) {
       <div className="container story-copy">
         <h2 className="title">{t.commitment}</h2>
         <ol className="story-chapters">{t.principles.map((principle, index) => {
-          const fact = t.facts[principleFacts[index]];
           return <li key={principle.title} className={chapter === index ? "active" : undefined}>
-            <span className="principle-fact"><bdi>{fact.value}</bdi></span>
+            <span className="principle-fact"><bdi>{t.exigenceFacts[index]}</bdi></span>
             <h3>{principle.title}</h3><p>{principle.text}</p>
             {index === 1 && <a className="text-link light" href="/eddfa/certificat-veritas-en442.pdf" target="_blank" rel="noopener noreferrer" tabIndex={chapter === 1 ? 0 : -1}><FileText size={15} /><span>{t.certificateLink}</span></a>}
           </li>;

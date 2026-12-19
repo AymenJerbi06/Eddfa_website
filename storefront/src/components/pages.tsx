@@ -1,9 +1,11 @@
 import { Fragment, type ReactNode } from "react";
 import Link from "next/link";
 import { Asterisk, CheckCircle2, ChevronDown, ChevronRight, FileText, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
-import { asset, company, families, messages, pageContentId, whatsappHref, type CatalogProduct, type Locale, type ProductFamily } from "@/lib/content";
+import { asset, certificateHref, company, families, messages, pageContentId, whatsappHref, type CatalogProduct, type Locale, type ProductFamily } from "@/lib/content";
 import type { QuoteQuery } from "@/lib/quote";
-import { HeroPhoto, Photo } from "./media";
+import { Photo } from "./media";
+import { HeroSlides, HeroTimer } from "./hero-slides";
+import { PhoneMenu } from "./menus";
 import { PillLink, QuoteLink } from "./site-shell";
 import { ProjectCarousel, GalleryGrid } from "./galleries";
 import { ArticleGrid, CatalogCard } from "./catalog";
@@ -38,7 +40,7 @@ function PageBanner({ locale, title, label, film = "aluminium", trail = [] }: { 
   return <section className={`band page-banner${film === "aluminium" ? "" : " range-banner"}`}>
     <FilmLoop name={film} wide className="banner-film" /><div className="banner-shade" aria-hidden="true" />
     <div className="container banner-copy"><h1 className="title"><Lines text={title} /></h1></div>
-    <div className="container crumb-row"><nav className="breadcrumbs" aria-label={locale === "ar" ? "مسار الصفحة" : "Fil d’Ariane"}><Link href={`/${locale}`}>{messages[locale].nav[0]}</Link>{trail.map(crumb => <Fragment key={crumb.href}><ChevronRight size={14} className="directional-icon" /><Link href={crumb.href}>{crumb.label}</Link></Fragment>)}<ChevronRight size={14} className="directional-icon" /><span aria-current="page"><bdi>{label}</bdi></span></nav></div>
+    <div className="container crumb-row"><nav className="breadcrumbs" aria-label={messages[locale].breadcrumbs}><Link href={`/${locale}`}>{messages[locale].nav[0]}</Link>{trail.map(crumb => <Fragment key={crumb.href}><ChevronRight size={14} className="directional-icon" /><Link href={crumb.href}>{crumb.label}</Link></Fragment>)}<ChevronRight size={14} className="directional-icon" /><span aria-current="page"><bdi>{label}</bdi></span></nav></div>
   </section>;
 }
 
@@ -47,22 +49,22 @@ function PageTrack({ label, links }: { label: string; links: RangeLink[] }) {
   return <div className="page-track"><RangeNav label={label} links={links} /></div>;
 }
 
-const teamAlt = (locale: Locale) => locale === "fr" ? "L’équipe EDDFA devant son véhicule à Sfax" : "فريق EDDFA أمام سيارته في صفاقس";
-
-// Four key figures from EDDFA's own material, in one still row.
+// The five facts EDDFA asked for under its presentation (18 December 2026), in one still row: what each one is, in
+// large, and what it means under it.
 function FactsGrid({ locale }: { locale: Locale }) {
-  return <dl className="facts-grid">{messages[locale].facts.map(fact => <div key={fact.label}><dt>{fact.label}</dt><dd><bdi>{fact.value}</bdi></dd></div>)}</dl>;
+  return <dl className="facts-grid">{messages[locale].facts.map(fact => <div key={fact.value}><dt>{fact.label}</dt><dd><bdi>{fact.value}</bdi></dd></div>)}</dl>;
 }
 
-// EDDFA's real team photo, straightened, with its place and name under it.
-function TeamFigure({ locale, priority = false }: { locale: Locale; priority?: boolean }) {
+// EDDFA's general photo: its CNC workshop (« Remplacer la photo générale de EDDFA par la photo du CNC » and « Supprimer
+// le sous-titre l'équipe de EDDFA », 18 December 2026), with the place under it.
+function WorkshopFigure({ locale, priority = false }: { locale: Locale; priority?: boolean }) {
   const t = messages[locale];
-  return <figure className="about-figure"><div className="about-photo"><Photo src={asset("team-straight")} alt={teamAlt(locale)} sizes="(max-width: 921px) 100vw, 56vw" priority={priority} /></div><figcaption className="about-caption"><span>{t.teamPlace}</span><strong><bdi>{t.teamPlate}</bdi></strong></figcaption></figure>;
+  return <figure className="about-figure"><div className="about-photo"><Photo src={asset("photo-atelier-cnc")} alt={t.workshopAlt} sizes="(max-width: 921px) 100vw, 56vw" priority={priority} /></div><figcaption className="about-caption"><span>{t.teamPlace}</span></figcaption></figure>;
 }
 
 export function AboutSection({ locale }: { locale: Locale }) {
   const t = messages[locale];
-  return <section id="about-eddfa" className="section plate about-section"><Emblem side="end" /><div className="container about-grid"><TeamFigure locale={locale} /><div className="about-copy"><span className="eyebrow">{t.what}</span><h2 className="title">{t.aboutTitle}</h2><p>{t.aboutText}</p><PillLink href={`/${locale}/a-propos`}>{t.profile}</PillLink></div></div></section>;
+  return <section id="about-eddfa" className="section plate about-section"><Emblem side="end" /><div className="container about-grid"><WorkshopFigure locale={locale} /><div className="about-copy"><span className="eyebrow">{t.what}</span><h2 className="title">{t.aboutTitle}</h2><p>{t.aboutText}</p><PillLink href={`/${locale}/a-propos`}>{t.profile}</PillLink></div></div></section>;
 }
 
 // Installers and resellers, over the film of EDDFA's aluminium tubes: the same quote page, with the professional box
@@ -75,7 +77,7 @@ function ProBand({ locale }: { locale: Locale }) {
   </div></section>;
 }
 
-// Five questions answered from EDDFA's own information, folded until opened.
+// EDDFA's seven questions and answers (18 December 2026), folded until opened.
 function FaqSection({ locale }: { locale: Locale }) {
   const t = messages[locale];
   return <section className="section plate faq-section has-film"><FilmLoop name="aluminium-light" wide className="plate-film" /><Emblem side="start" edge="bottom" /><div className="container faq-grid">
@@ -99,7 +101,7 @@ export function CallToAction({ locale }: { locale: Locale }) {
 export function HomePage({ locale, products }: { locale: Locale; products: CatalogProduct[] }) {
   const t = messages[locale];
   return <>
-    <section className="hero"><HeroPhoto wide={asset("hero-eden")} tall={asset("hero-eden-phone")} className="hero-poster" /><div className="hero-shade" /><div className="container hero-content"><h1><span className="hero-brand">EDDFA</span>{t.heroTitle}</h1><p>{t.heroText}</p><div className="hero-actions"><Link href={`/${locale}/contact`} className="pill-button light">{t.contact}</Link><Link href={`/${locale}/produits`} className="pill-button light hero-products">{t.heroProducts}</Link></div></div><HeroNext label={t.what} target="about-eddfa" /></section>
+    <section className="hero"><HeroSlides locale={locale} /><div className="hero-shade" /><div className="container hero-content"><h1><span className="hero-brand">EDDFA</span>{t.heroTitle}</h1><p>{t.heroText}</p><div className="hero-actions"><Link href={`/${locale}/contact`} className="pill-button light">{t.contact}</Link><Link href={`/${locale}/produits`} className="pill-button light hero-products">{t.heroProducts}</Link><HeroTimer /></div></div><HeroNext label={t.what} target="about-eddfa" /></section>
     <AboutSection locale={locale} />
     <ScrollStory locale={locale} />
     <HomeGuide locale={locale} />
@@ -177,7 +179,7 @@ const chapterIds = ["activite", "historique", "produits", "informations", "locau
 function PresentationSection({ locale }: { locale: Locale }) {
   const t = messages[locale];
   const [lead, ...rest] = t.presentation;
-  return <section id="activite" className="section plate about-section presentation-section"><Emblem side="end" /><div id={pageContentId} className="container page-content-target"><PageTrack label={t.chaptersLabel} links={chapterIds.map((id, index) => ({ href: `#${id}`, label: t.chapters[index], current: false }))} /><div className="about-grid"><TeamFigure locale={locale} priority /><div className="about-copy">
+  return <section id="activite" className="section plate about-section presentation-section"><Emblem side="end" /><div id={pageContentId} className="container page-content-target"><PageTrack label={t.chaptersLabel} links={chapterIds.map((id, index) => ({ href: `#${id}`, label: t.chapters[index], current: false }))} /><div className="about-grid"><WorkshopFigure locale={locale} priority /><div className="about-copy">
     <h2 className="title">{t.presentationTitle}</h2><p>{lead}</p>
     <details className="read-more"><summary><span className="more">{t.readMore}</span><span className="less">{t.readLess}</span><ChevronDown size={16} /></summary>{rest.map(paragraph => <p key={paragraph.slice(0, 32)}>{paragraph}</p>)}</details>
     <p className="slogan">{t.slogan}</p>
@@ -194,18 +196,19 @@ function ProductsChapter({ locale }: { locale: Locale }) {
 function InfoSection({ locale }: { locale: Locale }) {
   const t = messages[locale];
   const rows: [string, ReactNode][] = [
-    [t.info.legalName, <bdi key="name">EDDFA · {company.legalName}</bdi>],
+    // « EDDFA en Bref », in the order and with the details EDDFA gave (18 December 2026).
+    [t.info.legalName, <bdi key="name">{company.legalName}</bdi>],
     [t.info.activity, t.activityValue],
-    [t.info.market, t.marketValue],
-    [t.info.phone, <a key="phone" href={`tel:${company.telephone}`} dir="ltr">+216 {company.phone}</a>],
-    [t.info.email, <a key="email" href={`mailto:${company.email}`}>{company.email}</a>],
+    [t.info.phone, <span key="phone" className="info-values">{company.phones.slice(1).map(number => <a key={number.tel} href={`tel:${number.tel}`} dir="ltr">+216 {number.display}</a>)}</span>],
+    [t.info.email, <span key="email" className="info-values">{company.emails.map(address => <a key={address} href={`mailto:${address}`}>{address}</a>)}</span>],
+    [t.info.address, <bdi key="address">{company.address}</bdi>],
     [t.info.social, <span key="social" className="social-links">{company.social.map(network => <a key={network.name} href={network.url} target="_blank" rel="noopener noreferrer">{network.name}</a>)}</span>],
-    [t.documents, <a key="certificate" className="text-link" href="/eddfa/certificat-veritas-en442.pdf" target="_blank" rel="noopener noreferrer"><FileText size={16} /><span>{t.certificate}</span></a>],
+    [t.info.certificate, <a key="certificate" className="text-link" href={certificateHref} target="_blank" rel="noopener noreferrer"><FileText size={16} /><span>{t.certificateDoc}</span></a>],
   ];
   return <section className="section plate info-section"><div className="container info-grid">
     <div id="informations"><h2 className="title">{t.infoTitle}</h2><dl className="info-list">{rows.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></div>
     <div id="locaux"><h2 className="title">{t.premisesTitle}</h2><address className="premises-address"><MapPin size={18} /><bdi>{company.address}</bdi></address>
-      <div className="contact-map"><iframe src={company.mapEmbedUrl} title={locale === "fr" ? "Localisation de l’usine EDDFA à Sfax sur Google Maps" : "موقع مصنع EDDFA في صفاقس على خرائط Google"} width="600" height="300" loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen /></div>
+      <div className="contact-map"><iframe src={company.mapEmbedUrl} title={t.mapTitle} width="600" height="300" loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen /></div>
       <a className="text-link accent" href={company.directionsUrl} target="_blank" rel="noopener noreferrer"><MapPin size={16} /><span>{t.directions}</span></a></div>
   </div></section>;
 }
@@ -228,12 +231,14 @@ export function ContactPage({ locale }: { locale: Locale }) {
   return <><PageBanner locale={locale} title={t.contactTitle} label={t.nav[4]} /><section className="section plate page-section has-banner contact-section has-film"><FilmLoop name="aluminium-light" wide className="plate-film" /><Emblem side="end" /><div id={pageContentId} className="container page-content-target"><div className="page-heading"><p>{t.contactText}</p></div><div className="contact-grid">
     <div className="contact-details">
       <div className="contact-chips">
-        <a className="contact-chip" href={`tel:${company.telephone}`}><Phone size={19} /><span dir="ltr">+216 {company.phone}</span></a>
-        <a className="contact-chip" href={`mailto:${company.email}`}><Mail size={19} /><span>{company.email}</span></a>
+        {/* Every number and address EDDFA gave (18 December 2026). The numbers sit behind one button that opens them,
+            like the languages (the user, the same evening). */}
+        <PhoneMenu locale={locale} tone="light" />
+        {company.emails.map(address => <a key={address} className="contact-chip" href={`mailto:${address}`}><Mail size={19} /><span>{address}</span></a>)}
         {whatsapp && <a className="contact-chip" href={whatsapp} target="_blank" rel="noopener noreferrer"><MessageCircle size={19} /><span>{t.whatsapp}</span></a>}
       </div>
       <address className="premises-address"><MapPin size={18} /><bdi>{company.address}</bdi></address>
-      <div className="contact-map"><iframe src={company.mapEmbedUrl} title={locale === "fr" ? "Localisation de l’usine EDDFA à Sfax sur Google Maps" : "موقع مصنع EDDFA في صفاقس على خرائط Google"} width="600" height="300" loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen /></div>
+      <div className="contact-map"><iframe src={company.mapEmbedUrl} title={t.mapTitle} width="600" height="300" loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen /></div>
       <a className="text-link accent" href={company.directionsUrl} target="_blank" rel="noopener noreferrer"><MapPin size={16} /><span>{t.directions}</span></a>
     </div>
     <div className="contact-form-area"><h2>{t.formTitle}</h2><InquiryForm locale={locale} /></div>

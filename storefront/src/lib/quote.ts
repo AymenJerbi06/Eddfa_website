@@ -53,7 +53,11 @@ export function selectedLines(groups: QuoteGroup[], selection: QuoteSelection) {
   return groups.flatMap(group => group.lines.filter(line => selection[line.id] > 0).map(line => ({ ...line, group: group.label, quantity: selection[line.id] })));
 }
 
-export type QuoteContact = { name: string; phone: string; email: string; region: string; customerType: string; details: string };
+// A professional also gives the company's name, head office and line of business, and an email (the client's notes,
+// 18 December 2026: « Si un professionnel demande un devis, il doit trouver des cases à remplir … l'email doit être
+// obligatoire pour les professionnels »).
+export type QuoteCompany = { name: string; seat: string; specialty: string };
+export type QuoteContact = { name: string; phone: string; email: string; region: string; customerType: string; details: string; company?: QuoteCompany };
 
 export function quoteDraft(locale: Locale, contact: QuoteContact, groups: QuoteGroup[], selection: QuoteSelection) {
   const t = messages[locale];
@@ -65,6 +69,11 @@ export function quoteDraft(locale: Locale, contact: QuoteContact, groups: QuoteG
     ...(contact.email ? [`${t.info.email}: ${contact.email}`] : []),
     `${t.region}: ${contact.region}`,
     `${t.customerType}: ${contact.customerType}`,
+    ...(contact.company ? [
+      `${t.companyName}: ${contact.company.name}`,
+      `${t.companySeat}: ${contact.company.seat}`,
+      `${t.companySpecialty}: ${contact.company.specialty}`,
+    ] : []),
     "", `${t.lines}:`, ...lines,
     ...(contact.details ? ["", contact.details] : []),
   ].join("\n");
@@ -72,6 +81,7 @@ export function quoteDraft(locale: Locale, contact: QuoteContact, groups: QuoteG
 
 export function countLabel(count: number, locale: Locale) {
   if (locale === "fr") return `${count} article${count > 1 ? "s" : ""}`;
+  if (locale === "en") return `${count} product${count > 1 ? "s" : ""}`;
   if (count === 1) return "منتج واحد";
   if (count === 2) return "منتجان";
   return count <= 10 ? `${count} منتجات` : `${count} منتجاً`;

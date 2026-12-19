@@ -1,4 +1,5 @@
 import { products } from "./content";
+import { variantLabel } from "./products";
 import { blankVariant, type AdminData, type AdminProduct } from "./admin-types";
 import { productSchema, promotionSchema, stockSchema } from "./admin-validation";
 
@@ -16,7 +17,7 @@ export function makeDemoCatalog(email: string): AdminData {
       images: product.gallery.map(path => path.split("/").pop()!.replace(/\.webp$/, ".optimized.webp")),
       tubes: product.tubes ?? null, components: [], variants: product.variants.map(variant => ({
         ...blankVariant(), id: `variant_${variant.id.replace(/-/g, "")}`, sku: "",
-        title: product.category === "eden" ? `${variant.dimensions[1]} mm` : `${variant.resistance} W`,
+        title: variantLabel(variant),
         height: variant.dimensions[0], width: variant.dimensions[1], depth: variant.dimensions[2],
         thermalPower: variant.thermalPower, resistance: variant.resistance ?? null,
         centres: variant.centres ?? null, weight: variant.weight ?? null,
