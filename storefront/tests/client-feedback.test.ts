@@ -539,10 +539,25 @@ test("every link of the site opens its page at the top, and a link to a part of 
 test("the first section's arrow answers the visitor: pointing, pressing, clicking and scrolling", () => {
   const cue = source("../src/components/hero-next.tsx");
   assert.ok(cue.includes('node.style.setProperty("--cue", progress.toFixed(3));') && cue.includes('node.toggleAttribute("data-gone", progress >= 0.98);'), "the scroll pours the light down the rail and the cue fades");
-  assert.ok(cue.includes('href={`#${target}`}') && cue.includes('<span className="cue-ring" aria-hidden="true"><ArrowDown size={16} /></span>'), "a click glides to the next section; the arrow sits in a ring");
+  assert.ok(cue.includes('href={`#${target}`}') && cue.includes('<span className="cue-ring" aria-hidden="true"><ArrowDown size={18} /></span>'), "a click glides to the next section; the arrow sits in a ring");
   const globals = source("../src/app/globals.css");
   for (const rule of [".hero-next:hover .cue-ring", ".hero-next:active .cue-ring", ".hero-next:focus-visible .cue-ring", "calc(var(--cue) * 100%)", ".hero-next[data-gone]"]) assert.ok(globals.includes(rule), rule);
   for (const sheet of ["layers", "signature"]) assert.ok(!source(`../src/app/${sheet}.css`).includes("cue-ring"), `${sheet}.css leaves the first section alone`);
+});
+
+// The user, 18 December 2026 (night), with a screenshot of his iPhone: « in the phone version make sure that the first
+// section is taking the whole entire screen space and make sure that the interactive component that says scroll is more
+// interactive and visible », then, of a first try: « make it more seen, not change the style entirely ».
+test("phones: the first section fills the screen, and its cue keeps its look, easier to see, above Safari's bar", () => {
+  const globals = source("../src/app/globals.css");
+  assert.ok(globals.includes(".hero { --small-vh: 100svh; --bar-room: 0px; min-height: max(calc(100lvh - var(--mobile-header-height)), calc(var(--small-vh) - var(--mobile-header-height) + var(--bar-room))); }"), "at least the screen's whole height");
+  assert.ok(globals.includes("@supports (-webkit-touch-callout: none) and (height: 100lvh) {") && globals.includes(".hero { --bar-room: 96px; }"), "on iPhones the picture runs under Safari's floating bar");
+  assert.ok(globals.includes(".hero-next { bottom: calc(18px + max(0px, 100% - var(--small-vh) + var(--mobile-header-height))); }"), "the cue stays above the bar");
+  assert.ok(globals.includes(".hero-next { min-height: 44px; inset-inline: calc(var(--gutter) / 2) auto; margin-inline: 0;"), "on phones it stands on the start side, clear of the article");
+  const cue = source("../src/components/hero-next.tsx");
+  assert.ok(!/cue-label|cue-rail|cue-arrow|cue-glint/.test(globals + cue), "the same words, rail and ring as before");
+  assert.ok(globals.includes("border: 1.5px solid rgb(35 37 38 / 70%); border-radius: 50%; background: rgb(242 241 239 / 55%);") && globals.includes(".hero-next > span:first-child { text-shadow:"), "a little darker, readable over every room");
+  assert.ok(cue.includes("onPointerDown={() => press(true)}") && cue.includes('node.setAttribute("data-launch", "");') && globals.includes(".hero-next[data-launch] .cue-ring svg { animation: cue-launch"), "a press sinks the ring at once, a click drops the arrow through it");
 });
 
 // The user, 25-26 November 2026 (night): the arrow keeps bouncing until the visitor scrolls; charcoal words on the bright
