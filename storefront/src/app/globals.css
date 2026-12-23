@@ -85,20 +85,25 @@ address { font-style: normal; }
 .hero { position: relative; height: 100svh; min-height: 540px; isolation: isolate; display: flex; align-items: center; }
 .hero-poster, .hero-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -3; }
 .hero-video { z-index: -2; }
-.hero-shade { position: absolute; inset: 0; background: radial-gradient(ellipse 66% 84% at 26% 54%, rgb(242 241 239 / 88%) 0%, rgb(242 241 239 / 74%) 46%, rgb(242 241 239 / 0%) 100%); z-index: -1; }
+.hero-shade { position: absolute; inset: 0; background: radial-gradient(ellipse 66% 84% at 26% 54%, rgb(242 241 239 / 88%) 0%, rgb(242 241 239 / 74%) 40%, rgb(242 241 239 / 0%) 70%); z-index: -1; }
 .hero-content { width: min(1080px, calc(100% - var(--gutter))); padding-block: 120px 60px; color: var(--graphite); }
-.hero h1 { max-width: 660px; font-weight: 500; margin-bottom: 6px; }
-.hero-brand { display: block; font-weight: 700; }
+/* The words change with the picture (EDDFA, 22 December 2026); « EDDFA » stays. */
+.hero-words { margin-bottom: 36px; }
+.hero-brand, .hero-title { display: block; font-size: 54px; line-height: 1.2; }
+.hero .hero-title { max-width: 660px; font-weight: 500; margin-bottom: 6px; text-wrap: balance; }
+[dir="rtl"] :is(.hero-brand, .hero-title) { line-height: 1.5; }
+.hero-brand { font-weight: 700; }
 /* The line under the title wraps under it (the user, 18 December 2026: the article in focus): at full width it ran
    into the article on the right. */
-.hero-content p { color: rgb(35 37 38 / 84%); max-width: min(560px, 44vw); font-size: 16px; margin-bottom: 36px; }
+.hero-content p { color: rgb(35 37 38 / 84%); max-width: min(560px, 44vw); font-size: 16px; margin-bottom: 0; }
 .hero-next { position: absolute; bottom: 18px; inset-inline: 0; display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--graphite); font-size: 12px; font-weight: 600; }
 .hero-next:hover { color: var(--brass-deep); }
 /* The first section in the marble's own light (the user, 26 November 2026: the white words were hard to read on the
    bright bathroom). The photo stays bright, a soft veil of marble rises behind the words, and the words, the buttons and
    the cue are in the countertop's charcoal. On computers the veil sits on the words' side (mirrored in Arabic) and
    leaves the radiator clear; on tablets and phones, where the words cover the photo, it runs behind them from top to
-   bottom. Under « Contactez-nous », « Voir nos produits » leads to the products, the same size, outlined. */
+   bottom. Under « Contactez-nous », the outlined button, the same size, leads to the range on screen (since 22 December
+   2026; « Voir nos produits » before). */
 [dir="rtl"] .hero-shade { scale: -1 1; }
 .hero-actions { display: inline-grid; gap: 12px; }
 .hero .pill-button.light { border-color: var(--graphite); background: var(--graphite); color: var(--on-dark); }
@@ -337,7 +342,7 @@ address { font-style: normal; }
   /* Account for browser chrome, while allowing short landscape screens to grow. */
   .hero { height: auto; min-height: calc(100svh - var(--mobile-header-height) - 12px); min-height: calc(100dvh - var(--mobile-header-height) - 12px); }
   .hero-content { padding-block: 90px 65px; }
-  .hero h1 { font-size: 48px; max-width: 670px; }
+  .hero :is(.hero-brand, .hero-title) { font-size: 48px; max-width: 670px; }
   .about-grid { gap: 28px; }
   .about-photo { height: 500px; }
   .about-copy h2 { font-size: 30px; }
@@ -365,9 +370,12 @@ address { font-style: normal; }
      and the whole bathroom shows under them; the wall above the photo is its own warm marble tone. */
   .hero { align-items: flex-start; overflow: clip; background: rgb(181 162 146); }
   .hero-content { padding-block: 26px 100px; }
-  .hero-shade { background: linear-gradient(180deg, rgb(242 241 239 / 62%) 0%, rgb(242 241 239 / 52%) 38%, rgb(242 241 239 / 0%) 54%); }
-  .hero h1 { font-size: 32px; max-width: 440px; margin-bottom: 12px; }
-  .hero-content p { font-size: 15px; max-width: 400px; margin-bottom: 28px; }
+  /* It ends a little higher on the article's side, or the top of a black radiator looked grey on short screens. */
+  .hero-shade { background: linear-gradient(167deg, rgb(242 241 239 / 62%) 0%, rgb(242 241 239 / 52%) 38%, rgb(242 241 239 / 0%) 54%); }
+  .hero :is(.hero-brand, .hero-title) { font-size: 32px; max-width: 440px; }
+  .hero .hero-title { margin-bottom: 12px; }
+  .hero-content p { font-size: 15px; max-width: 400px; }
+  .hero-words { margin-bottom: 28px; }
   /* Each phone picture fills the whole first section, held by its bottom edge (the user, 18 December 2026: « make sure
      that the photos focus on the products… not too zoomed in and not too far… especially… the mobile version »). Every
      phone picture puts its article on the right third, between about 52 % and 84 % of its height, with plain wall above
@@ -438,7 +446,7 @@ address { font-style: normal; }
   .hero { overflow: clip; }
   .hero-poster { inset: auto; bottom: 0; right: 0; width: auto; min-width: 100%; height: max(100%, calc(100vw * 1910 / 1080)); aspect-ratio: 1080 / 1910; object-fit: cover; object-position: 100% 100%; }
   [dir="rtl"] .hero-poster { right: auto; left: 0; object-position: 0 100%; }
-  .hero h1, .hero-content p { max-width: 54%; }
+  .hero .hero-title, .hero-content p { max-width: 54%; }
   .hero-shade { background: linear-gradient(90deg, rgb(242 241 239 / 82%) 0%, rgb(242 241 239 / 70%) 46%, rgb(242 241 239 / 0%) 64%); }
 }
 /* The first section takes the whole screen on phones and upright tablets (the user, 18 December 2026, night, with a
@@ -471,7 +479,7 @@ address { font-style: normal; }
   .cue-ring { width: 34px; height: 34px; transform: translateY(calc(var(--cue) * 12px)); }
 }
 @media (max-width: 380px) {
-  .hero h1 { font-size: 28px; }
+  .hero :is(.hero-brand, .hero-title) { font-size: 28px; }
   .catalog-grid { grid-template-columns: 1fr; }
   .catalog-photo { aspect-ratio: 1; }
   .catalog-item-caption h2 { font-size: 22px; }
@@ -481,9 +489,10 @@ address { font-style: normal; }
 @media (max-width: 921px) and (max-height: 500px) and (orientation: landscape) {
   :root { --mobile-header-height: 68px; }
   .hero-content { padding-block: 20px 60px; }
-  .hero h1 { font-size: 28px; max-width: none; margin-bottom: 8px; }
-  .hero-brand { display: inline; margin-inline-end: 12px; }
-  .hero-content p { font-size: 14px; max-width: none; margin-bottom: 16px; }
+  .hero :is(.hero-brand, .hero-title) { font-size: 28px; max-width: none; }
+  .hero .hero-title { margin-bottom: 8px; }
+  .hero-words { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; margin-bottom: 16px; }
+  .hero-content p { font-size: 14px; max-width: none; }
   .hero-content .pill-button { min-height: 44px; padding: 10px 24px; }
   .contact-rail { top: auto; bottom: max(18px, env(safe-area-inset-bottom)); inset-inline-end: max(18px, env(safe-area-inset-right)); transform: none; }
   .contact-rail .rail-button { display: none; }
@@ -502,19 +511,42 @@ address { font-style: normal; }
    mirrored: Arabic gets its own picture. Here and not in layers.css or signature.css, which leave the first section
    alone. */
 .hero-slides { position: absolute; inset: 0; z-index: -3; overflow: hidden; }
-.hero-slides .hero-poster { opacity: 0; transition: opacity 1.6s ease; }
-.hero-slides .hero-poster.is-shown { opacity: 1; }
+/* Slow in, slow out: the new picture comes in over the one before, which stays whole under it, and settles from a hair
+   closer. A finger's sideways move takes it along a little. */
+.hero-slides .hero-poster { opacity: 0; transform: scale(1.045); transition: opacity 0s linear 1.2s, transform 0s linear 1.2s; }
+.hero-slides .hero-poster.is-shown { z-index: -2; opacity: 1; transform: none; transition: opacity 1.05s ease, transform 2s cubic-bezier(0.16, 0.8, 0.24, 1); }
+.hero-slides { transform: translateX(calc(var(--pull, 0) * 14px)) scale(calc(1 + max(var(--pull, 0), 0 - var(--pull, 0)) * 0.085)); transition: transform 0.7s cubic-bezier(0.2, 1.3, 0.36, 1); }
+.hero[data-swipe] :is(.hero-slides, .hero-says) { transition: none; }
+/* Pose to pose, anticipation, follow through: the old words leave quickly upwards, the new ones come up from below, the
+   title first, go a hair past their place and settle, while the picture turns. After a swipe they follow the finger's way.
+   All the slides' words share one place, so nothing under them moves. */
+.hero-says { display: grid; transform: translateX(calc(var(--pull, 0) * 46px)); transition: transform 0.6s cubic-bezier(0.2, 1.3, 0.36, 1); }
+.hero-say { grid-area: 1 / 1; --in: 0 24px; --out: 0 -18px; }
+.hero-say p { text-wrap: balance; }
+.from-side > .hero-say { --in: calc(var(--way) * 44px) 0; --out: calc(var(--way) * -44px) 0; }
+[dir="rtl"] .from-side > .hero-say { --in: calc(var(--way) * -44px) 0; --out: calc(var(--way) * 44px) 0; }
+.hero-say > * { opacity: 0; visibility: hidden; translate: var(--in); }
+.hero-say.is-past > * { translate: var(--out); transition: opacity 0.2s ease-in, translate 0.28s cubic-bezier(0.5, 0, 0.9, 0.5), visibility 0s linear 0.28s; }
+.hero-say.is-now > * { opacity: 1; visibility: visible; translate: 0 0; transition: opacity 0.4s ease 0.2s, translate 0.75s cubic-bezier(0.2, 1.28, 0.36, 1) 0.18s, visibility 0s linear 0.18s; }
+.hero-say.is-now > p { transition-delay: 0.3s, 0.28s, 0.28s; }
 /* The slides with writing have their own Arabic picture, the article on its left: framed from that side. */
 [dir="rtl"] .hero-poster:is(.keep-text, .is-rtl-cut) { scale: none; object-position: 15% center; }
 /* The timer of the loop (the user, 18 December 2026, late evening: « a bar timer thing… on a small part… be creative »,
    then « more integrated into the first section »): a row of brass segments right above the two buttons and exactly as
    wide as them, one per article, in the margin under the words (nothing moves). The segment of the picture on screen
    fills with heat in exactly its five seconds (linear, like a clock), then glows once and stays warm; the next one takes
-   over. When the loop starts again the last one glows and they cool down one after the other, the last first. No box,
-   button or words; nothing for visitors who ask for less motion (the loop does not run for them). */
-.hero-actions { position: relative; }
-.hero-timer { position: absolute; inset-inline: 0; bottom: calc(100% + 16px); display: flex; gap: 5px; pointer-events: none; }
-.hero-timer-tube { position: relative; flex: 1; height: 3px; border-radius: 3px; background: rgb(35 37 38 / 15%); }
+   over. When the loop starts again the last one glows and they cool down one after the other, the last first. Since
+   22 December 2026 each segment leads to its article (the same thin line, on a target as tall as a finger); for visitors
+   who ask for less motion the loop does not run and the segments are how they see the other articles. */
+.hero-actions { position: relative; z-index: 2; }
+.hero-timer { position: absolute; inset-inline: 0; bottom: calc(100% + 16px); display: flex; gap: 5px; }
+.hero-timer-tube { position: relative; flex: 1; height: 3px; padding: 0; border: 0; border-radius: 3px; background: rgb(35 37 38 / 15%); cursor: pointer; transition: scale 0.45s cubic-bezier(0.2, 1.5, 0.4, 1), background 0.25s; -webkit-tap-highlight-color: transparent; }
+.hero-timer-tube::before { content: ""; position: absolute; inset: -27px -3px -14px; }
+.hero-timer-tube:focus-visible { outline: 2px solid var(--brass-deep); outline-offset: 5px; }
+.hero-timer-tube:active { scale: 0.94 1.6; transition-duration: 0.09s; }
+.hero-timer.is-held .hero-timer-heat { animation-play-state: paused; }
+.hero-timer:not(.is-running) .is-now .hero-timer-heat { transform: none; }
+@media (hover: hover) { .hero-timer-tube:hover { scale: 1 2.4; background: rgb(35 37 38 / 32%); } }
 .hero-timer-heat { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(90deg, var(--brass-deep), var(--brass)); transform: scaleX(0); transform-origin: left center; transition: transform 0.55s cubic-bezier(0.22, 0.68, 0.2, 1) calc(var(--i, 0) * 60ms); }
 [dir="rtl"] .hero-timer-heat { background: linear-gradient(270deg, var(--brass-deep), var(--brass)); transform-origin: right center; }
 .hero-timer-tube.is-warm .hero-timer-heat { transform: none; transition: none; animation: hero-timer-glow 0.9s ease-out; }
@@ -523,5 +555,20 @@ address { font-style: normal; }
 @keyframes hero-timer-glow { 0% { box-shadow: 0 0 0 0 rgb(201 169 110 / 0%); scale: 1 1; } 25% { box-shadow: 0 0 8px 1px rgb(201 169 110 / 85%); scale: 1.04 1.7; } 100% { box-shadow: 0 0 0 0 rgb(201 169 110 / 0%); scale: 1 1; } }
 @media (max-width: 640px) {
   .hero-timer { bottom: calc(100% + 13px); gap: 4px; }
+  /* The radiator is there to be touched (22 December 2026, evening), so the two buttons leave it free: the same buttons, with less
+     room at the sides of their words. On an iPhone they reached over it. */
+  .hero-actions .pill-button { padding-inline: 14px; }
 }
-@media (prefers-reduced-motion: reduce) { .hero-slides .hero-poster { transition: none; } }
+/* EDEN, ECLAT and EXTRA in their colours (the user, 22 December 2026): the same photo with the radiator painted, one picture
+   over the other, and the canvas the paint runs on, all placed like the photo itself (components/paint.tsx). */
+.hero-slides .hero-poster.is-other { z-index: -3; opacity: 0; transition: opacity 0s; }
+.hero-paints.is-fresh .hero-poster.is-shown { transition: none; }
+.hero-paints.is-soft .hero-poster.is-shown { transition: opacity 0.5s ease; }
+.hero-paints.is-soft .hero-poster.is-other { transition: opacity 0s 0.5s; }
+canvas.hero-poster { pointer-events: none; }
+/* The range's name rolls over with the picture: the old one leaves upwards, the new one comes from below and settles. */
+.hero-range { display: grid; justify-items: center; overflow: clip; overflow-clip-margin: 2px; }
+.hero-range > span { grid-area: 1 / 1; opacity: 0; translate: 0 105%; }
+.hero-range > .is-past { translate: 0 -105%; transition: opacity 0.22s ease-in, translate 0.3s cubic-bezier(0.5, 0, 0.9, 0.5); }
+.hero-range > .is-now { opacity: 1; translate: 0 0; transition: opacity 0.3s ease 0.24s, translate 0.65s cubic-bezier(0.2, 1.3, 0.36, 1) 0.22s; }
+@media (prefers-reduced-motion: reduce) { .hero-slides, .hero-says, .hero-say > *, .hero-slides .hero-poster, .hero-timer-tube, .hero-timer-heat, .hero-range > span { transition: none !important; } .hero-slides .hero-poster { transform: none; } }

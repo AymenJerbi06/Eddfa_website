@@ -3,10 +3,11 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { asset, company, families, familyById, heroSlides, inspirations, installationGuides, installationKind, isScene, locales, messages, navPaths, products, whatsappHref, rangeTiles, newRanges } from "../src/lib/content";
+import { asset, company, families, familyById, heroSlides, inspirations, installationGuides, installationKind, isScene, locales, messages, navPaths, products, whatsappHref, rangeTiles, newRanges, type Paint } from "../src/lib/content";
 import { coefficient, formatDecimal, recommend, requiredPower, sizingRanges } from "../src/lib/sizing";
 import { clampQuantity, countLabel, initialSelection, quoteDraft, quoteGroups, selectedLines } from "../src/lib/quote";
 import { addLine, basketSize, mergeSelections, parseBasket } from "../src/lib/basket";
+import { inPaint, scenes } from "../src/lib/scenes";
 import { EdenLineup, TechDrawing } from "../src/components/tech-drawing";
 
 const source = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
@@ -16,12 +17,17 @@ const source = (path: string) => readFileSync(new URL(path, import.meta.url), "u
 // charcoal words on the bright marble, at the user's request. On 18 December 2026 the client asked for all the articles
 // in a loop instead of one fixed EDEN photo (« Chaque image reste 5 secondes »): the photo became <HeroSlides />, and
 // the same evening the user asked for its small timer above the buttons (<HeroTimer />, out of the flow: nothing moves).
+// Since 22 December 2026 the words follow the picture (EDDFA's voice notes): <HeroWords />, with the section's fixed heading
+// kept for screen readers and search engines. The buttons, the timer and the cue keep their place. The same afternoon (the user:
+// « the first section, if you see that you can add something in the buttons or in something more interactive in them, you can do
+// so »): the second button leads to the range on screen (<HeroRange />). The colours hung beside the article for a few hours; the same
+// evening the user had them removed (« not integrated »): the radiator itself is what the visitor touches (<HeroTouch />, invisible).
 test("the home page hero keeps its words and layout, with its articles in a loop", () => {
-  const hero = "<section className=\"hero\"><HeroSlides locale={locale} /><div className=\"hero-shade\" /><div className=\"container hero-content\"><h1><span className=\"hero-brand\">EDDFA</span>{t.heroTitle}</h1><p>{t.heroText}</p><div className=\"hero-actions\"><Link href={`/${locale}/contact`} className=\"pill-button light\">{t.contact}</Link><Link href={`/${locale}/produits`} className=\"pill-button light hero-products\">{t.heroProducts}</Link><HeroTimer /></div></div><HeroNext label={t.what} target=\"about-eddfa\" /></section>";
+  const hero = "<section className=\"hero\"><HeroSlides locale={locale} /><div className=\"hero-shade\" /><div className=\"container hero-content\"><h1 className=\"sr-only\">EDDFA. {t.heroTitle}</h1><p className=\"sr-only\">{t.heroText}</p><HeroWords locale={locale} /><div className=\"hero-actions\"><Link href={`/${locale}/contact`} className=\"pill-button light\">{t.contact}</Link><HeroRange locale={locale} /><HeroTimer locale={locale} /></div></div><HeroTouch locale={locale} /><HeroNext label={t.what} target=\"about-eddfa\" /></section>";
   assert.ok(source("../src/components/pages.tsx").includes(hero));
   assert.deepEqual([messages.fr.heroTitle, messages.fr.heroText, messages.fr.contact, messages.fr.what], ["Sèche-serviettes en aluminium.", "Fabriqués à Sfax. À eau chaude ou électriques, trouvez le confort qui s’accorde à votre salle de bain.", "Contactez-nous", "FABRICANT TUNISIEN"]);
   assert.deepEqual([messages.ar.heroTitle, messages.ar.heroText, messages.ar.contact, messages.ar.what], ["مجففات مناشف من الألمنيوم.", "صُنعت في صفاقس. بالماء الساخن أو بالكهرباء، اختر الراحة المناسبة لحمامك.", "اتصل بنا", "صناعة تونسية"]);
-  assert.deepEqual([messages.fr.heroProducts, messages.ar.heroProducts], ["Voir nos produits", "اكتشف منتجاتنا"]);
+  for (const locale of locales) assert.ok(messages[locale].heroRange.includes("{range}"), `${locale}: the second button names the range on screen`);
   for (const sheet of ["layers", "signature"]) assert.ok(!/\.hero\b/.test(source(`../src/app/${sheet}.css`)), `${sheet}.css must not restyle the hero`);
 });
 
@@ -116,9 +122,10 @@ test("sizing formula and model choice follow EDDFA's coefficient and tables", ()
 test("quote lines cover every version and every range, and preselect where the visitor came from", () => {
   const groups = quoteGroups(products, "fr");
   assert.deepEqual(groups.map(group => [group.key, group.lines.length]), [["eden", 20], ["eclat", 9], ["extra", 6], ["eole", 3], ["elan", 1], ["eclipse", 2]]);
-  assert.equal(groups[0].lines[0].detail, "800 × 425 mm · E 400");
-  assert.equal(groups[1].lines[0].detail, "600 × 500 mm · 150 W");
-  assert.equal(groups[2].lines[0].detail, "800 mm · E 450");
+  // In centimetres since 22 December 2026 (EDDFA: « turn everything into centimetres »).
+  assert.equal(groups[0].lines[0].detail, "80 × 42,5 cm · E 40");
+  assert.equal(groups[1].lines[0].detail, "60 × 50 cm · 150 W");
+  assert.equal(groups[2].lines[0].detail, "80 cm · E 45");
   assert.deepEqual(initialSelection(products, groups, { ref: "eden-100-500", qty: "3" }), { "v:eden-100-500": 3 });
   assert.deepEqual(initialSelection(products, groups, { ref: "eclat-nounou" }), { "v:eclat-nounou-classique": 1 });
   // ECLIPSE has its two lengths since its data sheet (18 December 2026, evening): a link to the range ticks nothing, a
@@ -132,12 +139,12 @@ test("quote lines cover every version and every range, and preselect where the v
   const selection = { "v:eden-80-400": 2, "v:eclipse-175": 1 };
   assert.equal(selectedLines(groups, selection).length, 2);
   const draft = quoteDraft("fr", { name: "Test", phone: "+21631547491", email: "", region: "Sfax", customerType: "Particulier", details: "" }, groups, selection);
-  assert.match(draft, /- 2 × EDEN 80 · 800 × 425 mm · E 400/);
-  assert.match(draft, /- 1 × ECLIPSE · 1750 mm/);
+  assert.match(draft, /- 2 × EDEN 80 · 80 × 42,5 cm · E 40/);
+  assert.match(draft, /- 1 × ECLIPSE · 175 cm/);
   assert.doesNotMatch(draft, /E-mail|Nom de la société/);
   // A professional's company (18 December 2026).
-  const pro = quoteDraft("fr", { name: "Test", phone: "+21631547491", email: "achat@example.invalid", region: "Sfax", customerType: "Professionnel", details: "", company: { name: "Société Test", seat: "Sfax", specialty: "Plomberie" } }, groups, selection);
-  assert.match(pro, /E-mail: achat@example\.invalid\nGouvernorat: Sfax\nVous êtes: Professionnel\nNom de la société: Société Test\nSiège social: Sfax\nSpécialité: Plomberie/);
+  const pro = quoteDraft("fr", { name: "Test", phone: "+21631547491", email: "achat@example.invalid", region: "Sfax", customerType: "Professionnel", details: "", company: { name: "Société Test", seat: "Sfax", specialty: "Plomberie", tax: "1234567/A/B/M/000" } }, groups, selection);
+  assert.match(pro, /E-mail: achat@example\.invalid\nGouvernorat: Sfax\nVous êtes: Professionnel\nNom de la société: Société Test\nSiège social: Sfax\nSpécialité: Plomberie\nMatricule fiscal: 1234567\/A\/B\/M\/000/);
   const builder = source("../src/components/quote-builder.tsx");
   assert.ok(builder.includes('{customerType === "professional" && <fieldset className="company-fields">') && builder.includes('required={customerType === "professional"}'), "the company's boxes, and the email required, for professionals");
   assert.equal(countLabel(1, "fr"), "1 article");
@@ -160,10 +167,11 @@ test("EDDFA's mark is the radiator of its logo, and every range and model stays 
   const mark = source("../src/components/radiator-mark.tsx");
   assert.ok(mark.includes('viewBox="0 0 164 175"') && !/fill="#|fill='#/.test(mark), "the radiator takes its colours from the place it sits in");
   const pages = source("../src/components/pages.tsx");
-  assert.ok(pages.includes('<section className={`band page-banner${film === "aluminium" ? "" : " range-banner"}`}>') && pages.includes('<FilmLoop name={film} wide className="banner-film" />'), "inner pages open on the charcoal band with a film");
+  // Since 22 December 2026 a range's page opens on its own article, in the room the first section shows it in.
+  assert.ok(pages.includes('<section className={`band page-banner${range ? " range-banner" : ""}`}>') && pages.includes('{range ? <RangeRoom locale={locale} family={range} /> : <FilmLoop name="aluminium" wide className="banner-film" />}'), "inner pages open on the charcoal band, with a film or the range's own room");
   const emblem = source("../src/components/emblem.tsx");
   assert.ok(emblem.includes('viewBox="0 0 164 175"') && emblem.includes("const bars = [16, 31, 80, 96, 137, 153];") && !/(fill|stop-color)="#/.test(emblem), "the symbol behind the sections is the same radiator, in its ground's tints");
-  for (const [file, use] of [["showcase", '<Emblem side="start" />'], ["site-shell", '<Emblem side="end" edge="bottom" />'], ["guide", "<RadiatorMark key="], ["guide", '<Emblem side="start" />'], ["quote-builder", '<RadiatorMark className="success-radiator" warm={6} />']] as const) {
+  for (const [file, use] of [["showcase", '<Emblem side="start" />'], ["site-shell", '<Emblem side="end" edge="bottom" />'], ["guide", "<Radiator3D locale={locale} pose={pose}"], ["guide", '<Emblem side="start" />'], ["quote-builder", '<RadiatorMark className="success-radiator" warm={6} />']] as const) {
     assert.ok(source(`../src/components/${file}.tsx`).includes(use), `${file} carries the radiator`);
   }
   assert.ok((pages.match(/<Emblem /g) ?? []).length >= 8, "the symbol sits behind the sections of every page");
@@ -220,17 +228,17 @@ test("the technical drawing shows the chosen version's real dimensions at one sc
   const product = products.find(item => item.id === "eden-120")!;
   const variant = product.variants.find(item => item.id === "eden-120-500")!;
   const markup = renderToStaticMarkup(createElement(TechDrawing, { locale: "fr", product, variant, kind: "hydraulic" }));
-  for (const text of ["H 1200", "L 525", "E 500"]) assert.ok(markup.includes(`>${text}<`), text);
+  for (const text of ["H 120", "L 52,5", "E 50"]) assert.ok(markup.includes(`>${text}<`), text);
   assert.equal((markup.match(/class="part tube"/g) ?? []).length, 21, "EDEN 120: 21 tubes");
   const small = products.find(item => item.id === "eden-80")!;
   const smallMarkup = renderToStaticMarkup(createElement(TechDrawing, { locale: "fr", product: small, variant: small.variants[0], kind: "hydraulic" }));
   assert.equal((smallMarkup.match(/class="part tube"/g) ?? []).length, 13, "EDEN 80: 13 tubes");
-  const railHeight = (markup: string) => Number(markup.match(/<rect class="part" x="[\d.]+" y="[\d.]+" width="6" height="([\d.]+)"/)![1]);
+  const railHeight = (markup: string) => Number(markup.match(/<rect class="part" x="[\d.]+" y="[\d.]+" width="5\.85\d*" height="([\d.]+)"/)![1]);
   assert.equal(Math.round(railHeight(markup) / railHeight(smallMarkup) * 100), 150, "1 200 mm is drawn 1.5 times taller than 800 mm");
   // EDEN 150 (18 December 2026) fits the same drawing, at the same scale.
   const tall = products.find(item => item.id === "eden-150")!;
   const tallMarkup = renderToStaticMarkup(createElement(TechDrawing, { locale: "fr", product: tall, variant: tall.variants[4], kind: "hydraulic" }));
-  assert.ok(tallMarkup.includes(">H 1500<") && tallMarkup.includes(">L 625<") && tallMarkup.includes(">E 600<"));
+  assert.ok(tallMarkup.includes(">H 150<") && tallMarkup.includes(">L 62,5<") && tallMarkup.includes(">E 60<"));
   assert.equal((tallMarkup.match(/class="part tube"/g) ?? []).length, 25, "EDEN 150: 25 tubes");
   assert.equal(Math.round(railHeight(tallMarkup) / railHeight(smallMarkup) * 100), 188);
   const electric = products.find(item => item.id === "eclat-classic")!;
@@ -238,7 +246,11 @@ test("the technical drawing shows the chosen version's real dimensions at one sc
   assert.ok(electricMarkup.includes('class="cable"') && !electricMarkup.includes(">E "), "the electric model has its element and no water connections");
   // « Rubrique Echelle »: the four heights side by side, with E, L and the tubes under each.
   const lineup = renderToStaticMarkup(createElement(EdenLineup, { locale: "fr", products }));
-  for (const text of ["EDEN 80", "EDEN 100", "EDEN 120", "EDEN 150", "40 / 45 / 50 / 55 / 60", "42,5 / 47,5 / 52,5 / 57,5 / 62,5"]) assert.ok(lineup.includes(text), text);
+  const words = lineup.replace(/<[^>]+>/g, "");
+  for (const text of ["EDEN 80", "EDEN 100", "EDEN 120", "EDEN 150", "40 / 45 / 50 / 55 / 60", "42,5 / 47,5 / 52,5 / 57,5 / 62,5"]) assert.ok(words.includes(text), text);
+  // Since 22 December 2026 the visitor picks their own E: the chosen figures stand out, and heat and weight follow.
+  assert.equal((lineup.match(/<b>50<\/b>/g) ?? []).length, 4);
+  assert.ok(lineup.includes(">538 W<") && lineup.includes("lineup-centres"), "EDEN 100 at E 50: 538 W");
   assert.deepEqual([...lineup.matchAll(/<strong dir="ltr">(\d+)<\/strong>/g)].map(match => match[1]), ["13", "17", "21", "25"]);
 });
 
@@ -281,7 +293,7 @@ test("Higgsfield films: made from EDDFA's scenes, recorded, light to load, still
   const provenance = source("../ASSET-PROVENANCE.md");
   for (const name of ["film/story", "film/closer", "film/eden", "film/eclat", "film/aluminium", "film/aluminium-light"]) assert.ok(provenance.includes(name), `${name} is recorded in ASSET-PROVENANCE.md`);
   const root = new URL("../public/eddfa/film/", import.meta.url);
-  for (const name of ["eden", "eclat", "aluminium", "aluminium-light"]) for (const file of [`${name}.webp`, `${name}-720.mp4`, `${name}-1080.mp4`]) assert.ok(existsSync(new URL(file, root)), file);
+  for (const name of ["aluminium", "aluminium-light"]) for (const file of [`${name}.webp`, `${name}-720.mp4`, `${name}-1080.mp4`]) assert.ok(existsSync(new URL(file, root)), file);
   for (const [name, count] of [["story", 143], ["closer", 95]] as const) for (const size of ["d", "m"]) for (const index of [1, count]) assert.ok(existsSync(new URL(`${name}/${size}/${String(index).padStart(3, "0")}.webp`, root)), `${name}/${size}/${index}`);
 });
 
@@ -292,7 +304,7 @@ test("the quote basket: added while exploring, kept in the browser, opened on th
   assert.deepEqual(addLine({ "v:eden-80-475": 1 }, "v:eden-80-475", 2), { "v:eden-80-475": 3 });
   assert.deepEqual(mergeSelections({ "v:a": 1, "v:b": 2 }, { "v:b": 5 }), { "v:a": 1, "v:b": 5 }, "a link's quantity wins");
   assert.equal(basketSize({ "v:a": 1, "v:b": 2 }), 2);
-  for (const [file, use] of [["catalog", "<AddToQuote key={variant.id} locale={locale} lineId={`v:${variant.id}`} />"], ["guide", "<AddToQuote key="], ["sizing-calculator", "<AddToQuote key="], ["quick-view", "<AddToQuote locale={locale} lineId={`v:${variant.id}`} />"], ["site-shell", "<BasketCount label={t.basketLabel} />"], ["quote-builder", "writeBasket(selection)"]] as const) {
+  for (const [file, use] of [["catalog", "<AddToQuote key={variant.id} locale={locale} lineId={`v:${variant.id}`} onAdd={addPaint} />"], ["guide", "<AddToQuote key="], ["sizing-calculator", "<AddToQuote key="], ["quick-view", "<AddToQuote locale={locale} lineId={`v:${variant.id}`}"], ["site-shell", "<BasketCount label={t.basketLabel} />"], ["quote-builder", "writeBasket(selection)"]] as const) {
     assert.ok(source(`../src/components/${file}.tsx`).includes(use), `${file}: ${use}`);
   }
   for (const locale of ["fr", "ar"] as const) assert.ok(messages[locale].addedToQuote && messages[locale].viewQuote && messages[locale].basketLabel);
@@ -302,9 +314,10 @@ test("exploring: a quick view on every model chip, the same wall before and afte
   assert.ok(source("../src/components/showcase.tsx").includes("<ModelChips locale={locale}"), "the range cards open their models in a quick view");
   const compare = source("../src/components/compare.tsx");
   // « Celle avec le sèche-serviettes plus claire et plus chaleureuse. L'autre froide et sans ambiance » (18 December 2026).
-  assert.ok(compare.includes('asset("scene-eden-80-before-froid")') && compare.includes('asset("scene-eden-80-after-chaud")') && compare.includes('type="range"'), "the comparison can also be moved from the keyboard");
+  // Since 22 December 2026 the picture after has EDDFA's exact radiator, in its two colours.
+  assert.ok(compare.includes('asset("scene-eden-80-before-froid")') && compare.includes('const after = asset("scene-eden-80-chaud-noir");') && compare.includes('type="range"'), "the comparison can also be moved from the keyboard");
   const details = source("../src/components/details.tsx");
-  assert.ok(details.includes("t.detailPoints.map((point, index)") && details.includes("const places = [{ x: 71, y: 36 }, { x: 30, y: 44 }, { x: 62, y: 81 }, { x: 25, y: 12 }, { x: 58, y: 57 }];"), "the five points EDDFA wrote, each on its part of the photo");
+  assert.ok(details.includes("t.detailPoints.map((point, index)") && /const places = \[(\{ x: 0\.\d+, y: 0\.\d+ \}(, )?){5}\];/.test(details), "the five points EDDFA wrote, each on its part of the photo");
   assert.deepEqual(messages.fr.detailPoints.map(point => point.title), ["Structure protégée", "Adaptation aux besoins", "Très économique", "Simple et pratique", "Conception guidée par le design"]);
   for (const locale of locales) {
     assert.equal(messages[locale].detailPoints.length, 5);
@@ -319,11 +332,11 @@ test("the existing pieces answer the visitor: range previews, the flight to « D
   const quick = source("../src/components/quick-view.tsx");
   assert.ok(quick.includes("export function RangeCardShell") && quick.includes("export function RangePreview") && quick.includes('if (event.pointerType === "mouse") preview?.(product);'), "pointing at a model's chip shows it in the card");
   const showcase = source("../src/components/showcase.tsx");
-  assert.ok(showcase.includes("<RangeCardShell key={family.id}") && showcase.includes("<RangePreview locale={locale} />") && showcase.includes("<ModelChips locale={locale}"), "both range cards carry the preview and the chips");
+  assert.ok(showcase.includes("<RangeCardShell key={family.id}") && showcase.includes("<RangePhoto locale={locale}") && quick.includes("<RangePreview locale={locale} />") && showcase.includes("<ModelChips locale={locale}"), "the range cards carry the preview, the colours and the chips");
   const basket = source("../src/components/basket.tsx");
   assert.ok(basket.includes("flyToQuote(event.currentTarget)") && basket.includes('matchMedia("(prefers-reduced-motion: reduce)")'), "the article travels to « Devis », except for reduced motion");
   const details = source("../src/components/details.tsx");
-  assert.ok(details.includes('"--zoom": scale') && details.includes("place(spot.x, focus.x)") && details.includes("setNear(true)"), "the photo moves in on the chosen point only once the visitor picks one");
+  assert.ok(details.includes('"--zoom": near ? ZOOM : 1') && details.includes("const [near, setNear] = useState(false);") && details.includes('style={{ "--x": spot.x, "--y": spot.y }'), "the photo moves in on the chosen point only once the visitor picks one, and the points move with it");
   const story = source("../src/components/scroll-story.tsx");
   assert.ok(story.includes('className="story-steps"') && story.includes("onClick={() => go(index)}"), "the film's three requirements can be reached directly");
   assert.ok(source("../src/components/catalog.tsx").includes("selected={variant.id} onSelect={setVariantId}"), "a row of the sheet chooses the version");
@@ -340,15 +353,18 @@ test("nothing turns, glides or counts by itself but the first section's loop the
   assert.ok(showcase.includes("t.exigenceFacts[index]") && source("../src/components/scroll-story.tsx").includes("t.exigenceFacts[index]"), "each requirement shows one of EDDFA's own facts");
   assert.ok(showcase.includes("main.map(family =>") && showcase.includes("families.filter(family => family.towel)"), "EDEN, ECLAT and EXTRA side by side, from the client's list");
   // The one exception, asked for by the client on 18 December 2026: « tous les articles en boucle. Chaque image reste
-  // 5 secondes ». The user, the same evening: in the background only, with no bar, no pause button and no name over
-  // it. It waits in a hidden tab and never runs for reduced motion.
+  // 5 secondes ». It waits in a hidden tab and never runs by itself for reduced motion. Since 22 December 2026 the visitor
+  // can lead it (the user: more interactive): a swipe, or a tap on the timer's segments; it waits while they point at them.
   const slides = source("../src/components/hero-slides.tsx");
-  assert.ok(slides.includes("export const SLIDE_MS = 5000;") && slides.includes("const running = ready && count > 1 && !still && !hidden;"));
-  assert.ok(slides.includes('matchMedia("(prefers-reduced-motion: reduce)")') && slides.includes('<div className="hero-slides" aria-hidden="true">'));
-  assert.ok(!/<button|hero-reel|Pause|aria-live/.test(slides), "no control and no words over the pictures");
+  assert.ok(slides.includes("export const SLIDE_MS = 5000;") && slides.includes("const running = ready && count > 1 && !still, waiting = hidden || held || looking > 0;") && slides.includes("if (!running || waiting) return;"));
+  assert.ok(slides.includes("const POUR_MS = 2000, LOOK_MS = 7000;") && slides.includes("rest > 0 && !chosen.current && !spare ? ["), "the loop also shows each radiator's other colour, until the visitor picks one; then the picture stays long enough to be looked at");
+  assert.ok(slides.includes('matchMedia("(prefers-reduced-motion: reduce)")') && slides.includes('className="hero-slides" aria-hidden="true">'));
+  assert.ok(!/hero-reel|Pause|aria-live/.test(slides), "no bar and no pause button over the pictures");
+  assert.ok(slides.includes('addEventListener("touchmove", move, { passive: false })') && slides.includes("if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { from = null; return; }"), "a sideways swipe turns it, a vertical one stays the page's scroll");
   // Its small timer (the user, later that evening): in the words' column above the two buttons, one segment per article,
-  // the current one filling in exactly SLIDE_MS, shown only while the loop runs.
-  assert.ok(slides.includes("export function HeroTimer()") && slides.includes("if (!shown) return null;") && slides.includes("shown: count > 1 && ready && !still"), "the timer follows the loop and is hidden when it does not run");
+  // the current one filling in exactly SLIDE_MS; each one is a button named after its article (22 December 2026).
+  assert.ok(slides.includes("export function HeroTimer({ locale }") && slides.includes("aria-label={heroSlides[index].label[locale]}") && slides.includes("onClick={() => lead.go(index)}"), "each segment leads to its article");
+  assert.ok(source("../src/app/globals.css").includes('.hero-timer-tube::before { content: ""; position: absolute; inset: -27px -3px -14px; }'), "a thin line on a target as tall as a finger (3 + 27 + 14 = 44 px)");
   assert.ok(source("../src/app/globals.css").includes(".hero-timer.is-running .hero-timer-tube.is-now .hero-timer-heat { transition: none; animation: hero-timer-heat var(--slide-ms, 5s) linear both; }"));
   assert.ok(!source("../src/app/globals.css").includes(".hero-reel"), "the bar's styles are gone");
   assert.ok(heroSlides.length >= 1 && heroSlides[0].family === "eden");
@@ -375,7 +391,7 @@ test("the home guide: central heating decides the range, the room and the pipe c
   assert.ok(guide.includes("const power = requiredPower(surface, ceiling);") && guide.includes('recommend(catalog.filter(product => product.category === family.id), family.sizing, power, range === "eden" && centres !== null ? centres : undefined)'), "the same formula and choice as « Choisir son sèche-serviettes »");
   assert.ok(!/setInsulation|insulationLevels|insulationCoefficients/.test(guide + source("../src/components/sizing-calculator.tsx") + source("../src/lib/sizing.ts")), "no insulation question");
   assert.ok(guide.includes('window.sessionStorage.setItem("eddfa-room"') && source("../src/components/sizing-calculator.tsx").includes('window.sessionStorage.getItem("eddfa-room")'), "the room carries over to the calculator");
-  assert.ok(guide.includes("<AddToQuote key={`${best.variant.id}-${best.units}`} locale={locale} lineId={`v:${best.variant.id}`} quantity={best.units} />"), "the advice goes into the quote, with its quantity");
+  assert.ok(guide.includes("<AddToQuote key={`${best.variant.id}-${best.units}`} locale={locale} lineId={`v:${best.variant.id}`} quantity={best.units} onAdd={() => { if (color) setLinePaint(`v:${best.variant.id}`, color); }} />"), "the advice goes into the quote, with its quantity and its colour");
   assert.ok(guide.includes("{edenCentres.map(value =>") && guide.includes('{range === "eden" && <div className="guide-centres">'), "the pipe centres, for EDEN only");
   assert.ok(guide.includes('<dl className="guide-summary">') && guide.includes("photoOf(best.product, color)"), "the summary: name, dimension, colour and the photo in that colour");
   assert.equal(messages.fr.guideHeating, "Avez-vous une chaudière et une installation de chauffage central ?");
@@ -445,19 +461,24 @@ test("photos: products, ranges and galleries show EDDFA's articles only, each re
   const own = (image: string) => /^\/eddfa\/photo-[a-z0-9-]+\.webp$/.test(image);
   // The evening's scenes that shared the same few rooms, replaced by pictures in rooms of their own (the user, 18 December
   // 2026: « give more variations because this is getting very repetitive »).
-  const retired = ["scene-eden-100", "scene-eden-120", "scene-eclat-classic", "scene-eclat-classic-terracotta", "scene-eclat-service", "hero-eden", "hero-eden-phone", "hero-eden-alt1", "hero-eden-alt2", "scene-eden-100-blanc", "scene-eclat-confort-noir", "scene-eden-120-noir", "scene-michelaire", "scene-eden-100-noir", "scene-eclat-classique-noir", "scene-eden-80-blanc", "scene-eden-120-blanc", "scene-eole-confort", "scene-elan", "scene-eclat-classique-blanc", "scene-eole-forever", "hero-eden-100", "hero-eden-100-phone", "hero-eclat", "hero-eclat-phone", "hero-extra", "hero-extra-phone", "hero-eole", "hero-eole-phone", "hero-elan", "hero-elan-phone", "hero-elan-rtl", "hero-eden-paris", "hero-eclat-jardin", "hero-extra-travertin", "hero-eole-balcon", "hero-elan-garage", "hero-elan-garage-rtl", "hero-eclipse", "hero-eclipse-rtl", "hero-eole-balcon-v2", "hero-eole-balcon-phone-v2", "hero-elan-garage-v2", "hero-elan-garage-rtl-v2", "hero-elan-garage-phone-v2", "hero-elan-garage-phone-rtl-v2", "hero-eclipse-v2", "hero-eclipse-rtl-v2", "hero-eclipse-phone-v2", "hero-eclipse-phone-rtl-v2", "hero-eden-paris-phone", "hero-eclat-jardin-phone", "hero-extra-travertin-phone", "hero-eole-balcon-phone", "hero-elan-garage-phone", "hero-eclipse-phone"].map(asset);
+  const retired = ["scene-eden-100", "scene-eden-120", "scene-eclat-classic", "scene-eclat-classic-terracotta", "scene-eclat-service", "hero-eden", "hero-eden-phone", "hero-eden-alt1", "hero-eden-alt2", "scene-eden-100-blanc", "scene-eclat-confort-noir", "scene-eden-120-noir", "scene-michelaire", "scene-eden-100-noir", "scene-eclat-classique-noir", "scene-eden-80-blanc", "scene-eden-120-blanc", "scene-eole-confort", "scene-elan", "scene-eclat-classique-blanc", "scene-eole-forever", "hero-eden-100", "hero-eden-100-phone", "hero-eclat", "hero-eclat-phone", "hero-extra", "hero-extra-phone", "hero-eole", "hero-eole-phone", "hero-elan", "hero-elan-phone", "hero-elan-rtl", "hero-eden-paris", "hero-eclat-jardin", "hero-extra-travertin", "hero-eole-balcon", "hero-elan-garage", "hero-elan-garage-rtl", "hero-eclipse", "hero-eclipse-rtl", "hero-eole-balcon-v2", "hero-eole-balcon-phone-v2", "hero-elan-garage-v2", "hero-elan-garage-rtl-v2", "hero-elan-garage-phone-v2", "hero-elan-garage-phone-rtl-v2", "hero-eclipse-v2", "hero-eclipse-rtl-v2", "hero-eclipse-phone-v2", "hero-eclipse-phone-rtl-v2", "hero-eden-paris-phone", "hero-eclat-jardin-phone", "hero-extra-travertin-phone", "hero-eole-balcon-phone", "hero-elan-garage-phone", "hero-eclipse-phone",
+    // 22 December 2026, EDDFA's voice notes: no round uprights (the former white ECLAT CONFORT), never a bare ECLIPSE stick.
+    // The same afternoon (Abbas: « exactly the shape »): the rooms whose radiator was only close to EDDFA's; the same rooms now hold the exact one, in each colour.
+    "hero-eden-paris-v2", "hero-eden-paris-phone-v2", "hero-eclat-jardin-v2", "hero-eclat-jardin-phone-v2", "hero-extra-travertin-v2", "hero-extra-travertin-phone-v2", "scene-eden-80", "scene-eden-80-wide", "scene-eden-80-after-chaud", "scene-eden-80-blanc-sauge", "scene-eden-100-blanc-paris", "scene-eden-100-noir-scandi", "scene-eden-120-noir-zellige", "scene-eden-120-blanc-anthracite", "scene-eden-150-noir-pierre", "scene-eden-150-blanc-tadelakt", "scene-eclat-classique-noir-metro", "scene-eclat-classique-blanc-bleu", "scene-eclat-confort-blanc-noyer", "scene-eclat-confort-noir-jardin", "scene-eclat-confort-bain-wide", "scene-eclat-nounou-rose", "scene-eclat-nounou-turquoise", "scene-michelaire-travertin",
+    "scene-eclat-confort", "scene-eclat-confort-wide", "scene-eclipse", "scene-eclipse-entree", "hero-eclipse-buanderie", "hero-eclipse-buanderie-rtl", "hero-eclipse-buanderie-phone", "hero-eclipse-buanderie-phone-rtl", "hero-tile-eclipse"].map(asset);
   const provenance = source("../ASSET-PROVENANCE.md");
   const row = (image: string) => provenance.split("\n").find(line => line.startsWith(`| ${image.replace(/^\/eddfa\//, "").replace(/\.webp$/, "")} |`)) ?? "";
   const allowed = (image: string) => own(image) || (isScene(image) && !retired.includes(image) && /checked|counted/i.test(row(image)));
   for (const product of products) assert.ok(product.image === "" ? !product.gallery.length : product.gallery[0] === product.image && product.gallery.every(allowed), `${product.id} shows EDDFA's article only`);
-  for (const product of products) for (const image of Object.values(product.colors ?? {})) assert.ok(product.gallery.includes(image!), `${product.id}: each finish shows one of its own pictures`);
-  assert.deepEqual(products.filter(product => !product.image).map(product => product.id), ["eden-150", "eclat-nounou"], "drawn until EDDFA sends their photos");
+  // Since 22 December 2026 (afternoon) a finish is the same room with the radiator painted: its picture is a gallery picture's twin.
+  for (const product of products) for (const [paint, image] of Object.entries(product.colors ?? {})) assert.ok(product.gallery.some(item => inPaint(item, paint as Paint) === image) && allowed(image!), `${product.id}: each finish shows one of its own rooms`);
+  assert.deepEqual(products.filter(product => !product.image).map(product => product.id), [], "every article has its pictures (EDEN 150 and ECLAT NOUNOU since 22 December 2026)");
   for (const item of inspirations) assert.ok(allowed(item.image), `${item.id} shows one of EDDFA's articles`);
   for (const family of families) assert.ok(!family.image || allowed(family.image), `${family.id} shows one of EDDFA's articles`);
   const slidePictures = (slide: (typeof heroSlides)[number]) => [slide.wide, slide.tall, ...(slide.wideRtl ? [slide.wideRtl] : []), ...(slide.tallRtl ? [slide.tallRtl] : [])];
   for (const family of families) assert.ok(allowed(rangeTiles[family.id]), `${family.id}: its tile`);
   for (const slide of heroSlides) for (const image of slidePictures(slide)) assert.ok(allowed(image), `${slide.id}: ${image}`);
-  const used = new Set([...products.flatMap(product => product.gallery), ...inspirations.map(item => item.image), ...families.flatMap(family => family.image ? [family.image] : []), "/eddfa/photo-atelier-cnc.webp", "/eddfa/scene-eden-80-before-froid.webp", "/eddfa/scene-eden-80-after-chaud.webp", ...heroSlides.flatMap(slidePictures), ...families.map(family => rangeTiles[family.id])]);
+  const used = new Set([...products.flatMap(product => product.gallery), ...inspirations.map(item => item.image), ...families.flatMap(family => family.image ? [family.image] : []), "/eddfa/photo-atelier-cnc.webp", "/eddfa/scene-eden-80-before-froid.webp", "/eddfa/scene-eden-80-chaud-noir.webp", ...Object.entries(scenes).flatMap(([name, scene]) => scene.paints.map(paint => `/eddfa/${name}-${paint}.webp`)), ...heroSlides.flatMap(slidePictures), ...families.map(family => rangeTiles[family.id])]);
   assert.ok(used.size >= 50);
   for (const image of used) {
     const name = image.replace(/^\/eddfa\//, "").replace(/\.webp$/, "");
@@ -479,7 +500,7 @@ test("the first section shows each range's article in turn, no writing ever mirr
   assert.deepEqual(heroSlides.map(slide => slide.family), ["eden", "eclat", "extra", "eole", "elan", "eclipse"]);
   for (const slide of heroSlides) for (const locale of locales) assert.ok(slide.label[locale].startsWith(familyById(slide.family)!.name), `${slide.id} ${locale}`);
   const written = heroSlides.filter(slide => slide.keepText);
-  assert.deepEqual(written.map(slide => [slide.id, slide.wideRtl, slide.tallRtl]), [["elan", asset("hero-elan-garage-rtl-v3"), asset("hero-elan-garage-phone-rtl-v3")], ["eclipse", asset("hero-eclipse-buanderie-rtl"), asset("hero-eclipse-buanderie-phone-rtl")]]);
+  assert.deepEqual(written.map(slide => [slide.id, slide.wideRtl, slide.tallRtl]), [["elan", asset("hero-elan-garage-rtl-v3"), asset("hero-elan-garage-phone-rtl-v3")], ["eclipse", asset("hero-eclipse-balai-rtl"), asset("hero-eclipse-balai-phone-rtl")]]);
   assert.ok(heroSlides.filter(slide => !slide.keepText).every(slide => !slide.wideRtl && !slide.tallRtl), "the others are plain rooms, mirrored in Arabic");
   assert.ok(source("../src/app/globals.css").includes('[dir="rtl"] .hero-poster:is(.keep-text, .is-rtl-cut) { scale: none; object-position: 15% center; }'), "their Arabic pictures are framed from the article's side");
   // Framed further back (the user, 18 December 2026: « not too zoomed in and not too far », « especially … the mobile
@@ -488,20 +509,21 @@ test("the first section shows each range's article in turn, no writing ever mirr
   const slide = (id: string) => heroSlides.find(item => item.id === id)!;
   assert.deepEqual([slide("eole").wide, slide("eole").tall], [asset("hero-eole-terrasse"), asset("hero-eole-terrasse-phone")], "EOLE on a rooftop terrace");
   assert.deepEqual([slide("elan").wide, slide("elan").tall], [asset("hero-elan-garage-v3"), asset("hero-elan-garage-phone-v3")], "ELAN in a real garage");
-  assert.deepEqual([slide("eclipse").wide, slide("eclipse").tall], [asset("hero-eclipse-buanderie"), asset("hero-eclipse-buanderie-phone")], "ECLIPSE in a laundry room");
-  for (const id of ["eden", "eclat", "extra"]) for (const image of [slide(id).wide, slide(id).tall]) assert.match(image, /-v2\.webp$/, `${id}: ${image}`);
+  assert.deepEqual([slide("eclipse").wide, slide("eclipse").tall], [asset("hero-eclipse-balai"), asset("hero-eclipse-balai-phone")], "ECLIPSE in the same laundry room, with its broom (22 December 2026)");
+  // The same three rooms, with EDDFA's exact radiator in each of its colours (22 December 2026).
+  assert.deepEqual(["eden", "eclat", "extra"].map(id => [slide(id).wide, slide(id).tall]), [["hero-eden-paris-blanc", "hero-eden-paris-phone-blanc"], ["hero-eclat-jardin-noir", "hero-eclat-jardin-phone-noir"], ["hero-extra-travertin-noir", "hero-extra-travertin-phone-noir"]].map(pair => pair.map(asset)));
 });
 
 // Every range page and the ranges band show a picture of the article (the user, 18 December 2026, evening: « include
 // like a kind of a preview picture of what EOLE, ELAN and ECLIPSE are »), and ECLIPSE has its article from EDDFA's
-// « Fiche technique »: two lengths, 22 mm, 1.2 mm, silver grey.
+// « Fiche technique »: two lengths, 2.2 cm, 0.12 cm, silver grey.
 test("ECLIPSE: its article from EDDFA's data sheet, and a picture for every range", () => {
   for (const family of families) assert.ok(family.image, `${family.id} has a picture`);
   const eclipse = products.find(product => product.category === "eclipse")!;
   assert.deepEqual(eclipse.variants.map(variant => variant.dimensions[0]), [1400, 1750]);
   const specs = Object.fromEntries(eclipse.specs!.map(item => [item.label.fr, item.value.fr]));
-  assert.equal(specs["Diamètre extérieur"], "22 mm");
-  assert.equal(specs["Épaisseur"], "1,2 mm");
+  assert.equal(specs["Diamètre extérieur"], "2,2 cm");
+  assert.equal(specs["Épaisseur"], "0,12 cm");
   assert.equal(specs["Couleur"], "Gris argent");
   assert.equal(familyById("eclipse")!.highlights.length, 5);
   assert.ok(source("../src/components/showcase.tsx").includes('const preview = rangeTiles[family.id] ?? family.image;'), "the band shows each range's tile");
@@ -575,7 +597,7 @@ test("the first section reads in charcoal on the bright marble, and its arrow bo
 test("a few marble sections carry the light aluminium film", () => {
   const uses = source("../src/components/pages.tsx").split('<FilmLoop name="aluminium-light" wide className="plate-film" />').length - 1 + source("../src/components/guide.tsx").split('<FilmLoop name="aluminium-light" wide className="plate-film" />').length - 1;
   assert.equal(uses, 4, "the guide, the questions, Contact and the products chapter of « Présentation »");
-  assert.ok(source("../src/components/film.tsx").includes('export type LoopName = "eden" | "eclat" | "aluminium" | "aluminium-light";'));
+  assert.ok(source("../src/components/film.tsx").includes('export type LoopName = "aluminium" | "aluminium-light";'), "EDEN's and ECLAT's rooms are painted photos since 22 December 2026, not films");
   assert.ok(source("../src/app/signature.css").includes(".plate-film { position: absolute; inset: 0; z-index: -2;"));
 });
 

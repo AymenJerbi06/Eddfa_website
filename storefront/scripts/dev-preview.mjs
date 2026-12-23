@@ -2,8 +2,8 @@
 // messages shown in the window and copied to dev-3001.log, and the site opened in the browser once it is ready.
 // Started by dev-local-3001.cmd (and by « Preview EDDFA site.cmd » at the top of the project folder). Closing the window
 // stops it. (18 December 2026: the former script sent every message to the log only, so a failure showed nothing.)
-import { spawn } from "node:child_process";
-import { createWriteStream, existsSync } from "node:fs";
+import { spawn, spawnSync } from "node:child_process";
+import { createWriteStream, existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -48,5 +48,14 @@ function start(attempt) {
 if (!existsSync(next)) {
   console.error("Next.js is not installed in this folder yet: run « npm install » here first.");
   process.exit(1);
+}
+// An update of the site's packages (package.json asks for another Next.js than the one installed here) is installed first, so nobody has to
+// type a command for it (22 December 2026: the security update to 16.4.6).
+const version = (...path) => JSON.parse(readFileSync(join(root, ...path), "utf8"));
+const asked = version("package.json").dependencies.next, here = version("node_modules", "next", "package.json").version;
+if (/^\d/.test(asked) && asked !== here) {
+  console.log(`Installing the site's update (Next.js ${here} to ${asked}). This takes a minute, once...`);
+  const update = spawnSync("npm install --no-fund --no-audit", { cwd: root, stdio: "inherit", shell: true });
+  if (update.status !== 0) console.log("\nThe update could not be installed. The preview starts with the packages already here.\n");
 }
 start(1);

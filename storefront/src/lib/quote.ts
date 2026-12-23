@@ -1,8 +1,10 @@
-import { families, messages, type CatalogProduct, type Locale, type ProductVariant } from "./content";
+import { families, messages, paintName, type CatalogProduct, type Locale, type Paint, type ProductVariant } from "./content";
 import { variantLabel } from "./products";
 
 // Quote lines: one per product version, and one general line for a range that has no articles online yet.
-export type QuoteLine = { id: string; title: string; detail: string; image?: string };
+// `paints`: the colours the article comes in, each with its photo, when there is a choice to make.
+export type QuoteLine = { id: string; title: string; detail: string; image?: string; paints?: Partial<Record<Paint, string>> };
+export type QuotePaints = Record<string, Paint>;
 export type QuoteGroup = { key: string; label: string; lines: QuoteLine[] };
 export type QuoteSelection = Record<string, number>;
 export type QuoteQuery = { ref?: string; gamme?: string; qty?: string; profil?: string };
@@ -13,13 +15,13 @@ export function clampQuantity(value: number) {
   return Math.min(maxQuantity, Math.max(1, Math.round(value)));
 }
 
-function lineDetail(variant: ProductVariant) {
-  return variant.dimensions[0] > 0 ? variantLabel(variant) : "";
+function lineDetail(variant: ProductVariant, locale: Locale) {
+  return variant.dimensions[0] > 0 ? variantLabel(variant, locale) : "";
 }
 
 function productLines(product: CatalogProduct, locale: Locale): QuoteLine[] {
   if (!product.variants.length) return [{ id: `p:${product.id}`, title: product.title[locale], detail: "", image: product.image }];
-  return product.variants.map(variant => ({ id: `v:${variant.id}`, title: product.title[locale], detail: lineDetail(variant), image: product.image }));
+  return product.variants.map(variant => ({ id: `v:${variant.id}`, title: product.title[locale], detail: lineDetail(variant, locale), image: variant.image ?? product.image, ...(Object.keys(product.colors ?? {}).length > 1 ? { paints: product.colors } : {}) }));
 }
 
 export function quoteGroups(products: CatalogProduct[], locale: Locale): QuoteGroup[] {
@@ -49,19 +51,20 @@ export function initialSelection(products: CatalogProduct[], groups: QuoteGroup[
   return selection;
 }
 
-export function selectedLines(groups: QuoteGroup[], selection: QuoteSelection) {
-  return groups.flatMap(group => group.lines.filter(line => selection[line.id] > 0).map(line => ({ ...line, group: group.label, quantity: selection[line.id] })));
+export function selectedLines(groups: QuoteGroup[], selection: QuoteSelection, paints: QuotePaints = {}) {
+  return groups.flatMap(group => group.lines.filter(line => selection[line.id] > 0).map(line => ({ ...line, group: group.label, quantity: selection[line.id], paint: line.paints?.[paints[line.id]] ? paints[line.id] : undefined })));
 }
 
 // A professional also gives the company's name, head office and line of business, and an email (the client's notes,
 // 18 December 2026: « Si un professionnel demande un devis, il doit trouver des cases à remplir … l'email doit être
-// obligatoire pour les professionnels »).
-export type QuoteCompany = { name: string; seat: string; specialty: string };
+// obligatoire pour les professionnels »). Since 22 December 2026 also the company's tax number (EDDFA: « add one
+// more place, where we put the matricule fiscal »).
+export type QuoteCompany = { name: string; seat: string; specialty: string; tax: string };
 export type QuoteContact = { name: string; phone: string; email: string; region: string; customerType: string; details: string; company?: QuoteCompany };
 
-export function quoteDraft(locale: Locale, contact: QuoteContact, groups: QuoteGroup[], selection: QuoteSelection) {
+export function quoteDraft(locale: Locale, contact: QuoteContact, groups: QuoteGroup[], selection: QuoteSelection, paints: QuotePaints = {}) {
   const t = messages[locale];
-  const lines = selectedLines(groups, selection).map(line => `- ${line.quantity} × ${line.title}${line.detail ? ` · ${line.detail}` : ""}`);
+  const lines = selectedLines(groups, selection, paints).map(line => `- ${line.quantity} × ${line.title}${line.detail ? ` · ${line.detail}` : ""}${line.paint ? ` · ${paintName(line.paint, locale)}` : ""}`);
   return [
     t.quoteSubject, "",
     `${t.name}: ${contact.name}`,
@@ -73,6 +76,7 @@ export function quoteDraft(locale: Locale, contact: QuoteContact, groups: QuoteG
       `${t.companyName}: ${contact.company.name}`,
       `${t.companySeat}: ${contact.company.seat}`,
       `${t.companySpecialty}: ${contact.company.specialty}`,
+      `${t.companyTax}: ${contact.company.tax}`,
     ] : []),
     "", `${t.lines}:`, ...lines,
     ...(contact.details ? ["", contact.details] : []),

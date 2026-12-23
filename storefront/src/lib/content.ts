@@ -9,7 +9,8 @@ export const isRtl = (locale: Locale) => locale === "ar";
 /** The label's colon: French puts a space before it. */
 export const colon = (locale: Locale) => locale === "fr" ? " : " : ": ";
 
-// Supplied catalog data. These IDs are local content keys, not manufacturer SKUs. Dimensions are in millimetres,
+// Supplied catalog data. These IDs are local content keys, not manufacturer SKUs. Dimensions are kept in millimetres
+// (shown in centimetres everywhere, lib/products.ts),
 // height × width × depth for the towel radiators and length × width × thickness for EOLE; 0 where EDDFA gives no
 // figure (MICHELAIRE's width, for instance), and the site then leaves it out.
 export type ProductVariant = {
@@ -26,10 +27,14 @@ export type ProductVariant = {
   totalLoad?: number;
   // A version's own name, when the versions are not sizes (ECLAT NOUNOU: Classique and Confort).
   name?: string;
+  // The picture that shows this very version (ECLAT NOUNOU: one per version).
+  image?: string;
   price?: number | null;
 };
 export type Category = "eden" | "eclat" | "extra" | "eole" | "elan" | "eclipse" | "bundle";
 export type Finish = "blanc" | "noir";
+// ECLAT NOUNOU comes in its own two colours.
+export type Paint = Finish | "rose" | "turquoise";
 export type ProductDocument = { label: Localized; href: string };
 export type CatalogProduct = {
   id: string;
@@ -47,7 +52,7 @@ export type CatalogProduct = {
   image: string;
   gallery: string[];
   // The article in each colour, from EDDFA's photos: the guide shows the colour the visitor chose.
-  colors?: Partial<Record<Finish, string>>;
+  colors?: Partial<Record<Paint, string>>;
   specs?: { label: Localized; value: Localized }[];
   documents?: ProductDocument[];
   // Installation steps of the article's own notice (EOLE, ELAN, ECLAT NOUNOU), in place of the general guide.
@@ -66,7 +71,7 @@ export type CatalogProduct = {
 export const asset = (name: string) => `/eddfa/${name}.webp`;
 export const doc = (name: string) => `/eddfa/docs/${name}.pdf`;
 // Scenes made with AI from EDDFA's own product photos (see ASSET-PROVENANCE.md).
-export const isScene = (image: string) => /\/(scene|closer|hero)-[a-z0-9-]+(\.optimized)?\.webp$/.test(image);
+export const isScene = (image: string) => /\/(scene|closer|hero|tile)-[a-z0-9-]+(\.optimized)?\.webp$/.test(image);
 
 const same = (text: string): Localized => ({ fr: text, ar: text, en: text });
 const cm = (text: string) => same(text);
@@ -101,32 +106,34 @@ export const products: CatalogProduct[] = [
     id: "eden-80", handle: "eden-80", title: same("EDEN 80"), category: "eden", tubes: 13, tubeGroups: [3, 3, 7],
     description: { fr: "Un sèche-serviettes à eau chaude compact de 80 cm, composé de 13 tubes en aluminium. Cinq entraxes, de 40 à 60 cm, pour s’adapter à votre installation.", ar: "مجفف مناشف بالماء الساخن مدمج بارتفاع 80 سم، يتكون من 13 أنبوباً من الألمنيوم. خمس مسافات بين محوري التوصيل، من 40 إلى 60 سم، لتلائم تجهيزاتك.", en: "A compact 80 cm hot-water towel radiator with 13 aluminium tubes. Five pipe centres, from 40 to 60 cm, to fit your installation." },
     installation: edenInstallation,
-    image: asset("scene-eden-80"), gallery: [asset("scene-eden-80"), asset("scene-eden-80-blanc-sauge"), asset("photo-eden-80-noir"), asset("photo-eden-80-noir-face"), asset("photo-eden-80-blanc"), asset("photo-eden-purgeur")],
-    colors: { noir: asset("scene-eden-80"), blanc: asset("scene-eden-80-blanc-sauge") },
+    image: asset("scene-eden-80-soleil-noir"), gallery: [asset("scene-eden-80-soleil-noir"), asset("scene-eden-80-sauge-noir"), asset("photo-eden-80-noir"), asset("photo-eden-80-noir-face"), asset("photo-eden-80-blanc"), asset("photo-eden-purgeur")],
+    colors: { noir: asset("scene-eden-80-soleil-noir"), blanc: asset("scene-eden-80-soleil-blanc") },
     specs: edenSpecs, variants: edenVariants(80), price: null, purchasable: false,
   },
   {
     id: "eden-100", handle: "eden-100", title: same("EDEN 100"), category: "eden", tubes: 17, tubeGroups: [4, 6, 7],
     description: { fr: "17 tubes en aluminium pour réchauffer votre salle de bain et vos serviettes. Un format de 1 mètre, disponible avec cinq entraxes, de 40 à 60 cm.", ar: "17 أنبوباً من الألمنيوم لتدفئة حمامك ومناشفك. ارتفاع متر واحد، متوفر بخمس مسافات بين محوري التوصيل، من 40 إلى 60 سم.", en: "17 aluminium tubes to warm your bathroom and your towels. A 1 metre model, available with five pipe centres, from 40 to 60 cm." },
     installation: edenInstallation,
-    image: asset("scene-eden-100-blanc-paris"), gallery: [asset("scene-eden-100-blanc-paris"), asset("scene-eden-100-noir-scandi"), asset("photo-eden-100-blanc"), asset("photo-eden-100-noir"), asset("photo-eden-100-noir-serviette"), asset("photo-eden-console")],
-    colors: { blanc: asset("scene-eden-100-blanc-paris"), noir: asset("scene-eden-100-noir-scandi") },
+    image: asset("scene-eden-100-paris-blanc"), gallery: [asset("scene-eden-100-paris-blanc"), asset("scene-eden-100-scandi-blanc"), asset("photo-eden-100-blanc"), asset("photo-eden-100-noir"), asset("photo-eden-100-noir-serviette"), asset("photo-eden-console")],
+    colors: { blanc: asset("scene-eden-100-paris-blanc"), noir: asset("scene-eden-100-paris-noir") },
     specs: edenSpecs, variants: edenVariants(100), price: null, purchasable: false,
   },
   {
     id: "eden-120", handle: "eden-120", title: same("EDEN 120"), category: "eden", tubes: 21, tubeGroups: [3, 6, 12],
     description: { fr: "21 tubes en aluminium et 1,20 mètre de hauteur : une surface généreuse pour les serviettes de toute la famille.", ar: "21 أنبوباً من الألمنيوم وارتفاع 1.20 متر: مساحة واسعة لمناشف العائلة كلها.", en: "21 aluminium tubes and 1.20 metres tall: plenty of room for the whole family's towels." },
     installation: edenInstallation,
-    image: asset("scene-eden-120-noir-zellige"), gallery: [asset("scene-eden-120-noir-zellige"), asset("scene-eden-120-blanc-anthracite"), asset("photo-eden-120-noir"), asset("photo-eden-120-noir-serviette"), asset("photo-eden-120-blanc")],
-    colors: { noir: asset("scene-eden-120-noir-zellige"), blanc: asset("scene-eden-120-blanc-anthracite") },
+    image: asset("scene-eden-120-zellige-noir"), gallery: [asset("scene-eden-120-zellige-noir"), asset("scene-eden-120-anthracite-noir"), asset("photo-eden-120-noir"), asset("photo-eden-120-noir-serviette"), asset("photo-eden-120-blanc")],
+    colors: { noir: asset("scene-eden-120-zellige-noir"), blanc: asset("scene-eden-120-zellige-blanc") },
     specs: edenSpecs, variants: edenVariants(120), price: null, purchasable: false,
   },
   {
-    // No photo from EDDFA yet: the site shows its drawing, with the right number of tubes, until one comes.
-    id: "eden-150", handle: "eden-150", title: same("EDEN 150"), category: "eden", tubes: 25,
+    // 25 tubes in three groups, 5, 8 and 12 from the top (EDDFA, 22 December 2026). EDDFA has no photo of it yet and asked for
+    // scenes made with AI: made from an exact model of its radiator (ASSET-PROVENANCE.md).
+    id: "eden-150", handle: "eden-150", title: same("EDEN 150"), category: "eden", tubes: 25, tubeGroups: [5, 8, 12],
     description: { fr: "Le plus grand format EDEN : 25 tubes en aluminium et 1,50 mètre de hauteur, pour les grandes salles de bain.", ar: "أكبر مقاس في مجموعة EDEN: 25 أنبوباً من الألمنيوم وارتفاع 1.50 متر، للحمامات الكبيرة.", en: "The largest EDEN: 25 aluminium tubes and 1.50 metres tall, for large bathrooms." },
     installation: edenInstallation,
-    image: "", gallery: [],
+    image: asset("scene-eden-150-pierre-noir"), gallery: [asset("scene-eden-150-pierre-noir"), asset("scene-eden-150-tadelakt-noir"), asset("photo-eden-purgeur"), asset("photo-eden-console")],
+    colors: { noir: asset("scene-eden-150-pierre-noir"), blanc: asset("scene-eden-150-pierre-blanc") },
     specs: edenSpecs, variants: edenVariants(150), price: null, purchasable: false,
   },
   {
@@ -134,8 +141,8 @@ export const products: CatalogProduct[] = [
     id: "eclat-classic", handle: "eclat-classic", title: same("ECLAT CLASSIQUE"), category: "eclat",
     description: { fr: "Le confort électrique en toute simplicité. Un élément chauffant marche/arrêt, sans réglage, pour une utilisation indépendante du chauffage central.", ar: "راحة كهربائية بكل بساطة. عنصر تسخين يعمل بالتشغيل والإيقاف دون ضبط، باستقلال عن التدفئة المركزية.", en: "Electric comfort made simple. An on/off heating element with nothing to set, working without central heating." },
     installation: { fr: "Modèle électrique mural. Vérifiez la fixation et le raccordement électrique adapté à votre salle de bain avec un professionnel.", ar: "طراز كهربائي جداري. تحقّق مع فني من التثبيت والتوصيل الكهربائي المناسب لحمامك.", en: "Wall-mounted electric model. Check the fixing and the right electrical connection for your bathroom with a professional." },
-    image: asset("scene-eclat-classique-noir-metro"), gallery: [asset("scene-eclat-classique-noir-metro"), asset("scene-eclat-classique-blanc-bleu"), asset("photo-eclat-classique-noir"), asset("photo-eclat-classique-blanc")],
-    colors: { noir: asset("scene-eclat-classique-noir-metro"), blanc: asset("scene-eclat-classique-blanc-bleu") },
+    image: asset("scene-eclat-classique-metro-noir"), gallery: [asset("scene-eclat-classique-metro-noir"), asset("scene-eclat-classique-bleu-noir"), asset("photo-eclat-classique-noir"), asset("photo-eclat-classique-blanc")],
+    colors: { noir: asset("scene-eclat-classique-metro-noir"), blanc: asset("scene-eclat-classique-metro-blanc") },
     variants: [
       { id: "eclat-classic-600", dimensions: [600, 500, 25], resistance: 150, thermalPower: 310 },
       { id: "eclat-classic-800", dimensions: [800, 500, 25], resistance: 250, thermalPower: 420 },
@@ -151,12 +158,12 @@ export const products: CatalogProduct[] = [
     id: "eclat-confort", handle: "eclat-confort", title: same("ECLAT CONFORT"), category: "eclat",
     description: { fr: "Un sèche-serviettes électrique réglable et programmable. Adaptez son fonctionnement à votre rythme, pour joindre l’économie au confort.", ar: "مجفف مناشف كهربائي قابل للضبط والبرمجة. اضبط تشغيله وفق يومك للجمع بين الاقتصاد والراحة.", en: "An adjustable, programmable electric towel radiator. Set it to your own rhythm, for savings and comfort together." },
     installation: { fr: "Modèle électrique mural avec commande programmable. Le raccordement doit respecter les exigences de sécurité de votre salle de bain.", ar: "طراز كهربائي جداري بتحكم قابل للبرمجة. يجب أن يراعي التوصيل متطلبات سلامة الحمام.", en: "Wall-mounted electric model with a programmable control. The connection must meet your bathroom's safety requirements." },
-    image: asset("scene-eclat-confort"), gallery: [asset("scene-eclat-confort"), asset("scene-eclat-confort-noir-jardin"), asset("photo-eclat-confort-thermostat"), asset("photo-eclat-confort-blanc"), asset("photo-eclat-confort-noir"), asset("photo-eclat-confort-noir-serviette")],
-    colors: { blanc: asset("scene-eclat-confort"), noir: asset("scene-eclat-confort-noir-jardin") },
+    image: asset("scene-eclat-confort-noyer-blanc"), gallery: [asset("scene-eclat-confort-noyer-blanc"), asset("scene-eclat-confort-jardin-blanc"), asset("photo-eclat-confort-thermostat"), asset("photo-eclat-confort-blanc"), asset("photo-eclat-confort-noir"), asset("photo-eclat-confort-noir-serviette")],
+    colors: { blanc: asset("scene-eclat-confort-noyer-blanc"), noir: asset("scene-eclat-confort-noyer-noir") },
     variants: [
       { id: "eclat-confort-600", dimensions: [600, 500, 25], resistance: 200, thermalPower: 317 },
       { id: "eclat-confort-800", dimensions: [800, 500, 25], resistance: 300, thermalPower: 435 },
-      { id: "eclat-confort-1000", dimensions: [1000, 500, 25], resistance: 400, thermalPower: 544 },
+      { id: "eclat-confort-1000", dimensions: [1000, 500, 25], resistance: 400, thermalPower: 544, tubeGroups: [4, 6, 6] },
       { id: "eclat-confort-1200", dimensions: [1200, 500, 25], resistance: 600, thermalPower: 680, tubeGroups: [3, 6, 12] },
     ],
     specs: [
@@ -174,11 +181,13 @@ export const products: CatalogProduct[] = [
     id: "eclat-nounou", handle: "eclat-nounou", title: same("ECLAT NOUNOU"), category: "eclat", noSizing: true,
     description: { fr: "Spécialement conçu pour réchauffer délicatement l’espace de bébé tout en séchant ses serviettes, vêtements et couvertures en toute sécurité. En rose bébé ou turquoise doux.", ar: "صُمّم خصيصاً لتدفئة مساحة الرضيع بلطف مع تجفيف مناشفه وملابسه وأغطيته بكل أمان. باللون الوردي الفاتح أو الفيروزي الهادئ.", en: "Designed to gently warm baby's space while drying towels, clothes and blankets in complete safety. In baby pink or soft turquoise." },
     installation: { fr: "Modèle électrique à fixation murale facile. Le raccordement doit respecter les règles de sécurité électrique de la pièce.", ar: "طراز كهربائي سهل التثبيت على الجدار. يجب أن يراعي التوصيل قواعد السلامة الكهربائية في الغرفة.", en: "Electric model, easily fixed to the wall. The connection must meet the room's electrical safety rules." },
-    // EDDFA has sent no photo of the NOUNOU yet (only its brochure's page design): the site shows its drawing.
-    image: "", gallery: [],
+    // Scenes made with AI at EDDFA's request (22 December 2026: « do it with AI like the others, but pink and turquoise »),
+    // 10 tubes in two groups, 4 and 6, as on its brochure. One room shows the Confort, the other the Classique; each in both colours.
+    image: asset("scene-eclat-nounou-confort-rose"), gallery: [asset("scene-eclat-nounou-confort-rose"), asset("scene-eclat-nounou-classique-rose")],
+    colors: { rose: asset("scene-eclat-nounou-confort-rose"), turquoise: asset("scene-eclat-nounou-confort-turquoise") },
     variants: [
-      { id: "eclat-nounou-classique", name: "Classique", dimensions: [600, 500, 25], resistance: 150, thermalPower: 310 },
-      { id: "eclat-nounou-confort", name: "Confort", dimensions: [600, 500, 25], resistance: 200, thermalPower: 317 },
+      { id: "eclat-nounou-classique", name: "Classique", dimensions: [600, 500, 25], resistance: 150, thermalPower: 310, tubeGroups: [4, 6], image: asset("scene-eclat-nounou-classique-rose") },
+      { id: "eclat-nounou-confort", name: "Confort", dimensions: [600, 500, 25], resistance: 200, thermalPower: 317, tubeGroups: [4, 6], image: asset("scene-eclat-nounou-confort-rose") },
     ],
     specs: [
       { label: { fr: "Classique", ar: "Classique", en: "Classique" }, value: { fr: "Fonctionnement simple marche/arrêt, sans réglage ni programmation", ar: "تشغيل وإيقاف بسيط، دون ضبط أو برمجة", en: "Simple on/off, with no setting or programming" } },
@@ -201,8 +210,8 @@ export const products: CatalogProduct[] = [
     id: "extra-michelaire", handle: "michelaire", title: same("MICHELAIRE"), category: "extra",
     description: { fr: "Le modèle Michelaire de la gamme EXTRA incarne la sophistication et la finesse. Ce sèche-serviettes à tubes persiennes allie une technologie de chauffe avancée à un design ultra-minimaliste.", ar: "يجسّد طراز Michelaire من مجموعة EXTRA الرقيّ والأناقة. يجمع مجفف المناشف هذا، بأنابيبه المسطحة على شكل شرائح، بين تقنية تسخين متطورة وتصميم بسيط للغاية.", en: "The Michelaire model of the EXTRA range embodies sophistication and finesse. This louvre-tube towel radiator pairs advanced heating technology with an ultra-minimalist design." },
     installation: { fr: "Sèche-serviettes à eau chaude, à raccorder au chauffage central (pression maximale 8 bars, température de service 70 °C). Confiez le raccordement à un installateur qualifié.", ar: "مجفف مناشف بالماء الساخن يُربط بالتدفئة المركزية (أقصى ضغط 8 بار، حرارة التشغيل 70 درجة). اعهد بالتوصيل إلى فني مؤهل.", en: "Hot-water towel radiator, to connect to central heating (maximum pressure 8 bar, working temperature 70 °C). Have the connection made by a qualified installer." },
-    image: asset("scene-michelaire-travertin"), gallery: [asset("scene-michelaire-travertin"), asset("photo-michelaire"), asset("photo-michelaire-salle-de-bain"), asset("photo-michelaire-serviette"), asset("photo-michelaire-detail")],
-    colors: { noir: asset("scene-michelaire-travertin") },
+    image: asset("scene-michelaire-travertin-noir"), gallery: [asset("scene-michelaire-travertin-noir"), asset("photo-michelaire"), asset("photo-michelaire-salle-de-bain"), asset("photo-michelaire-serviette"), asset("photo-michelaire-detail")],
+    colors: { noir: asset("scene-michelaire-travertin-noir"), blanc: asset("scene-michelaire-travertin-blanc") },
     variants: [
       { id: "michelaire-80-450", dimensions: [800, 0, 0], centres: 450, elements: 7, thermalPower: 350, weight: 2.75 },
       { id: "michelaire-80-500", dimensions: [800, 0, 0], centres: 500, elements: 7, thermalPower: 377, weight: 2.9 },
@@ -254,7 +263,8 @@ export const products: CatalogProduct[] = [
     description: { fr: "Un sèche-linge mural fixe, conçu pour optimiser le séchage du linge tout en occupant un minimum d’espace. Son design simple et élégant s’intègre aux balcons, terrasses et buanderies, comme aux chambres d’hôtel et aux résidences.", ar: "مجفف غسيل جداري ثابت، صُمّم لتجفيف الغسيل على أحسن وجه في أقل مساحة ممكنة. يندمج تصميمه البسيط والأنيق في الشرفات والتراسات وغرف الغسيل، كما يناسب غرف الفنادق والإقامات.", en: "A fixed wall-mounted clothes dryer, designed to dry laundry well in a minimum of space. Its simple, elegant design suits balconies, terraces and laundry rooms, as well as hotel rooms and residences." },
     installation: { fr: "À fixer au mur à au moins 1 mètre du sol, avec les quatre chevilles et vis fournies. Utilisation intérieure et extérieure.", ar: "يُثبّت على الجدار على ارتفاع متر واحد على الأقل من الأرض، بالأوتاد والبراغي الأربعة المرفقة. للاستعمال الداخلي والخارجي.", en: "Fix it to the wall at least 1 metre above the floor, with the four plugs and screws supplied. For indoor and outdoor use." },
     image: asset("scene-eole-forever-cour"), gallery: [asset("scene-eole-forever-cour"), asset("photo-eole-forever")],
-    variants: [{ id: "eole-forever", dimensions: [600, 400, 150], thermalPower: 0, elements: 5 }],
+    // Weight and load from EDDFA (22 December 2026): 2 kg, 3 kg per bar, 3 × 5 = 15 kg in all.
+    variants: [{ id: "eole-forever", dimensions: [600, 400, 150], thermalPower: 0, weight: 2, elements: 5, load: 3, totalLoad: 15 }],
     specs: [
       { label: { fr: "Matériau principal", ar: "المادة الأساسية", en: "Main material" }, value: { fr: "Aluminium", ar: "ألمنيوم", en: "Aluminium" } },
       { label: { fr: "Visserie", ar: "البراغي", en: "Screws" }, value: { fr: "Acier inoxydable", ar: "فولاذ مقاوم للصدأ", en: "Stainless steel" } },
@@ -280,7 +290,7 @@ export const products: CatalogProduct[] = [
     specs: [
       { label: { fr: "Type", ar: "النوع", en: "Type" }, value: { fr: "Enrouleur mural fixe", ar: "حامل جداري ثابت", en: "Fixed wall-mounted reel" } },
       { label: { fr: "Utilisation", ar: "الاستعمال", en: "Use" }, value: { fr: "Tuyaux d’eau ou d’air", ar: "خراطيم الماء أو الهواء", en: "Water or air hoses" } },
-      { label: { fr: "Matière", ar: "المادة", en: "Material" }, value: { fr: "Aluminium, 3 mm d’épaisseur", ar: "ألمنيوم بسمك 3 مم", en: "Aluminium, 3 mm thick" } },
+      { label: { fr: "Matière", ar: "المادة", en: "Material" }, value: { fr: "Aluminium, 0,3 cm d’épaisseur", ar: "ألمنيوم بسمك 0.3 سم", en: "Aluminium, 0.3 cm thick" } },
       { label: { fr: "Finition", ar: "الطلاء", en: "Finish" }, value: { fr: "Gris métallisé", ar: "رمادي معدني", en: "Metallic grey" } },
       { label: { fr: "Visserie", ar: "البراغي", en: "Screws" }, value: { fr: "Acier inoxydable", ar: "فولاذ مقاوم للصدأ", en: "Stainless steel" } },
       { label: { fr: "Pour qui ?", ar: "لمن؟", en: "Who for?" }, value: { fr: "Maisons et jardins, hôtels, universités, hôpitaux, usines, ateliers, stations de lavage, garages", ar: "المنازل والحدائق، الفنادق، الجامعات، المستشفيات، المصانع، الورشات، محطات الغسيل، المرائب", en: "Homes and gardens, hotels, universities, hospitals, factories, workshops, car washes, garages" } },
@@ -301,14 +311,15 @@ export const products: CatalogProduct[] = [
     id: "eclipse", handle: "eclipse-manche-a-balai", title: same("ECLIPSE"), category: "eclipse",
     description: { fr: "Conçu en aluminium de haute qualité, le manche ECLIPSE allie légèreté, robustesse et durabilité. Il offre une prise en main confortable et une excellente résistance à l’utilisation quotidienne.", ar: "صُمّم المقبض ECLIPSE من ألمنيوم عالي الجودة، فيجمع بين الخفة والمتانة وطول العمر. يوفّر قبضة مريحة ومقاومة ممتازة للاستعمال اليومي.", en: "Made of high-quality aluminium, the ECLIPSE handle combines lightness, strength and durability. It is comfortable to hold and stands up very well to everyday use." },
     installation: same(""),
-    image: asset("scene-eclipse"), gallery: [asset("scene-eclipse"), asset("scene-eclipse-terrasse"), asset("scene-eclipse-cuisine"), asset("scene-eclipse-entree"), asset("scene-eclipse-embout")],
-    // Two lengths, 22 mm across (EDDFA's sheet).
+    // Never a bare stick (EDDFA, 22 December 2026: « fit a squeegee or a broom on it so that it has its value »).
+    image: asset("scene-eclipse-raclette"), gallery: [asset("scene-eclipse-raclette"), asset("scene-eclipse-cuisine"), asset("scene-eclipse-terrasse"), asset("scene-eclipse-entree-balai"), asset("scene-eclipse-embout")],
+    // Two lengths, 2.2 cm across (EDDFA's sheet).
     variants: [{ id: "eclipse-140", dimensions: [1400, 0, 0], thermalPower: 0 }, { id: "eclipse-175", dimensions: [1750, 0, 0], thermalPower: 0 }],
     specs: [
       { label: { fr: "Matière", ar: "المادة", en: "Material" }, value: { fr: "Aluminium", ar: "ألمنيوم", en: "Aluminium" } },
       { label: { fr: "Longueurs disponibles", ar: "الأطوال المتوفرة", en: "Lengths available" }, value: { fr: "140 cm et 175 cm", ar: "140 سم و175 سم", en: "140 cm and 175 cm" } },
-      { label: { fr: "Diamètre extérieur", ar: "القطر الخارجي", en: "Outside diameter" }, value: same("22 mm") },
-      { label: { fr: "Épaisseur", ar: "السُّمك", en: "Wall thickness" }, value: { fr: "1,2 mm", ar: "1.2 مم", en: "1.2 mm" } },
+      { label: { fr: "Diamètre extérieur", ar: "القطر الخارجي", en: "Outside diameter" }, value: { fr: "2,2 cm", ar: "2.2 سم", en: "2.2 cm" } },
+      { label: { fr: "Épaisseur", ar: "السُّمك", en: "Wall thickness" }, value: { fr: "0,12 cm", ar: "0.12 سم", en: "0.12 cm" } },
       { label: { fr: "Couleur", ar: "اللون", en: "Colour" }, value: { fr: "Gris argent", ar: "رمادي فضي", en: "Silver grey" } },
       { label: { fr: "Accessoires", ar: "الملحقات", en: "Fittings" }, value: { fr: "Embouts et accessoires en plastique renforcé", ar: "أطراف وملحقات من البلاستيك المقوّى", en: "Ends and fittings in reinforced plastic" } },
     ],
@@ -324,27 +335,32 @@ export const products: CatalogProduct[] = [
 export type PhotoRange = "eden" | "eclat" | "extra" | "eole" | "elan" | "eclipse";
 export type Inspiration = { id: string; title: Localized; image: string; category?: Finish; range: PhotoRange; wide?: boolean };
 export const inspirations: Inspiration[] = [
-  { id: "eden-120-noir", title: { fr: "EDEN 120 noir", ar: "EDEN 120 الأسود", en: "Black EDEN 120" }, image: asset("scene-eden-120-noir-zellige"), category: "noir", range: "eden" },
-  { id: "michelaire", title: { fr: "MICHELAIRE noir, gamme EXTRA", ar: "MICHELAIRE الأسود، مجموعة EXTRA", en: "Black MICHELAIRE, EXTRA range" }, image: asset("scene-michelaire-travertin"), category: "noir", range: "extra" },
-  { id: "eclat-confort-blanc", title: { fr: "ECLAT CONFORT blanc", ar: "ECLAT CONFORT الأبيض", en: "White ECLAT CONFORT" }, image: asset("scene-eclat-confort"), category: "blanc", range: "eclat" },
-  { id: "eden-100-blanc", title: { fr: "EDEN 100 blanc", ar: "EDEN 100 الأبيض", en: "White EDEN 100" }, image: asset("scene-eden-100-blanc-paris"), category: "blanc", range: "eden" },
+  { id: "eden-120-noir", title: { fr: "EDEN 120 noir", ar: "EDEN 120 الأسود", en: "Black EDEN 120" }, image: asset("scene-eden-120-zellige-noir"), category: "noir", range: "eden" },
+  { id: "michelaire", title: { fr: "MICHELAIRE noir, gamme EXTRA", ar: "MICHELAIRE الأسود، مجموعة EXTRA", en: "Black MICHELAIRE, EXTRA range" }, image: asset("scene-michelaire-travertin-noir"), category: "noir", range: "extra" },
+  { id: "eclat-confort-blanc", title: { fr: "ECLAT CONFORT blanc", ar: "ECLAT CONFORT الأبيض", en: "White ECLAT CONFORT" }, image: asset("scene-eclat-confort-noyer-blanc"), category: "blanc", range: "eclat" },
+  { id: "eden-100-blanc", title: { fr: "EDEN 100 blanc", ar: "EDEN 100 الأبيض", en: "White EDEN 100" }, image: asset("scene-eden-100-paris-blanc"), category: "blanc", range: "eden" },
+  { id: "eden-150-noir", title: { fr: "EDEN 150 noir", ar: "EDEN 150 الأسود", en: "Black EDEN 150" }, image: asset("scene-eden-150-pierre-noir"), category: "noir", range: "eden" },
   { id: "eole-confort", title: { fr: "EOLE CONFORT sur un balcon", ar: "EOLE CONFORT في شرفة", en: "EOLE CONFORT on a balcony" }, image: asset("scene-eole-confort-balcon"), range: "eole" },
-  { id: "eclat-confort-noir", title: { fr: "ECLAT CONFORT noir", ar: "ECLAT CONFORT الأسود", en: "Black ECLAT CONFORT" }, image: asset("scene-eclat-confort-noir-jardin"), category: "noir", range: "eclat" },
-  { id: "eden-80-noir", title: { fr: "EDEN 80 noir", ar: "EDEN 80 الأسود", en: "Black EDEN 80" }, image: asset("scene-eden-80"), category: "noir", range: "eden" },
+  { id: "eclat-nounou-rose", title: { fr: "ECLAT NOUNOU rose, dans la chambre de bébé", ar: "ECLAT NOUNOU الوردي في غرفة الرضيع", en: "Pink ECLAT NOUNOU, in the nursery" }, image: asset("scene-eclat-nounou-confort-rose"), range: "eclat" },
+  { id: "eclat-confort-noir", title: { fr: "ECLAT CONFORT noir", ar: "ECLAT CONFORT الأسود", en: "Black ECLAT CONFORT" }, image: asset("scene-eclat-confort-jardin-noir"), category: "noir", range: "eclat" },
+  { id: "eden-80-noir", title: { fr: "EDEN 80 noir", ar: "EDEN 80 الأسود", en: "Black EDEN 80" }, image: asset("scene-eden-80-soleil-noir"), category: "noir", range: "eden" },
   { id: "elan", title: { fr: "ELAN et son tuyau", ar: "ELAN مع خرطومه", en: "ELAN with its hose" }, image: asset("scene-elan-garage"), range: "elan" },
-  { id: "eclat-classique-noir", title: { fr: "ECLAT CLASSIQUE noir", ar: "ECLAT CLASSIQUE الأسود", en: "Black ECLAT CLASSIQUE" }, image: asset("scene-eclat-classique-noir-metro"), category: "noir", range: "eclat" },
-  { id: "eden-80-blanc", title: { fr: "EDEN 80 blanc", ar: "EDEN 80 الأبيض", en: "White EDEN 80" }, image: asset("scene-eden-80-blanc-sauge"), category: "blanc", range: "eden" },
-  { id: "eden-80-salle-de-bain", title: { fr: "EDEN 80 noir dans la salle de bain", ar: "EDEN 80 الأسود في الحمام", en: "Black EDEN 80 in the bathroom" }, image: asset("scene-eden-80-wide"), category: "noir", range: "eden", wide: true },
+  { id: "eclat-classique-noir", title: { fr: "ECLAT CLASSIQUE noir", ar: "ECLAT CLASSIQUE الأسود", en: "Black ECLAT CLASSIQUE" }, image: asset("scene-eclat-classique-metro-noir"), category: "noir", range: "eclat" },
+  { id: "eden-80-blanc", title: { fr: "EDEN 80 blanc", ar: "EDEN 80 الأبيض", en: "White EDEN 80" }, image: asset("scene-eden-80-sauge-blanc"), category: "blanc", range: "eden" },
+  { id: "eden-80-salle-de-bain", title: { fr: "EDEN 80 noir dans la salle de bain", ar: "EDEN 80 الأسود في الحمام", en: "Black EDEN 80 in the bathroom" }, image: asset("scene-eden-80-salle-noir"), category: "noir", range: "eden", wide: true },
   { id: "eole-forever", title: { fr: "EOLE FOREVER, fixe dans la cour", ar: "EOLE FOREVER ثابت في الفناء", en: "EOLE FOREVER, fixed in the courtyard" }, image: asset("scene-eole-forever-cour"), range: "eole" },
-  { id: "eclipse", title: { fr: "ECLIPSE, suspendu dans la buanderie", ar: "ECLIPSE معلّق في غرفة الغسيل", en: "ECLIPSE, hanging in the utility room" }, image: asset("scene-eclipse"), range: "eclipse" },
+  { id: "eden-150-blanc", title: { fr: "EDEN 150 blanc", ar: "EDEN 150 الأبيض", en: "White EDEN 150" }, image: asset("scene-eden-150-tadelakt-blanc"), category: "blanc", range: "eden" },
+  { id: "eclipse", title: { fr: "ECLIPSE et une raclette, dans le patio", ar: "ECLIPSE مع جبّادة في الفناء", en: "ECLIPSE with a squeegee, on the patio" }, image: asset("scene-eclipse-raclette"), range: "eclipse" },
   { id: "eclipse-terrasse", title: { fr: "ECLIPSE, un coup de balai sur la terrasse", ar: "ECLIPSE، كنس التراس", en: "ECLIPSE, sweeping the terrace" }, image: asset("scene-eclipse-terrasse"), range: "eclipse" },
-  { id: "eden-100-noir", title: { fr: "EDEN 100 noir", ar: "EDEN 100 الأسود", en: "Black EDEN 100" }, image: asset("scene-eden-100-noir-scandi"), category: "noir", range: "eden" },
-  { id: "eclat-classique-blanc", title: { fr: "ECLAT CLASSIQUE blanc", ar: "ECLAT CLASSIQUE الأبيض", en: "White ECLAT CLASSIQUE" }, image: asset("scene-eclat-classique-blanc-bleu"), category: "blanc", range: "eclat" },
+  { id: "eclat-nounou-turquoise", title: { fr: "ECLAT NOUNOU turquoise, au coin à langer", ar: "ECLAT NOUNOU التركوازي قرب طاولة التغيير", en: "Turquoise ECLAT NOUNOU, by the changing table" }, image: asset("scene-eclat-nounou-classique-turquoise"), range: "eclat" },
+  { id: "eden-100-noir", title: { fr: "EDEN 100 noir", ar: "EDEN 100 الأسود", en: "Black EDEN 100" }, image: asset("scene-eden-100-scandi-noir"), category: "noir", range: "eden" },
+  { id: "eclat-classique-blanc", title: { fr: "ECLAT CLASSIQUE blanc", ar: "ECLAT CLASSIQUE الأبيض", en: "White ECLAT CLASSIQUE" }, image: asset("scene-eclat-classique-bleu-blanc"), category: "blanc", range: "eclat" },
   { id: "michelaire-serviette", title: { fr: "MICHELAIRE, serviette à portée de main", ar: "MICHELAIRE والمنشفة في المتناول", en: "MICHELAIRE, a towel within reach" }, image: asset("photo-michelaire-serviette"), category: "noir", range: "extra" },
   { id: "eclipse-cuisine", title: { fr: "ECLIPSE dans la cuisine", ar: "ECLIPSE في المطبخ", en: "ECLIPSE in the kitchen" }, image: asset("scene-eclipse-cuisine"), range: "eclipse" },
-  { id: "eden-120-blanc", title: { fr: "EDEN 120 blanc", ar: "EDEN 120 الأبيض", en: "White EDEN 120" }, image: asset("scene-eden-120-blanc-anthracite"), category: "blanc", range: "eden" },
-  { id: "eclat-confort-salle-de-bain", title: { fr: "ECLAT CONFORT blanc dans la salle de bain", ar: "ECLAT CONFORT الأبيض في الحمام", en: "White ECLAT CONFORT in the bathroom" }, image: asset("scene-eclat-confort-wide"), category: "blanc", range: "eclat", wide: true },
-  { id: "eclipse-entree", title: { fr: "ECLIPSE, suspendu dans l’entrée", ar: "ECLIPSE معلّق في المدخل", en: "ECLIPSE, hanging in the hallway" }, image: asset("scene-eclipse-entree"), range: "eclipse" },
+  { id: "eden-120-blanc", title: { fr: "EDEN 120 blanc", ar: "EDEN 120 الأبيض", en: "White EDEN 120" }, image: asset("scene-eden-120-anthracite-blanc"), category: "blanc", range: "eden" },
+  { id: "eclat-confort-salle-de-bain", title: { fr: "ECLAT CONFORT blanc dans la salle de bain", ar: "ECLAT CONFORT الأبيض في الحمام", en: "White ECLAT CONFORT in the bathroom" }, image: asset("scene-eclat-confort-bain-blanc"), category: "blanc", range: "eclat", wide: true },
+  { id: "eclipse-entree", title: { fr: "ECLIPSE et son balai, dans l’entrée", ar: "ECLIPSE مع مكنسته في المدخل", en: "ECLIPSE and its broom, in the hallway" }, image: asset("scene-eclipse-entree-balai"), range: "eclipse" },
+  { id: "eclipse-embout", title: { fr: "ECLIPSE, le balai se visse à l’embout", ar: "ECLIPSE، تُركَّب المكنسة بالبرم", en: "ECLIPSE, the broom screws on" }, image: asset("scene-eclipse-embout"), range: "eclipse" },
   { id: "eden-purgeur", title: { fr: "EDEN, le purgeur en laiton nickelé", ar: "EDEN، صمام إخراج الهواء من النحاس المطلي بالنيكل", en: "EDEN, the nickel-plated brass bleed plug" }, image: asset("photo-eden-purgeur"), category: "noir", range: "eden" },
 ];
 
@@ -361,13 +377,15 @@ export type ProductFamily = {
   intro: Localized[];
   highlights: Localized[];
   image?: string;
+  // The wide room of its card on the home page (scenes.ts): its radiator is painted there.
+  room?: string;
   sizing?: SizingBasis;
   // A towel radiator range shown beside EDEN and ECLAT on the home page.
   towel?: boolean;
 };
 export const families: ProductFamily[] = [
   {
-    id: "eden", name: "EDEN", image: asset("scene-eden-100-blanc-paris"), sizing: "thermal", towel: true,
+    id: "eden", name: "EDEN", image: asset("scene-eden-100-paris-blanc"), room: asset("scene-eden-80-salle-noir"), sizing: "thermal", towel: true,
     kind: { fr: "Sèche-serviettes à eau chaude", ar: "مجففات مناشف بالماء الساخن", en: "Hot-water towel radiators" },
     summary: { fr: "Raccordés au chauffage central, 100 % aluminium.", ar: "تُربط بالتدفئة المركزية، من الألمنيوم بالكامل.", en: "Connected to central heating, 100% aluminium." },
     intro: [
@@ -383,7 +401,7 @@ export const families: ProductFamily[] = [
     ],
   },
   {
-    id: "eclat", name: "ECLAT", image: asset("scene-eclat-confort-noir-jardin"), sizing: "electric", towel: true,
+    id: "eclat", name: "ECLAT", image: asset("scene-eclat-confort-jardin-noir"), room: asset("scene-eclat-confort-bain-blanc"), sizing: "electric", towel: true,
     kind: { fr: "Sèche-serviettes électriques", ar: "مجففات مناشف كهربائية", en: "Electric towel radiators" },
     summary: { fr: "Électriques et autonomes, sans chaudière.", ar: "كهربائية ومستقلة، دون حاجة إلى مرجل.", en: "Electric and independent, no boiler needed." },
     intro: [
@@ -401,7 +419,7 @@ export const families: ProductFamily[] = [
   {
     // « Ajouter une troisième fenêtre près de EDEN et ECLAT qui s'appelle EXTRA… sèche-serviettes design EXTRA.
     // Finition pure et confort absolu » (18 December 2026).
-    id: "extra", name: "EXTRA", image: asset("scene-michelaire-travertin"), towel: true,
+    id: "extra", name: "EXTRA", image: asset("scene-michelaire-travertin-noir"), room: asset("hero-extra-travertin-noir"), towel: true,
     kind: { fr: "Sèche-serviettes design", ar: "مجففات مناشف بتصميم راقٍ", en: "Designer towel radiators" },
     summary: { fr: "Finition pure et confort absolu.", ar: "لمسة نهائية صافية وراحة مطلقة.", en: "Pure finish, absolute comfort." },
     intro: [
@@ -442,13 +460,13 @@ export const families: ProductFamily[] = [
     ],
     highlights: [
       { fr: "Charge maximale de 15 kg", ar: "حمولة قصوى 15 كغ", en: "15 kg maximum load" },
-      { fr: "Aluminium de 3 mm, gris métallisé", ar: "ألمنيوم بسمك 3 مم، رمادي معدني", en: "3 mm aluminium, metallic grey" },
+      { fr: "Aluminium de 0,3 cm, gris métallisé", ar: "ألمنيوم بسمك 0.3 سم، رمادي معدني", en: "0.3 cm aluminium, metallic grey" },
       { fr: "Visserie en acier inoxydable fournie", ar: "براغٍ من الفولاذ المقاوم للصدأ مرفقة", en: "Stainless steel screws supplied" },
       { fr: "Un passage central pour le robinet", ar: "فتحة في الوسط لمرور الحنفية", en: "A central opening for the tap" },
     ],
   },
   {
-    id: "eclipse", name: "ECLIPSE", image: asset("scene-eclipse"),
+    id: "eclipse", name: "ECLIPSE", image: asset("scene-eclipse-raclette"),
     kind: { fr: "Manches à balai en aluminium", ar: "مقابض مكانس من الألمنيوم", en: "Aluminium broom handles" },
     summary: { fr: "La légèreté et la robustesse au quotidien.", ar: "الخفة والمتانة في كل يوم.", en: "Lightness and strength, every day." },
     intro: [
@@ -493,7 +511,7 @@ export const installationGuides: Record<InstallationKind, { steps: { title: Loca
     steps: [
       { title: { fr: "Installer la résistance", ar: "تركيب عنصر التسخين", en: "Fit the heating element" }, text: { fr: "La résistance chauffante est livrée séparée de la structure : nous vous conseillons de la faire installer par un spécialiste, pour garantir la bonne étanchéité.", ar: "يُسلّم عنصر التسخين منفصلاً عن الهيكل: ننصحك بتركيبه لدى مختص لضمان إحكام جيد.", en: "The heating element comes separate from the frame: we advise having it fitted by a specialist, to make sure it is properly sealed." } },
       { title: { fr: "Remplir le fluide", ar: "ملء السائل", en: "Fill with fluid" }, text: { fr: "Ouvrez le bouchon supérieur et versez le fluide caloporteur (de préférence de l’eau déminéralisée) jusqu’à quatre centimètres sous le haut du collecteur, puis fermez bien le bouchon.", ar: "افتح السدادة العلوية واسكب السائل الناقل للحرارة (يُفضّل الماء منزوع المعادن) حتى أربعة سنتيمترات تحت أعلى أنبوب التجميع، ثم أغلق السدادة جيداً.", en: "Open the top plug and pour in the heat-transfer fluid (preferably demineralised water) up to four centimetres below the top of the collector, then close the plug tightly." } },
-      { title: { fr: "Fixer au mur", ar: "التثبيت على الجدار", en: "Fix to the wall" }, text: { fr: "Deux supports en haut, à 300 mm l’un de l’autre, et un en bas : l’appareil à au moins 20 cm du sol et 15 cm de l’angle du mur, vérifié au niveau à bulle.", ar: "حاملان في الأعلى بينهما 300 مم وحامل في الأسفل: الجهاز على بعد 20 سم على الأقل من الأرض و15 سم من زاوية الجدار، مع التحقق بميزان الماء.", en: "Two brackets at the top, 300 mm apart, and one at the bottom: the appliance at least 20 cm above the floor and 15 cm from the corner, checked with a spirit level." } },
+      { title: { fr: "Fixer au mur", ar: "التثبيت على الجدار", en: "Fix to the wall" }, text: { fr: "Deux supports en haut, à 30 cm l’un de l’autre, et un en bas : l’appareil à au moins 20 cm du sol et 15 cm de l’angle du mur, vérifié au niveau à bulle.", ar: "حاملان في الأعلى بينهما 30 سم وحامل في الأسفل: الجهاز على بعد 20 سم على الأقل من الأرض و15 سم من زاوية الجدار، مع التحقق بميزان الماء.", en: "Two brackets at the top, 30 cm apart, and one at the bottom: the appliance at least 20 cm above the floor and 15 cm from the corner, checked with a spirit level." } },
       { title: { fr: "Mettre en marche", ar: "التشغيل", en: "Switch on" }, text: { fr: "Branchez l’appareil sur une prise conforme. Un quart d’heure après la première mise en marche, purgez la structure. Sur ECLAT CONFORT, réglez la température et la minuterie.", ar: "صِل الجهاز بمقبس مطابق. بعد ربع ساعة من التشغيل الأول، أخرج الهواء من الهيكل. في ECLAT CONFORT، اضبط الحرارة والمؤقت.", en: "Plug the appliance into a compliant socket. A quarter of an hour after first switching on, bleed the frame. On ECLAT CONFORT, set the temperature and the timer." } },
     ],
     advice: { fr: "Ne mettez jamais la résistance sous tension si le radiateur n’est pas rempli de fluide.", ar: "لا تشغّل عنصر التسخين أبداً إذا لم يكن المشعّ ممتلئاً بالسائل.", en: "Never switch the element on unless the radiator is full of fluid." },
@@ -540,7 +558,7 @@ export function whatsappHref(text = "") {
 // `wide` for computers and tablets, `tall` for phones. The pictures are mirrored in Arabic so the article stands away
 // from the words, unless the article carries writing (`keepText`, ELAN's engraved name, the EDDFA on ECLIPSE's cap):
 // then `wideRtl` and `tallRtl`, the same room with the article on the other side, are used in Arabic.
-export type HeroSlide = { id: string; family: FamilyId; label: Localized; wide: string; tall: string; wideRtl?: string; tallRtl?: string; keepText?: boolean };
+export type HeroSlide = { id: string; family: FamilyId; label: Localized; title: Localized; text: Localized; wide: string; tall: string; wideRtl?: string; tallRtl?: string; keepText?: boolean };
 // Made on 18 December 2026 in ChatGPT from EDDFA's own photos of each article (ASSET-PROVENANCE.md). The ECLAT CONFORT
 // may be mirrored: EDDFA's own photos show its thermostat on either side. Framed further back the same night (the user:
 // « not too zoomed in and not too far », « especially … the mobile version »): on a laptop the article stands whole
@@ -549,21 +567,39 @@ export type HeroSlide = { id: string; family: FamilyId; label: Localized; wide: 
 // EOLE … should be an outside kind of product and not inside »): EOLE outdoors on a sunny rooftop terrace, and ELAN and
 // ECLIPSE in real rooms (a garage, a laundry room) instead of a bare wall.
 export const heroSlides: HeroSlide[] = [
-  { id: "eden", family: "eden", label: { fr: "EDEN, à eau chaude", ar: "EDEN، بالماء الساخن", en: "EDEN, hot water" }, wide: asset("hero-eden-paris-v2"), tall: asset("hero-eden-paris-phone-v2") },
-  { id: "eclat", family: "eclat", label: { fr: "ECLAT, électrique", ar: "ECLAT، كهربائي", en: "ECLAT, electric" }, wide: asset("hero-eclat-jardin-v2"), tall: asset("hero-eclat-jardin-phone-v2") },
-  { id: "extra", family: "extra", label: { fr: "EXTRA, design", ar: "EXTRA، تصميم راقٍ", en: "EXTRA, designer" }, wide: asset("hero-extra-travertin-v2"), tall: asset("hero-extra-travertin-phone-v2") },
-  { id: "eole", family: "eole", label: { fr: "EOLE, sèche-linge", ar: "EOLE، مجفف الغسيل", en: "EOLE, clothes dryer" }, wide: asset("hero-eole-terrasse"), tall: asset("hero-eole-terrasse-phone") },
-  { id: "elan", family: "elan", label: { fr: "ELAN, enrouleur", ar: "ELAN، حامل الخراطيم", en: "ELAN, hose reel" }, wide: asset("hero-elan-garage-v3"), tall: asset("hero-elan-garage-phone-v3"), wideRtl: asset("hero-elan-garage-rtl-v3"), tallRtl: asset("hero-elan-garage-phone-rtl-v3"), keepText: true },
+  { id: "eden", family: "eden", label: { fr: "EDEN, à eau chaude", ar: "EDEN، بالماء الساخن", en: "EDEN, hot water" },
+    title: { fr: "Sèche-serviettes à eau chaude.", ar: "مجففات مناشف بالماء الساخن.", en: "Hot-water towel radiators." },
+    text: { fr: "EDEN se raccorde à votre chauffage central. 100 % aluminium, fabriqué à Sfax.", ar: "EDEN يُربط بالتدفئة المركزية. من الألمنيوم بالكامل، صُنع في صفاقس.", en: "EDEN connects to your central heating. 100% aluminium, made in Sfax." },
+    wide: asset("hero-eden-paris-blanc"), tall: asset("hero-eden-paris-phone-blanc") },
+  { id: "eclat", family: "eclat", label: { fr: "ECLAT, électrique", ar: "ECLAT، كهربائي", en: "ECLAT, electric" },
+    title: { fr: "Sèche-serviettes électriques.", ar: "مجففات مناشف كهربائية.", en: "Electric towel radiators." },
+    text: { fr: "ECLAT chauffe seul, sans chaudière ni chauffage central. Fabriqué à Sfax.", ar: "ECLAT يعمل بالكهرباء وحدها، دون مرجل ولا تدفئة مركزية. صُنع في صفاقس.", en: "ECLAT works on its own, with no boiler or central heating. Made in Sfax." },
+    wide: asset("hero-eclat-jardin-noir"), tall: asset("hero-eclat-jardin-phone-noir") },
+  { id: "extra", family: "extra", label: { fr: "EXTRA, design", ar: "EXTRA، تصميم راقٍ", en: "EXTRA, designer" },
+    title: { fr: "Sèche-serviettes design.", ar: "مجففات مناشف بتصميم راقٍ.", en: "Designer towel radiators." },
+    text: { fr: "EXTRA : une finition pure et un confort absolu. Fabriqué à Sfax.", ar: "EXTRA: لمسة نهائية صافية وراحة مطلقة. صُنع في صفاقس.", en: "EXTRA: a pure finish and absolute comfort. Made in Sfax." },
+    wide: asset("hero-extra-travertin-noir"), tall: asset("hero-extra-travertin-phone-noir") },
+  { id: "eole", family: "eole", label: { fr: "EOLE, sèche-linge", ar: "EOLE، مجفف الغسيل", en: "EOLE, clothes dryer" },
+    title: { fr: "Sèche-linge en aluminium.", ar: "مجففات غسيل من الألمنيوم.", en: "Aluminium clothes dryers." },
+    text: { fr: "EOLE, le sèche-linge discret qui en fait beaucoup. Fabriqué à Sfax.", ar: "EOLE، مجفف الغسيل الهادئ الذي يقوم بالكثير. صُنع في صفاقس.", en: "EOLE, the discreet clothes dryer that does a lot. Made in Sfax." },
+    wide: asset("hero-eole-terrasse"), tall: asset("hero-eole-terrasse-phone") },
+  { id: "elan", family: "elan", label: { fr: "ELAN, enrouleur", ar: "ELAN، حامل الخراطيم", en: "ELAN, hose reel" },
+    title: { fr: "Enrouleur de tuyaux de jardin.", ar: "حامل خراطيم الحديقة.", en: "Garden hose reel." },
+    text: { fr: "ELAN range votre tuyau : solide, esthétique, durable. Fabriqué à Sfax.", ar: "ELAN يرتّب خرطومك: متين، أنيق ودائم. صُنع في صفاقس.", en: "ELAN keeps your hose tidy: strong, good-looking, durable. Made in Sfax." },
+    wide: asset("hero-elan-garage-v3"), tall: asset("hero-elan-garage-phone-v3"), wideRtl: asset("hero-elan-garage-rtl-v3"), tallRtl: asset("hero-elan-garage-phone-rtl-v3"), keepText: true },
   // ECLIPSE's cap carries EDDFA's name: never mirrored, Arabic gets its own picture with the handle on the left.
-  { id: "eclipse", family: "eclipse", label: { fr: "ECLIPSE, manche à balai", ar: "ECLIPSE، مقبض المكنسة", en: "ECLIPSE, broom handle" }, wide: asset("hero-eclipse-buanderie"), tall: asset("hero-eclipse-buanderie-phone"), wideRtl: asset("hero-eclipse-buanderie-rtl"), tallRtl: asset("hero-eclipse-buanderie-phone-rtl"), keepText: true },
+  { id: "eclipse", family: "eclipse", label: { fr: "ECLIPSE, manche à balai", ar: "ECLIPSE، مقبض المكنسة", en: "ECLIPSE, broom handle" },
+    title: { fr: "Manches à balai en aluminium.", ar: "مقابض مكانس من الألمنيوم.", en: "Aluminium broom handles." },
+    text: { fr: "ECLIPSE : léger et robuste, pour le balai comme pour la raclette. Fabriqué à Sfax.", ar: "ECLIPSE: خفيف ومتين، للمكنسة كما للجبّادة. صُنع في صفاقس.", en: "ECLIPSE: light and strong, for a broom or a squeegee. Made in Sfax." },
+    wide: asset("hero-eclipse-balai"), tall: asset("hero-eclipse-balai-phone"), wideRtl: asset("hero-eclipse-balai-rtl"), tallRtl: asset("hero-eclipse-balai-phone-rtl"), keepText: true },
 ];
 
 // One small picture per range, framed on its article (4:3, the article in the middle 60 %), for the products menu in the
 // header and the ranges band (the user, 18 December 2026, night: take ideas from Rayda's site, whose Boutique button
 // opens its families with their photos). Cut from the first section's pictures.
 export const rangeTiles: Record<FamilyId, string> = {
-  eden: asset("hero-tile-eden"), eclat: asset("hero-tile-eclat"), extra: asset("hero-tile-extra"),
-  eole: asset("hero-tile-eole"), elan: asset("hero-tile-elan"), eclipse: asset("hero-tile-eclipse"),
+  eden: asset("tile-eden-paris"), eclat: asset("tile-eclat-jardin"), extra: asset("tile-extra-travertin"),
+  eole: asset("hero-tile-eole"), elan: asset("hero-tile-elan"), eclipse: asset("hero-tile-eclipse-balai"),
 };
 // The range EDDFA added last (ECLIPSE, 18 December 2026), marked « Nouveau » where the ranges are listed.
 export const newRanges: FamilyId[] = ["eclipse"];
@@ -573,7 +609,7 @@ const fr = {
   tagline: "ALUMINIUM & CONFORT",
   heroTitle: "Sèche-serviettes en aluminium.",
   heroText: "Fabriqués à Sfax. À eau chaude ou électriques, trouvez le confort qui s’accorde à votre salle de bain.",
-  contact: "Contactez-nous", heroProducts: "Voir nos produits", quote: "Obtenir un devis", discover: "Découvrir", rangesNav: "Nos gammes", modelsNav: "Modèles de la gamme", allProjects: "Toutes les photos",
+  contact: "Contactez-nous", heroProducts: "Voir nos produits", heroRange: "Voir la gamme {range}", quote: "Obtenir un devis", discover: "Découvrir", rangesNav: "Nos gammes", modelsNav: "Modèles de la gamme", allProjects: "Toutes les photos",
   what: "FABRICANT TUNISIEN", aboutTitle: "Le confort commence chez nous.",
   aboutText: "Installée à Sfax, EDDFA développe et fabrique en aluminium. Sa spécialité : le sèche-serviettes, au cœur de six gammes pour la maison et le jardin.",
   profile: "Découvrir notre entreprise", productsEyebrow: "NOS PRODUITS", productsTitle: "Plusieurs articles.\nUn même savoir.",
@@ -586,7 +622,7 @@ const fr = {
   exigenceFacts: ["100 %", "EN 442", "Sfax"],
   // « Pour les informations sous la présentation de EDDFA » (18 December 2026).
   facts: [{ value: "Spécialité", label: "Fabrication en aluminium" }, { value: "Certifié EN 442", label: "Par Veritas" }, { value: "100 %", label: "Produit tunisien" }, { value: "Environnement", label: "Produits écologiques" }, { value: "6 articles", label: "Fabriqués par nos soins" }],
-  progress: ["Articles", "Coordonnées", "Envoi"], howCalculated: "Comment est-ce calculé ?", readMore: "Lire la suite", readLess: "Réduire",
+  progress: ["Articles", "Coordonnées", "Envoi"], readMore: "Lire la suite", readLess: "Réduire",
   projects: "LA COLLECTION EN IMAGES", inspirationTitle: "La chaleur a du style.",
   startEyebrow: "NOS GAMMES", startTitle: "Que cherchez-vous ?", models: "modèles", seeRange: "Voir la gamme",
   cta: "Votre intérieur.\nVotre projet.", ctaText: "Une question sur un produit ou une installation ? Échangeons avec l’équipe EDDFA.",
@@ -595,7 +631,7 @@ const fr = {
   breadcrumbs: "Fil d’Ariane", mainNav: "Navigation principale", mobileNav: "Navigation mobile", productsMenu: "Liste des produits", languages: "Langue", languageMenu: "Changer de langue", languageTitle: "Langue du site", phoneMenu: "Nous appeler", phoneTitle: "Nos numéros", backToTop: "Retour en haut", adminAccess: "Accès administration", mapTitle: "Localisation de l’usine EDDFA à Sfax sur Google Maps",
   catalogTitle: "Nos produits", catalogText: "Sèche-serviettes EDEN, ECLAT et EXTRA, sèche-linge EOLE, enrouleurs ELAN, manches à balai ECLIPSE : choisissez une gamme pour découvrir ses articles.", bundle: "Packs", composition: "Composition du pack",
   all: "Tout", eden: "EDEN · Eau chaude", eclat: "ECLAT · Électrique", extra: "EXTRA · Design", eole: "EOLE · Sèche-linge", elan: "ELAN · Enrouleur", eclipse: "ECLIPSE · Manche à balai", black: "Noir", white: "Blanc", search: "Rechercher un produit", clear: "Réinitialiser", inquiry: "Parlons de votre projet", onRequest: "Prix sur demande", selection: "Sélection", specifications: "Caractéristiques", productNote: "Valeurs issues du catalogue EDDFA.",
-  variant: "Dimensions & version", height: "Hauteur", width: "Largeur", depth: "Profondeur", centres: "Entraxe", resistance: "Puissance de la résistance", thermalPower: "Puissance thermique", weight: "Poids", tubes: "Tubes", elements: "Éléments", load: "Charge par élément", totalLoad: "Charge maximale", installation: "Installation", construction: "Tubes ronds en aluminium, fixés entre des collecteurs.", constructionFlat: "Tubes persiennes (lames plates) en aluminium.",
+  variant: "Dimensions & version", height: "Hauteur", width: "Largeur", depth: "Profondeur", centres: "Entraxe", resistance: "Puissance de la résistance", thermalPower: "Puissance thermique", weight: "Poids", tubes: "Tubes", elements: "Éléments", load: "Charge par élément", totalLoad: "Charge maximale", installation: "Installation", construction: "Tubes ronds en aluminium, fixés entre deux collecteurs au profil en D.", constructionFlat: "Tubes persiennes (lames plates) en aluminium.",
   certificate: "Certificat Veritas · EN 442", certificateText: "Document de 2023 concernant EDEN 100/50. Validité indiquée jusqu’au 25 juin 2026.", certificateLink: "Consulter le document (PDF)",
   aboutPageTitle: "EDDFA.\nLa matière, le confort.", contactTitle: "Parlons de votre projet.", contactText: "Un modèle, une dimension, une question ? Notre équipe est à votre écoute.",
   formTitle: "Votre demande", name: "Nom et prénom", phone: "Téléphone", email: "Email (facultatif)", emailRequired: "Email", region: "Gouvernorat", chooseRegion: "Sélectionner", product: "Modèle", chooseProduct: "À préciser", chooseVariant: "À préciser", message: "Votre message", submit: "Préparer ma demande", prepared: "Demande préparée, non envoyée.", draftText: "Vous pouvez télécharger votre demande ou l’adresser à notre équipe par email.", download: "Télécharger", emailDraft: "Ouvrir mon email", another: "Nouvelle demande", invalidPhone: "Indiquez un numéro tunisien valide à 8 chiffres.",
@@ -630,16 +666,16 @@ const fr = {
   soonTitle: "Fiches articles en préparation.", soonText: "Les articles de cette gamme seront bientôt présentés ici, avec leurs fiches techniques. Notre équipe vous renseigne dès maintenant.", callUs: "Appeler EDDFA",
   sizingEyebrow: "Choisir son sèche-serviettes", sizingTitle: "Quelle taille pour votre salle de bain ?", sizingText: "Indiquez la surface et la hauteur de votre salle de bain : nous calculons la puissance nécessaire et le modèle adapté.",
   surface: "Surface de la salle de bain (m²)", ceiling: "Hauteur sous plafond (m)", surfaceMore: "plus de 15 m²",
-  requiredPower: "Puissance nécessaire", volume: "Volume", recommended: "Modèle conseillé", alternatives: "Autres modèles adaptés", noneSingle: "Aucun appareil seul ne couvre ce besoin : prévoyez-en plusieurs, ou parlez-en à notre équipe.", noneAtAll: "Ce besoin dépasse nos modèles : notre équipe vous conseille.", largeRoom: "Au-delà de 15 m², notre équipe étudie votre salle de bain avec vous.",
-  viewModel: "Voir le modèle", addToQuote: "Ajouter au devis", method: "La méthode de calcul", formula: "Puissance (W) = Surface (m²) × Hauteur (m) × 40 W/m³",
-  sizingThermal: "Puissances thermiques du catalogue EDDFA. La chaleur réellement fournie dépend de la température de l’eau de votre chauffage central.", sizingElectric: "Pour un modèle électrique, le calcul retient la puissance de sa résistance.", sizingDisclaimer: "Estimation indicative, pour une salle de bain bien isolée (40 W par m³). Notre équipe confirme le choix avec vous.",
+  requiredPower: "Puissance nécessaire", recommended: "Modèle conseillé", alternatives: "Autres modèles adaptés", noneSingle: "Aucun appareil seul ne couvre ce besoin : prévoyez-en plusieurs, ou parlez-en à notre équipe.", noneAtAll: "Ce besoin dépasse nos modèles : notre équipe vous conseille.", largeRoom: "Au-delà de 15 m², notre équipe étudie votre salle de bain avec vous.",
+  viewModel: "Voir le modèle", addToQuote: "Ajouter au devis",
+  sizingDisclaimer: "Estimation indicative. Notre équipe confirme le choix avec vous.",
   switchToEclat: "Pas de chauffage central ? Choisissez un modèle ECLAT.", switchToEden: "Vous avez un chauffage central ? Découvrez EDEN.", sizingLink: "Quelle taille choisir ? Calculez-la", sizingNav: "Trouver votre sèche-serviettes", sizingNavHint: "En trois étapes · EDEN et ECLAT", closerAlt: "Sèche-serviettes EDEN blanc dans une salle de bain en marbre, à l’heure où les lumières s’allument",
   technicalSheet: "Fiche technique", printSheet: "Imprimer la fiche technique", allVersions: "Toutes les versions", installNotice: "Suivez toujours la notice fournie avec l’appareil.", videoTitle: "Vidéo d’installation", videoSoon: "La vidéo d’installation de ce modèle sera bientôt disponible. En attendant, notre équipe vous guide par téléphone.", videoFacebook: "La vidéo d’installation est publiée sur notre page Facebook.", watchVideo: "Voir la vidéo sur Facebook", related: "Dans la même gamme", documents: "Documents", pdf: "PDF",
   quotePageTitle: "Obtenir un devis.", quoteIntro: "Cochez les articles qui vous intéressent et indiquez les quantités. Notre équipe prépare votre devis.",
   selectArticles: "Vos articles", quantity: "Quantité", decrease: "Retirer une pièce", increase: "Ajouter une pièce", generalRequest: "Modèle à préciser avec notre équipe",
   selectionTitle: "Votre sélection", emptySelection: "Aucun article coché pour l’instant.", customer: "Vos coordonnées", customerType: "Vous êtes", individual: "Particulier", professional: "Professionnel (installateur, revendeur…)",
   // « Si un professionnel demande un devis, il doit trouver des cases à remplir » (18 December 2026).
-  companyTitle: "Votre société", companyName: "Nom de la société", companySeat: "Siège social", companySpecialty: "Spécialité",
+  companyTitle: "Votre société", companyName: "Nom de la société", companySeat: "Siège social", companySpecialty: "Spécialité", companyTax: "Matricule fiscal", companyTaxHint: "Par exemple 1234567/A/B/M/000", invalidTax: "Indiquez le matricule fiscal de la société : 7 chiffres et ses lettres, par exemple 1234567/A/B/M/000.",
   details: "Précisions (facultatif)", submitQuote: "Obtenir mon devis", selectAtLeastOne: "Cochez au moins un article pour obtenir un devis.", continueQuote: "Finaliser ma demande",
   quotePrepared: "Demande de devis préparée, non envoyée.", quoteDraftText: "Téléchargez-la ou adressez-la à notre équipe par email : elle vous répond avec un devis détaillé.", quoteSubject: "EDDFA - Demande de devis", editRequest: "Modifier ma demande", lines: "Articles",
   faqEyebrow: "QUESTIONS", faqTitle: "Vos questions.",
@@ -656,8 +692,8 @@ const fr = {
   chapters: ["Activité", "Parcours", "Produits", "Informations", "Localisation"], chaptersLabel: "Sur cette page", premisesEyebrow: "LOCALISATION", premisesTitle: "Localisation.",
   assurances: ["Fabriqué à Sfax", "100 % aluminium", "Conseil avant votre achat"],
   toScale: "À l’échelle", viewLabel: "Affichage des articles",
-  finish: "Finition", roomAlt: "en situation dans une salle de bain", railCall: "Appeler", railMail: "Écrire", otherPhoto: "Autre photo", teamPlace: "Sfax, Tunisie", workshopAlt: "Un technicien EDDFA à la commande d’une fraiseuse CNC, des profilés en aluminium sur la table", detailAlt: "Détail d’un sèche-serviettes EDEN noir : tubes en aluminium, robinet chromé et serviette",
-  drawingNote: "Schéma indicatif, cotes en millimètres.", photo: "Photo", of: "sur",
+  finish: "Finition", roomAlt: "en situation dans une salle de bain", railCall: "Appeler", railMail: "Écrire", otherPhoto: "Autre photo", teamPlace: "Sfax, Tunisie", workshopAlt: "Un technicien EDDFA à la commande d’une fraiseuse CNC, des profilés en aluminium sur la table", detailAlt: "Détail d’un sèche-serviettes EDEN : tubes en aluminium, robinet chromé et serviette",
+  drawingNote: "Schéma indicatif, cotes en centimètres.", photo: "Photo", of: "sur",
   // « Rubrique Echelle » on the EDEN page (18 December 2026): the four heights side by side.
   lineupTitle: "Les quatre hauteurs, à la même échelle.", lineupCentres: "E (entraxe)", lineupWidth: "L (largeur)", lineupNote: "En centimètres. L = E + 2,5 cm. Schéma indicatif.", lineupTubes: "tubes", drawnArticle: "Schéma de l’article, en attendant sa photo",
   phoneHint: "8 chiffres", whatsapp: "WhatsApp", sendWhatsapp: "Envoyer par WhatsApp",
@@ -669,13 +705,13 @@ const fr = {
   guideRoom: "Votre salle de bain", guideSurface: "Quelle est la surface de votre salle de bain ?", guideHeight: "Hauteur de la salle de bain", guideCentres: "Sélectionnez l’entraxe de vos arrivées d’eau", guideCentresHint: "La distance entre les deux raccordements, d’axe à axe, de 40 à 60 cm.", guidePickCentres: "Choisissez l’entraxe pour continuer.",
   guideColor: "Sélectionnez la couleur de votre sèche-serviettes", guidePickColor: "Choisissez une couleur pour continuer.",
   guideEmpty: "Votre modèle s’affiche ici.", guideEmptyHint: "Commencez par la première question.",
-  newTag: "Nouveau", allProducts: "Tous les produits", quoteFormSteps: ["Vos coordonnées", "Vous êtes", "Région et précisions"], nextStep: "Ensuite : ",
+  turnIt: "Faites-le tourner", see3d: "Voir en 3D", seePhotos: "Voir les photos", in3d: "en 3D", pink: "Rose", turquoise: "Turquoise", bare: "Aluminium brut", newTag: "Nouveau", allProducts: "Tous les produits", quoteFormSteps: ["Vos coordonnées", "Vous êtes", "Région et précisions"], nextStep: "Ensuite : ",
   guideSteps: ["Chauffage", "Salle de bain", "Couleur"], guideProgress: "Étape {n} sur 3", guideResult: "Votre sèche-serviettes", guideContinue: "Continuer", guideShow: "Voir mon sèche-serviettes", guideBack: "Retour", guideRestart: "Recommencer", guideChange: "Modifier", guidePick: "Choisissez une réponse pour continuer.",
-  resultName: "Modèle", resultSize: "Dimension", resultColor: "Couleur", resultPower: "Puissance",
+  resultName: "Modèle", resultSize: "Dimension", resultColor: "Couleur", touchPaint: "{range}, couleur : {paint}. Passer à : {other}", resultPower: "Puissance",
   rangesTitle: "À eau chaude ou électrique.\nNous répondons à votre besoin.", othersTitle: "Aussi chez EDDFA",
   addedToQuote: "Ajouté au devis", viewQuote: "Voir mon devis", basketLabel: "articles dans votre devis",
-  sameWallTitle: "Le même mur.\nAvec un EDEN 80.", sameWallText: "Faites glisser la poignée : la salle de bain sans sèche-serviettes, froide, puis réchauffée par l’EDEN 80 noir.", sameWallSlider: "Comparer la salle de bain sans et avec l’EDEN 80",
-  beforeLabel: "Sans", afterLabel: "Avec EDEN 80", beforeAlt: "La salle de bain sans sèche-serviettes, froide et sans ambiance", afterAlt: "La même salle de bain, chaleureuse, avec le sèche-serviettes EDEN 80 noir et une serviette blanche",
+  sameWallTitle: "Le même mur.\nAvec un EDEN 80.", sameWallText: "Faites glisser la poignée : la salle de bain sans sèche-serviettes, froide, puis réchauffée par l’EDEN 80, en blanc ou en noir.", sameWallSlider: "Comparer la salle de bain sans et avec l’EDEN 80",
+  beforeLabel: "Sans", afterLabel: "Avec EDEN 80", beforeAlt: "La salle de bain sans sèche-serviettes, froide et sans ambiance", afterAlt: "La même salle de bain, chaleureuse, avec le sèche-serviettes EDEN 80 et une serviette claire",
   // « Regardez de près… Chaque détail compte » (18 December 2026): EDDFA's own five points.
   detailsTitle: "Regardez de près.\nChaque détail compte.", detailsText: "Nous avons conçu pour vous nos différents sèche-serviettes pour générer de la chaleur et du confort dans votre salle de bain.",
   detailPoints: [
@@ -696,7 +732,7 @@ const ar: Messages = {
   tagline: "ألمنيوم وراحة",
   heroTitle: "مجففات مناشف من الألمنيوم.",
   heroText: "صُنعت في صفاقس. بالماء الساخن أو بالكهرباء، اختر الراحة المناسبة لحمامك.",
-  contact: "اتصل بنا", heroProducts: "اكتشف منتجاتنا", quote: "احصل على عرض سعر", discover: "اكتشف", rangesNav: "مجموعاتنا", modelsNav: "طرازات المجموعة", allProjects: "جميع الصور",
+  contact: "اتصل بنا", heroProducts: "اكتشف منتجاتنا", heroRange: "اكتشف مجموعة {range}", quote: "احصل على عرض سعر", discover: "اكتشف", rangesNav: "مجموعاتنا", modelsNav: "طرازات المجموعة", allProjects: "جميع الصور",
   what: "صناعة تونسية", aboutTitle: "الراحة تبدأ من هنا.",
   aboutText: "تطوّر EDDFA وتصنّع منتجات من الألمنيوم في صفاقس. اختصاصها مجففات المناشف، في قلب ست مجموعات للمنزل والحديقة.",
   profile: "اكتشف شركتنا", productsEyebrow: "منتجاتنا", productsTitle: "منتجات متعددة.\nوخبرة واحدة.",
@@ -708,7 +744,7 @@ const ar: Messages = {
   ],
   exigenceFacts: ["100 %", "EN 442", "صفاقس"],
   facts: [{ value: "الاختصاص", label: "تصنيع الألمنيوم" }, { value: "شهادة EN 442", label: "من Veritas" }, { value: "100 %", label: "منتوج تونسي" }, { value: "البيئة", label: "منتجات صديقة للبيئة" }, { value: "6 منتجات", label: "من صنعنا" }],
-  progress: ["المنتجات", "المعلومات", "الإرسال"], howCalculated: "كيف يتم الحساب؟", readMore: "اقرأ المزيد", readLess: "عرض أقل",
+  progress: ["المنتجات", "المعلومات", "الإرسال"], readMore: "اقرأ المزيد", readLess: "عرض أقل",
   projects: "المجموعة بالصور", inspirationTitle: "دفء بطابع أنيق.",
   startEyebrow: "مجموعاتنا", startTitle: "عمّ تبحث؟", models: "طرازات", seeRange: "اكتشف المجموعة",
   cta: "مساحتك.\nمشروعك.", ctaText: "سؤال عن منتج أو تركيب؟ تواصل مع فريق EDDFA.",
@@ -717,7 +753,7 @@ const ar: Messages = {
   breadcrumbs: "مسار الصفحة", mainNav: "القائمة الرئيسية", mobileNav: "القائمة الرئيسية للجوال", productsMenu: "قائمة المنتجات", languages: "اللغة", languageMenu: "تغيير اللغة", languageTitle: "لغة الموقع", phoneMenu: "اتصل بنا", phoneTitle: "أرقام الهاتف", backToTop: "العودة إلى الأعلى", adminAccess: "دخول الإدارة", mapTitle: "موقع مصنع EDDFA في صفاقس على خرائط Google",
   catalogTitle: "منتجاتنا", catalogText: "مجففات المناشف EDEN وECLAT وEXTRA، مجففات الغسيل EOLE، حوامل الخراطيم ELAN، مقابض المكانس ECLIPSE: اختر مجموعة لاكتشاف منتجاتها.", bundle: "مجموعات", composition: "محتويات المجموعة",
   all: "الكل", eden: "EDEN · ماء ساخن", eclat: "ECLAT · كهربائي", extra: "EXTRA · تصميم", eole: "EOLE · مجفف غسيل", elan: "ELAN · حامل خراطيم", eclipse: "ECLIPSE · مقبض مكنسة", black: "أسود", white: "أبيض", search: "البحث عن منتج", clear: "إعادة ضبط", inquiry: "لنتحدث عن مشروعك", onRequest: "السعر عند الطلب", selection: "اختيارات", specifications: "المواصفات", productNote: "قيم من كتالوج EDDFA.",
-  variant: "المقاسات والإصدار", height: "الارتفاع", width: "العرض", depth: "العمق", centres: "المسافة بين محوري التوصيل", resistance: "قدرة عنصر التسخين", thermalPower: "القدرة الحرارية", weight: "الوزن", tubes: "الأنابيب", elements: "العناصر", load: "الحمولة لكل عنصر", totalLoad: "الحمولة القصوى", installation: "التركيب", construction: "أنابيب ألمنيوم دائرية مثبتة بين أنابيب التجميع.", constructionFlat: "أنابيب مسطحة من الألمنيوم على شكل شرائح.",
+  variant: "المقاسات والإصدار", height: "الارتفاع", width: "العرض", depth: "العمق", centres: "المسافة بين محوري التوصيل", resistance: "قدرة عنصر التسخين", thermalPower: "القدرة الحرارية", weight: "الوزن", tubes: "الأنابيب", elements: "العناصر", load: "الحمولة لكل عنصر", totalLoad: "الحمولة القصوى", installation: "التركيب", construction: "أنابيب ألمنيوم دائرية مثبتة بين عمودي تجميع بمقطع على شكل حرف D.", constructionFlat: "أنابيب مسطحة من الألمنيوم على شكل شرائح.",
   certificate: "شهادة Veritas · EN 442", certificateText: "وثيقة من سنة 2023 تخص EDEN 100/50. الصلاحية المذكورة حتى 25 جوان 2026.", certificateLink: "عرض الوثيقة (PDF)",
   aboutPageTitle: "EDDFA.\nالخامة والراحة.", contactTitle: "لنتحدث عن مشروعك.", contactText: "منتج أو مقاس أو سؤال؟ فريقنا يستمع إليك.",
   formTitle: "طلبك", name: "الاسم واللقب", phone: "الهاتف", email: "البريد الإلكتروني (اختياري)", emailRequired: "البريد الإلكتروني", region: "الولاية", chooseRegion: "اختر", product: "الطراز", chooseProduct: "يُحدّد لاحقاً", chooseVariant: "يُحدّد لاحقاً", message: "رسالتك", submit: "تحضير طلبي", prepared: "تم تحضير الطلب ولم يُرسل.", draftText: "يمكنك تنزيل طلبك أو إرساله إلى فريقنا بالبريد الإلكتروني.", download: "تنزيل", emailDraft: "فتح البريد الإلكتروني", another: "طلب جديد", invalidPhone: "أدخل رقم هاتف تونسي صحيحاً من 8 أرقام.",
@@ -751,15 +787,15 @@ const ar: Messages = {
   soonTitle: "بطاقات المنتجات قيد الإعداد.", soonText: "ستُعرض هنا قريباً منتجات هذه المجموعة مع بطاقاتها الفنية. فريقنا يجيبك من الآن.", callUs: "اتصل بـ EDDFA",
   sizingEyebrow: "اختيار مجفف المناشف", sizingTitle: "أي مقاس يناسب حمامك؟", sizingText: "أدخل مساحة حمامك وارتفاعه: نحسب القدرة اللازمة والطراز المناسب.",
   surface: "مساحة الحمام (م²)", ceiling: "ارتفاع السقف (م)", surfaceMore: "أكثر من 15 م²",
-  requiredPower: "القدرة اللازمة", volume: "الحجم", recommended: "الطراز المقترح", alternatives: "طرازات مناسبة أخرى", noneSingle: "لا يكفي جهاز واحد لهذه الحاجة: خطّط لأكثر من جهاز، أو تحدّث مع فريقنا.", noneAtAll: "هذه الحاجة تتجاوز طرازاتنا: فريقنا ينصحك.", largeRoom: "لحمام تتجاوز مساحته 15 م²، يدرس فريقنا حاجتك معك.",
-  viewModel: "عرض الطراز", addToQuote: "إضافة إلى عرض السعر", method: "طريقة الحساب", formula: "القدرة (واط) = المساحة (م²) × الارتفاع (م) × 40 واط/م³",
-  sizingThermal: "القدرات الحرارية من كتالوج EDDFA. الحرارة الفعلية تتوقف على حرارة ماء التدفئة المركزية.", sizingElectric: "في الطراز الكهربائي، يعتمد الحساب قدرة عنصر التسخين.", sizingDisclaimer: "تقدير إرشادي لحمام جيد العزل (40 واط لكل م³). فريقنا يؤكد معك الاختيار.",
+  requiredPower: "القدرة اللازمة", recommended: "الطراز المقترح", alternatives: "طرازات مناسبة أخرى", noneSingle: "لا يكفي جهاز واحد لهذه الحاجة: خطّط لأكثر من جهاز، أو تحدّث مع فريقنا.", noneAtAll: "هذه الحاجة تتجاوز طرازاتنا: فريقنا ينصحك.", largeRoom: "لحمام تتجاوز مساحته 15 م²، يدرس فريقنا حاجتك معك.",
+  viewModel: "عرض الطراز", addToQuote: "إضافة إلى عرض السعر",
+  sizingDisclaimer: "تقدير إرشادي. فريقنا يؤكد معك الاختيار.",
   switchToEclat: "لا تملك تدفئة مركزية؟ اختر طرازاً من ECLAT.", switchToEden: "لديك تدفئة مركزية؟ اكتشف EDEN.", sizingLink: "أي مقاس تختار؟ احسبه", sizingNav: "اعثر على مجفف المناشف المناسب", sizingNavHint: "في ثلاث خطوات · EDEN وECLAT", closerAlt: "مجفف المناشف EDEN الأبيض في حمّام من الرخام، لحظة إضاءة الأنوار",
   technicalSheet: "البطاقة الفنية", printSheet: "طباعة البطاقة الفنية", allVersions: "كل الإصدارات", installNotice: "اتبع دائماً دليل الاستعمال المرفق بالجهاز.", videoTitle: "فيديو التركيب", videoSoon: "سيتوفر فيديو تركيب هذا الطراز قريباً. في الأثناء، يرشدك فريقنا عبر الهاتف.", videoFacebook: "فيديو التركيب منشور على صفحتنا في فيسبوك.", watchVideo: "مشاهدة الفيديو على فيسبوك", related: "من نفس المجموعة", documents: "وثائق", pdf: "PDF",
   quotePageTitle: "الحصول على عرض سعر.", quoteIntro: "اختر المنتجات التي تهمك وحدّد الكميات، ويُعدّ فريقنا عرض السعر.",
   selectArticles: "منتجاتك", quantity: "الكمية", decrease: "إنقاص قطعة", increase: "إضافة قطعة", generalRequest: "الطراز يُحدّد مع فريقنا",
   selectionTitle: "اختياراتك", emptySelection: "لم تختر أي منتج بعد.", customer: "معلوماتك", customerType: "أنت", individual: "فرد", professional: "مهني (مركّب، موزّع…)",
-  companyTitle: "مؤسستك", companyName: "اسم المؤسسة", companySeat: "المقر الاجتماعي", companySpecialty: "الاختصاص",
+  companyTitle: "مؤسستك", companyName: "اسم المؤسسة", companySeat: "المقر الاجتماعي", companySpecialty: "الاختصاص", companyTax: "المعرّف الجبائي", companyTaxHint: "مثلاً 1234567/A/B/M/000", invalidTax: "أدخل المعرّف الجبائي للمؤسسة: 7 أرقام وحروفه، مثلاً 1234567/A/B/M/000.",
   details: "تفاصيل إضافية (اختياري)", submitQuote: "احصل على عرض السعر", selectAtLeastOne: "اختر منتجاً واحداً على الأقل للحصول على عرض سعر.", continueQuote: "إتمام طلبي",
   quotePrepared: "تم تحضير طلب عرض السعر ولم يُرسل.", quoteDraftText: "يمكنك تنزيله أو إرساله إلى فريقنا بالبريد الإلكتروني ليجيبك بعرض سعر مفصّل.", quoteSubject: "EDDFA - طلب عرض سعر", editRequest: "تعديل طلبي", lines: "المنتجات",
   faqEyebrow: "أسئلة", faqTitle: "أسئلتكم.",
@@ -775,8 +811,8 @@ const ar: Messages = {
   chapters: ["النشاط", "المسيرة", "المنتجات", "معلومات عامة", "الموقع"], chaptersLabel: "في هذه الصفحة", premisesEyebrow: "الموقع", premisesTitle: "الموقع.",
   assurances: ["صُنع في صفاقس", "ألمنيوم بالكامل", "نصيحة قبل الشراء"],
   toScale: "بالمقياس نفسه", viewLabel: "طريقة عرض المنتجات",
-  finish: "اللون", roomAlt: "داخل حمّام", railCall: "اتصال", railMail: "مراسلة", otherPhoto: "صورة أخرى", teamPlace: "صفاقس، تونس", workshopAlt: "تقني من EDDFA أمام آلة تفريز CNC، وقضبان من الألمنيوم على الطاولة", detailAlt: "تفصيل من مجفف المناشف EDEN الأسود: أنابيب من الألمنيوم وصمام مطلي بالكروم ومنشفة",
-  drawingNote: "رسم توضيحي، المقاسات بالمليمتر.", photo: "صورة", of: "من",
+  finish: "اللون", roomAlt: "داخل حمّام", railCall: "اتصال", railMail: "مراسلة", otherPhoto: "صورة أخرى", teamPlace: "صفاقس، تونس", workshopAlt: "تقني من EDDFA أمام آلة تفريز CNC، وقضبان من الألمنيوم على الطاولة", detailAlt: "تفصيل من مجفف المناشف EDEN: أنابيب من الألمنيوم وصمام مطلي بالكروم ومنشفة",
+  drawingNote: "رسم توضيحي، المقاسات بالسنتيمتر.", photo: "صورة", of: "من",
   lineupTitle: "الارتفاعات الأربعة بالمقياس نفسه.", lineupCentres: "E (المسافة بين المحورين)", lineupWidth: "L (العرض)", lineupNote: "بالسنتيمتر. L = E + 2.5 سم. رسم توضيحي.", lineupTubes: "أنبوباً", drawnArticle: "رسم المنتج في انتظار صورته",
   phoneHint: "8 أرقام", whatsapp: "واتساب", sendWhatsapp: "إرسال عبر واتساب",
   guideTitle: "اعثر على مجفف المناشف المناسب\nفي ثلاث خطوات.",
@@ -785,13 +821,13 @@ const ar: Messages = {
   guideRoom: "حمامك", guideSurface: "ما مساحة حمامك؟", guideHeight: "ارتفاع الحمام", guideCentres: "اختر المسافة بين محوري التوصيل لديك", guideCentresHint: "المسافة بين مدخلي الماء، من المحور إلى المحور، من 40 إلى 60 سم.", guidePickCentres: "اختر المسافة بين المحورين للمتابعة.",
   guideColor: "اختر لون مجفف المناشف", guidePickColor: "اختر لوناً للمتابعة.",
   guideEmpty: "يظهر طرازك هنا.", guideEmptyHint: "ابدأ بالسؤال الأول.",
-  newTag: "جديد", allProducts: "جميع المنتجات", quoteFormSteps: ["معلوماتك", "أنت", "المنطقة والتفاصيل"], nextStep: "بعد ذلك: ",
+  turnIt: "أدره بإصبعك", see3d: "عرض 3D", seePhotos: "عرض الصور", in3d: "ثلاثي الأبعاد", pink: "وردي", turquoise: "تركوازي", bare: "ألمنيوم خام", newTag: "جديد", allProducts: "جميع المنتجات", quoteFormSteps: ["معلوماتك", "أنت", "المنطقة والتفاصيل"], nextStep: "بعد ذلك: ",
   guideSteps: ["التدفئة", "الحمام", "اللون"], guideProgress: "الخطوة {n} من 3", guideResult: "مجفف المناشف المناسب لك", guideContinue: "متابعة", guideShow: "اعرض مجفف المناشف المناسب", guideBack: "رجوع", guideRestart: "البدء من جديد", guideChange: "تعديل", guidePick: "اختر إجابة للمتابعة.",
-  resultName: "الطراز", resultSize: "المقاس", resultColor: "اللون", resultPower: "القدرة",
+  resultName: "الطراز", resultSize: "المقاس", resultColor: "اللون", touchPaint: "{range}، اللون: {paint}. غيّره إلى: {other}", resultPower: "القدرة",
   rangesTitle: "بالماء الساخن أو بالكهرباء.\nنلبّي حاجتك.", othersTitle: "أيضاً لدى EDDFA",
   addedToQuote: "أُضيف إلى عرض السعر", viewQuote: "عرض طلبي", basketLabel: "منتجات في طلبك",
-  sameWallTitle: "الجدار نفسه.\nمع EDEN 80.", sameWallText: "اسحب المقبض: الحمام دون مجفف مناشف، بارداً، ثم دافئاً مع EDEN 80 الأسود.", sameWallSlider: "مقارنة الحمام دون EDEN 80 ومعه",
-  beforeLabel: "دون", afterLabel: "مع EDEN 80", beforeAlt: "الحمام دون مجفف مناشف، بارد ودون أجواء", afterAlt: "الحمام نفسه دافئاً، مع مجفف المناشف EDEN 80 الأسود ومنشفة بيضاء",
+  sameWallTitle: "الجدار نفسه.\nمع EDEN 80.", sameWallText: "اسحب المقبض: الحمام دون مجفف مناشف، بارداً، ثم دافئاً مع EDEN 80، بالأبيض أو بالأسود.", sameWallSlider: "مقارنة الحمام دون EDEN 80 ومعه",
+  beforeLabel: "دون", afterLabel: "مع EDEN 80", beforeAlt: "الحمام دون مجفف مناشف، بارد ودون أجواء", afterAlt: "الحمام نفسه دافئاً، مع مجفف المناشف EDEN 80 ومنشفة فاتحة",
   detailsTitle: "انظر عن قرب.\nكل تفصيل مهم.", detailsText: "صمّمنا لكم مجففات المناشف المختلفة لتمنح حمامكم الدفء والراحة.",
   detailPoints: [
     { title: "هيكل محمي", text: "ضمان ضد التآكل بفضل هيكله من الألمنيوم." },
@@ -810,7 +846,7 @@ const en: Messages = {
   tagline: "ALUMINIUM & COMFORT",
   heroTitle: "Aluminium towel radiators.",
   heroText: "Made in Sfax. Hot-water or electric, find the comfort that suits your bathroom.",
-  contact: "Contact us", heroProducts: "See our products", quote: "Get a quote", discover: "Discover", rangesNav: "Our ranges", modelsNav: "Models in the range", allProjects: "All photos",
+  contact: "Contact us", heroProducts: "See our products", heroRange: "See the {range} range", quote: "Get a quote", discover: "Discover", rangesNav: "Our ranges", modelsNav: "Models in the range", allProjects: "All photos",
   what: "TUNISIAN MANUFACTURER", aboutTitle: "Comfort starts with us.",
   aboutText: "Based in Sfax, EDDFA develops and manufactures in aluminium. Its speciality: the towel radiator, at the heart of six ranges for the home and garden.",
   profile: "Discover our company", productsEyebrow: "OUR PRODUCTS", productsTitle: "Many products.\nOne know-how.",
@@ -822,7 +858,7 @@ const en: Messages = {
   ],
   exigenceFacts: ["100 %", "EN 442", "Sfax"],
   facts: [{ value: "Speciality", label: "Aluminium manufacturing" }, { value: "EN 442 certified", label: "By Veritas" }, { value: "100 %", label: "Tunisian product" }, { value: "Environment", label: "Eco-friendly products" }, { value: "6 products", label: "Made by us" }],
-  progress: ["Products", "Your details", "Send"], howCalculated: "How is it calculated?", readMore: "Read more", readLess: "Show less",
+  progress: ["Products", "Your details", "Send"], readMore: "Read more", readLess: "Show less",
   projects: "THE COLLECTION IN PICTURES", inspirationTitle: "Warmth with style.",
   startEyebrow: "OUR RANGES", startTitle: "What are you looking for?", models: "models", seeRange: "See the range",
   cta: "Your home.\nYour project.", ctaText: "A question about a product or an installation? Talk to the EDDFA team.",
@@ -831,7 +867,7 @@ const en: Messages = {
   breadcrumbs: "Breadcrumbs", mainNav: "Main navigation", mobileNav: "Mobile navigation", productsMenu: "Product list", languages: "Language", languageMenu: "Change language", languageTitle: "Site language", phoneMenu: "Call us", phoneTitle: "Our numbers", backToTop: "Back to top", adminAccess: "Administration", mapTitle: "EDDFA's factory in Sfax on Google Maps",
   catalogTitle: "Our products", catalogText: "EDEN, ECLAT and EXTRA towel radiators, EOLE clothes dryers, ELAN hose reels, ECLIPSE broom handles: choose a range to see its products.", bundle: "Packs", composition: "What's in the pack",
   all: "All", eden: "EDEN · Hot water", eclat: "ECLAT · Electric", extra: "EXTRA · Design", eole: "EOLE · Clothes dryer", elan: "ELAN · Hose reel", eclipse: "ECLIPSE · Broom handle", black: "Black", white: "White", search: "Search for a product", clear: "Reset", inquiry: "Let's talk about your project", onRequest: "Price on request", selection: "Selection", specifications: "Specifications", productNote: "Figures from EDDFA's catalogue.",
-  variant: "Size & version", height: "Height", width: "Width", depth: "Depth", centres: "Pipe centres", resistance: "Element power", thermalPower: "Heat output", weight: "Weight", tubes: "Tubes", elements: "Elements", load: "Load per element", totalLoad: "Maximum load", installation: "Installation", construction: "Round aluminium tubes, fixed between collectors.", constructionFlat: "Louvre tubes (flat blades) in aluminium.",
+  variant: "Size & version", height: "Height", width: "Width", depth: "Depth", centres: "Pipe centres", resistance: "Element power", thermalPower: "Heat output", weight: "Weight", tubes: "Tubes", elements: "Elements", load: "Load per element", totalLoad: "Maximum load", installation: "Installation", construction: "Round aluminium tubes, fixed between two D-profile collectors.", constructionFlat: "Louvre tubes (flat blades) in aluminium.",
   certificate: "Veritas certificate · EN 442", certificateText: "2023 document for EDEN 100/50. Stated as valid until 25 June 2026.", certificateLink: "View the document (PDF)",
   aboutPageTitle: "EDDFA.\nMaterial, comfort.", contactTitle: "Let's talk about your project.", contactText: "A model, a size, a question? Our team is here to listen.",
   formTitle: "Your message", name: "Full name", phone: "Phone", email: "Email (optional)", emailRequired: "Email", region: "Governorate", chooseRegion: "Select", product: "Model", chooseProduct: "To be decided", chooseVariant: "To be decided", message: "Your message", submit: "Prepare my message", prepared: "Message prepared, not sent.", draftText: "You can download your message or send it to our team by email.", download: "Download", emailDraft: "Open my email", another: "New message", invalidPhone: "Enter a valid 8-digit Tunisian number.",
@@ -865,15 +901,15 @@ const en: Messages = {
   soonTitle: "Product sheets coming soon.", soonText: "The products of this range will soon be shown here, with their data sheets. Our team can help you right now.", callUs: "Call EDDFA",
   sizingEyebrow: "Choosing a towel radiator", sizingTitle: "What size for your bathroom?", sizingText: "Enter your bathroom's floor area and height: we work out the power needed and the right model.",
   surface: "Bathroom floor area (m²)", ceiling: "Ceiling height (m)", surfaceMore: "over 15 m²",
-  requiredPower: "Power needed", volume: "Volume", recommended: "Suggested model", alternatives: "Other suitable models", noneSingle: "No single appliance covers this: plan for several, or talk to our team.", noneAtAll: "This goes beyond our models: our team will advise you.", largeRoom: "Over 15 m², our team looks at your bathroom with you.",
-  viewModel: "See the model", addToQuote: "Add to quote", method: "How it is worked out", formula: "Power (W) = Area (m²) × Height (m) × 40 W/m³",
-  sizingThermal: "Heat outputs from EDDFA's catalogue. The heat actually delivered depends on the water temperature of your central heating.", sizingElectric: "For an electric model, the calculation uses the power of its element.", sizingDisclaimer: "An estimate, for a well-insulated bathroom (40 W per m³). Our team confirms the choice with you.",
+  requiredPower: "Power needed", recommended: "Suggested model", alternatives: "Other suitable models", noneSingle: "No single appliance covers this: plan for several, or talk to our team.", noneAtAll: "This goes beyond our models: our team will advise you.", largeRoom: "Over 15 m², our team looks at your bathroom with you.",
+  viewModel: "See the model", addToQuote: "Add to quote",
+  sizingDisclaimer: "An estimate. Our team confirms the choice with you.",
   switchToEclat: "No central heating? Choose an ECLAT model.", switchToEden: "Have central heating? Discover EDEN.", sizingLink: "Which size? Work it out", sizingNav: "Find your towel radiator", sizingNavHint: "In three steps · EDEN and ECLAT", closerAlt: "A white EDEN towel radiator in a marble bathroom, as the lights come on",
   technicalSheet: "Data sheet", printSheet: "Print the data sheet", allVersions: "All versions", installNotice: "Always follow the instructions supplied with the appliance.", videoTitle: "Installation video", videoSoon: "The installation video for this model is coming soon. Meanwhile, our team will guide you by phone.", videoFacebook: "The installation video is on our Facebook page.", watchVideo: "Watch the video on Facebook", related: "In the same range", documents: "Documents", pdf: "PDF",
   quotePageTitle: "Get a quote.", quoteIntro: "Tick the products you are interested in and set the quantities. Our team prepares your quote.",
   selectArticles: "Your products", quantity: "Quantity", decrease: "One less", increase: "One more", generalRequest: "Model to decide with our team",
   selectionTitle: "Your selection", emptySelection: "Nothing ticked yet.", customer: "Your details", customerType: "You are", individual: "A private customer", professional: "A professional (installer, reseller…)",
-  companyTitle: "Your company", companyName: "Company name", companySeat: "Registered office", companySpecialty: "Line of business",
+  companyTitle: "Your company", companyName: "Company name", companySeat: "Registered office", companySpecialty: "Line of business", companyTax: "Tax ID (matricule fiscal)", companyTaxHint: "For example 1234567/A/B/M/000", invalidTax: "Enter the company's tax ID: 7 digits and its letters, for example 1234567/A/B/M/000.",
   details: "Anything to add (optional)", submitQuote: "Get my quote", selectAtLeastOne: "Tick at least one product to get a quote.", continueQuote: "Finish my request",
   quotePrepared: "Quote request prepared, not sent.", quoteDraftText: "Download it or send it to our team by email: they reply with a detailed quote.", quoteSubject: "EDDFA - Quote request", editRequest: "Edit my request", lines: "Products",
   faqEyebrow: "QUESTIONS", faqTitle: "Your questions.",
@@ -889,8 +925,8 @@ const en: Messages = {
   chapters: ["What we do", "Our story", "Products", "Information", "Location"], chaptersLabel: "On this page", premisesEyebrow: "LOCATION", premisesTitle: "Location.",
   assurances: ["Made in Sfax", "100% aluminium", "Advice before you buy"],
   toScale: "To scale", viewLabel: "How the products are shown",
-  finish: "Finish", roomAlt: "in a bathroom", railCall: "Call", railMail: "Email", otherPhoto: "Other photo", teamPlace: "Sfax, Tunisia", workshopAlt: "An EDDFA technician at the controls of a CNC milling machine, aluminium profiles on the table", detailAlt: "Close-up of a black EDEN towel radiator: aluminium tubes, chrome valve and a towel",
-  drawingNote: "Indicative drawing, dimensions in millimetres.", photo: "Photo", of: "of",
+  finish: "Finish", roomAlt: "in a bathroom", railCall: "Call", railMail: "Email", otherPhoto: "Other photo", teamPlace: "Sfax, Tunisia", workshopAlt: "An EDDFA technician at the controls of a CNC milling machine, aluminium profiles on the table", detailAlt: "Close-up of an EDEN towel radiator: aluminium tubes, chrome valve and a towel",
+  drawingNote: "Indicative drawing, dimensions in centimetres.", photo: "Photo", of: "of",
   lineupTitle: "The four heights, to the same scale.", lineupCentres: "E (pipe centres)", lineupWidth: "L (width)", lineupNote: "In centimetres. L = E + 2.5 cm. Indicative drawing.", lineupTubes: "tubes", drawnArticle: "Drawing of the product, until its photo comes",
   phoneHint: "8 digits", whatsapp: "WhatsApp", sendWhatsapp: "Send by WhatsApp",
   guideTitle: "Find your towel radiator\nin three steps.",
@@ -899,13 +935,13 @@ const en: Messages = {
   guideRoom: "Your bathroom", guideSurface: "What is your bathroom's floor area?", guideHeight: "Bathroom height", guideCentres: "Select the pipe centres of your water connections", guideCentresHint: "The distance between the two connections, centre to centre, from 40 to 60 cm.", guidePickCentres: "Choose the pipe centres to continue.",
   guideColor: "Select the colour of your towel radiator", guidePickColor: "Choose a colour to continue.",
   guideEmpty: "Your model shows here.", guideEmptyHint: "Start with the first question.",
-  newTag: "New", allProducts: "All products", quoteFormSteps: ["Your details", "You are", "Region and notes"], nextStep: "Next: ",
+  turnIt: "Turn it around", see3d: "See in 3D", seePhotos: "See the photos", in3d: "in 3D", pink: "Pink", turquoise: "Turquoise", bare: "Bare aluminium", newTag: "New", allProducts: "All products", quoteFormSteps: ["Your details", "You are", "Region and notes"], nextStep: "Next: ",
   guideSteps: ["Heating", "Bathroom", "Colour"], guideProgress: "Step {n} of 3", guideResult: "Your towel radiator", guideContinue: "Continue", guideShow: "See my towel radiator", guideBack: "Back", guideRestart: "Start again", guideChange: "Change", guidePick: "Choose an answer to continue.",
-  resultName: "Model", resultSize: "Size", resultColor: "Colour", resultPower: "Power",
+  resultName: "Model", resultSize: "Size", resultColor: "Colour", touchPaint: "{range}, colour: {paint}. Change to: {other}", resultPower: "Power",
   rangesTitle: "Hot-water or electric.\nWe meet your need.", othersTitle: "Also at EDDFA",
   addedToQuote: "Added to quote", viewQuote: "See my quote", basketLabel: "products in your quote",
-  sameWallTitle: "The same wall.\nWith an EDEN 80.", sameWallText: "Drag the handle: the bathroom without a towel radiator, cold, then warmed by the black EDEN 80.", sameWallSlider: "Compare the bathroom without and with the EDEN 80",
-  beforeLabel: "Without", afterLabel: "With EDEN 80", beforeAlt: "The bathroom without a towel radiator, cold and bare", afterAlt: "The same bathroom, warm, with the black EDEN 80 towel radiator and a white towel",
+  sameWallTitle: "The same wall.\nWith an EDEN 80.", sameWallText: "Drag the handle: the bathroom without a towel radiator, cold, then warmed by the EDEN 80, in white or black.", sameWallSlider: "Compare the bathroom without and with the EDEN 80",
+  beforeLabel: "Without", afterLabel: "With EDEN 80", beforeAlt: "The bathroom without a towel radiator, cold and bare", afterAlt: "The same bathroom, warm, with the EDEN 80 towel radiator and a light towel",
   detailsTitle: "Look closer.\nEvery detail counts.", detailsText: "We designed our towel radiators to bring warmth and comfort to your bathroom.",
   detailPoints: [
     { title: "Protected structure", text: "Guaranteed against corrosion thanks to its aluminium structure." },
@@ -922,6 +958,12 @@ const en: Messages = {
 export const messages: Record<Locale, Messages> = { fr, ar, en };
 
 export const navPaths = ["", "/a-propos", "/produits", "/inspirations", "/contact", "/devis"] as const;
+/** The name of a colour in the visitor's language. */
+export function paintName(paint: Paint, locale: Locale) {
+  const t = messages[locale];
+  return { noir: t.black, blanc: t.white, rose: t.pink, turquoise: t.turquoise }[paint];
+}
+
 export const pageContentId = "page-content";
 
 export function navigationHref(locale: Locale, path: typeof navPaths[number]) {

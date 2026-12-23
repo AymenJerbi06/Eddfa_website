@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Pencil, RotateCcw } from "lucide-react";
-import { colon, edenCentres, familyById, messages, type CatalogProduct, type Finish, type Locale, type ProductVariant } from "@/lib/content";
-import { centimetres, formatDecimal, formatWhole, recommend, requiredPower, sizingRanges } from "@/lib/sizing";
+import { colon, connectionKind, edenCentres, familyById, messages, type CatalogProduct, type Finish, type Locale } from "@/lib/content";
+import { centimetres, formatDecimal, formatWhole, recommend, requiredPower, sizeText, sizingRanges } from "@/lib/sizing";
+import { radiatorPose } from "@/lib/radiator-model";
+import { setLinePaint } from "@/lib/basket";
 import { useCatalog } from "./catalog-context";
 import { keep, remember, SegmentedThumb, shake, useTweenedNumber } from "./motion";
 import { Photo } from "./media";
@@ -13,13 +15,14 @@ import { RadiatorMark, markBars } from "./radiator-mark";
 import { Emblem } from "./emblem";
 import { FilmLoop } from "./film";
 import { AddToQuote } from "./basket";
+import { Radiator3D } from "./radiator-3d";
+import { TechDrawing } from "./tech-drawing";
 
 type Range = "eden" | "eclat";
 const ranges: Range[] = ["eden", "eclat"];
 const finishes: Finish[] = ["blanc", "noir"];
 const fill = (value: number, range: { min: number; max: number }) => ({ "--fill": `${((value - range.min) / (range.max - range.min)) * 100}%` }) as React.CSSProperties;
 const RESULT = 3;
-const size = (variant: ProductVariant) => `${variant.dimensions[0]} × ${variant.dimensions[1]}\u00a0mm`;
 // The photo of the advised article in the chosen colour, when EDDFA has one.
 const photoOf = (product: CatalogProduct, color: Finish | null) => (color && product.colors?.[color]) || product.image;
 
@@ -30,8 +33,11 @@ const photoOf = (product: CatalogProduct, color: Finish | null) => (color && pro
 // 3. the colour, white or black.
 // No insulation question: the insulation is taken as correct, 40 W per m³. The end is the summary EDDFA asked for: the
 // article's name, its dimension and colour, with its photo in that colour. One question at a time, like the booking on
-// Rayda's site: the answers so far stay above the question (a tap on one goes back to it), « Retour » steps back, and
-// EDDFA's radiator warms one pair of bars per answer.
+// Rayda's site: the answers so far stay above the question (a tap on one goes back to it) and « Retour » steps back.
+// Since 22 December 2026 (the user: more interactive, « solid drawing in 3D ») the visitor's radiator is built beside the
+// questions, in 3D and to the right shape: it starts as bare aluminium; the heating brings its valves or its thermostat,
+// the bathroom its height and width, the colour runs down the metal, and at the end its tubes warm one after the other.
+// It turns under a finger. Without WebGL the drawing of the technical sheet takes its place.
 export function HomeGuide({ locale }: { locale: Locale }) {
   const t = messages[locale];
   const id = useId();
@@ -47,6 +53,8 @@ export function HomeGuide({ locale }: { locale: Locale }) {
   const [ceiling, setCeiling] = useState<number>(sizingRanges.ceiling.initial);
   const [centres, setCentres] = useState<number | null>(null);
   const [color, setColor] = useState<Finish | null>(null);
+  const [heat, setHeat] = useState(0);
+  const [flat, setFlat] = useState(false);
   // The same room as the calculator on the EDEN and ECLAT pages, so « Affiner » carries on from here.
   useEffect(() => {
     try {
@@ -80,7 +88,9 @@ export function HomeGuide({ locale }: { locale: Locale }) {
     const header = document.querySelector<HTMLElement>(".site-header");
     const fixed = header && ["fixed", "sticky"].includes(getComputedStyle(header).position) ? header.offsetHeight : 0;
     const offset = fixed + 14;
-    const top = box.getBoundingClientRect().top;
+    // On computers the radiator beside the card stands a little higher than it: both stay in view.
+    const parts = [box, ...box.querySelectorAll(".guide-stage")].map(part => part.getBoundingClientRect());
+    const top = Math.min(...parts.map(part => part.top));
     const bottom = box.getBoundingClientRect().bottom;
     if (top < offset || (bottom > window.innerHeight && top > offset + 40)) {
       window.scrollTo({ top: Math.max(0, window.scrollY + top - offset), behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
@@ -92,6 +102,8 @@ export function HomeGuide({ locale }: { locale: Locale }) {
     setMissing(null);
     setBack(target < step);
     setStep(Math.max(0, Math.min(RESULT, target)));
+    // The answer comes with its warmth: once the summary is in, the tubes heat up from the bottom to the top.
+    if (target === RESULT) window.setTimeout(() => setHeat(value => value + 1), 420);
   };
   // Exaggerated feedback: without an answer, the answers give a short « no » shake under the message.
   const refuse = (message: string) => { setMissing(message); shake(choices.current); };
@@ -108,6 +120,19 @@ export function HomeGuide({ locale }: { locale: Locale }) {
   const shownPower = useTweenedNumber(power);
   const best = family?.sizing ? recommend(catalog.filter(product => product.category === family.id), family.sizing, power, range === "eden" && centres !== null ? centres : undefined).best : null;
   const warm = best ? Math.max(1, Math.min(markBars, Math.round(power / (best.output * best.units) * markBars))) : 0;
+  // The radiator on the wall. Before the first answer, an EDEN 80 with nothing under it; with the heating known, the
+  // smallest height of the advised model; then the advised version itself. When nothing covers the need, the last one stays.
+  const lastBest = useRef(best);
+  if (best) lastBest.current = best;
+  const starter = catalog.find(product => product.id === "eden-80") ?? catalog.find(product => product.category === "eden");
+  const advised = range ? best ?? lastBest.current : null;
+  const small = advised && advised.product.category === "eclat" ? advised.product.variants.find(variant => variant.dimensions[0] === 800) ?? advised.variant : null;
+  const first = starter?.variants.find(variant => variant.centres === (centres ?? 500)) ?? starter?.variants[0];
+  const model = range && advised && advised.product.category === range && step > 0 ? { product: advised.product, variant: advised.variant }
+    : range === "eclat" && advised && small ? { product: advised.product, variant: small }
+    : starter && first ? { product: starter, variant: first } : null;
+  const shape = model && radiatorPose(model.product, model.variant, color ?? "brut");
+  const pose = shape && { ...shape, foot: range ? shape.foot : "none" as const };
   const pickName = best ? `${best.units > 1 ? `${best.units} × ` : ""}${best.product.title[locale]}` : "";
   const surfaceText = large ? t.surfaceMore : `${formatDecimal(surface, locale)} m²`;
   const colorName = color === "noir" ? t.black : color === "blanc" ? t.white : "";
@@ -117,7 +142,14 @@ export function HomeGuide({ locale }: { locale: Locale }) {
     ...(step > 1 ? [[1, roomAnswer] as [number, string]] : []),
     ...(step > 2 && color ? [[2, `${t.resultColor}${colon(locale)}${colorName}`] as [number, string]] : []),
   ];
-  const progress = step < RESULT ? `${t.guideProgress.replace("{n}", String(step + 1))} · ${t.guideSteps[step]}` : t.guideResult;
+  // Under the radiator: what it is so far.
+  const modelLine = model && <p className="guide-model">
+    <strong key={range && step > 0 ? pickName : range ?? "bare"}><bdi>{!range ? colorName || t.bare : step === 0 ? family?.name : pickName || model.product.title[locale]}</bdi></strong>
+    {range && step > 0 && <span dir="ltr">{sizeText(model.variant, locale)}</span>}
+    {range && step === 0 && <span>{family?.kind[locale]}</span>}
+  </p>;
+  // On a phone the step's name takes its own line beside the radiator, so the dot goes there.
+  const progress = step < RESULT ? <>{t.guideProgress.replace("{n}", String(step + 1))}<span className="guide-dot"> · </span><span className="guide-name">{t.guideSteps[step]}</span></> : t.guideResult;
   const powerLine = <p className="guide-live"><span>{t.requiredPower}</span><strong dir="ltr">≈ {formatWhole(shownPower)} W</strong></p>;
   const missingLine = missing && <p className="guide-missing" id={`${id}-missing`} role="alert">{missing}</p>;
 
@@ -126,10 +158,16 @@ export function HomeGuide({ locale }: { locale: Locale }) {
     <div className="section-intro"><h2 className="title"><Lines text={t.guideTitle} /></h2><p>{t.guideText}</p></div>
     <div ref={card} className={`guide-card${step === RESULT ? " is-result" : ""}`}>
       <div className="guide-progress">
-        <RadiatorMark key={step === RESULT && best ? `${best.variant.id}-${best.units}` : step} warm={step === RESULT ? warm : step * 2} className="guide-progress-mark" />
+        <div className="guide-stage">
+          {model && pose && !flat ? <Radiator3D locale={locale} pose={pose} room="phones" heat={heat} dims={step > 0} label={[model.product.title[locale], t.in3d, sizeText(model.variant, locale), color ? colorName : t.bare].join(", ")} fallback={<RadiatorMark warm={step * 2} className="guide-stage-mark" />} onFail={() => setFlat(true)} />
+            : model ? <TechDrawing locale={locale} product={model.product} variant={model.variant} kind={connectionKind(model.product)} />
+            : <RadiatorMark warm={step * 2} className="guide-stage-mark" />}
+          {modelLine}
+        </div>
         <div className="guide-progress-copy">
           <p aria-live="polite">{progress}</p>
           <ol className="guide-track" aria-hidden="true">{[0, 1, 2, 3].map(n => <li key={n} className={n < step ? "done" : n === step ? "current" : undefined} />)}</ol>
+          {modelLine}
         </div>
       </div>
       {answers.length > 0 && <div className="guide-answers">{answers.map(([n, text]) => <button key={n} type="button" className="guide-answer" onClick={() => go(n)} aria-label={`${t.guideChange}${colon(locale)}${text}`}><bdi>{text}</bdi><Pencil size={14} aria-hidden="true" /></button>)}</div>}
@@ -176,21 +214,21 @@ export function HomeGuide({ locale }: { locale: Locale }) {
               <Link className="guide-thumb" href={`/${locale}/produits/${best.product.handle}`} tabIndex={-1} aria-hidden="true">{photoOf(best.product, color) ? <Photo src={photoOf(best.product, color)} alt="" sizes="200px" /> : <RadiatorMark warm={warm} />}</Link>
               <dl className="guide-summary">
                 <div><dt>{t.resultName}</dt><dd><h3 data-step-focus tabIndex={-1}><bdi>{pickName}</bdi></h3></dd></div>
-                <div><dt>{t.resultSize}</dt><dd dir="ltr">{size(best.variant)}{best.variant.centres !== undefined ? ` · E ${centimetres(best.variant.centres, locale)} cm` : ""}</dd></div>
+                <div><dt>{t.resultSize}</dt><dd dir="ltr">{sizeText(best.variant, locale)}{best.variant.centres !== undefined ? ` · E ${centimetres(best.variant.centres, locale)} cm` : ""}</dd></div>
                 <div><dt>{t.resultColor}</dt><dd><span className={`swatch small ${color}`} aria-hidden="true" />{colorName}</dd></div>
                 <div><dt>{t.resultPower}</dt><dd dir="ltr">{best.units > 1 ? `${best.units} × ` : ""}{formatWhole(best.output)} W <small>({t.requiredPower} ≈ {formatWhole(shownPower)} W)</small></dd></div>
               </dl>
             </div>
             {best.units > 1 && <p className="guide-warning">{t.noneSingle}</p>}
             {large && <p className="guide-warning">{t.largeRoom}</p>}
-            <div className="guide-actions"><AddToQuote key={`${best.variant.id}-${best.units}`} locale={locale} lineId={`v:${best.variant.id}`} quantity={best.units} /><Link className="pill-button" href={`/${locale}/produits/${best.product.handle}`}>{t.viewModel}</Link></div>
+            <div className="guide-actions"><AddToQuote key={`${best.variant.id}-${best.units}`} locale={locale} lineId={`v:${best.variant.id}`} quantity={best.units} onAdd={() => { if (color) setLinePaint(`v:${best.variant.id}`, color); }} /><Link className="pill-button" href={`/${locale}/produits/${best.product.handle}`}>{t.viewModel}</Link></div>
           </> : <div className="guide-empty"><RadiatorMark className="result-mark" /><strong data-step-focus tabIndex={-1}>{t.noneAtAll}</strong></div>}
-          <p className="sr-only" aria-live="polite">{best ? `${t.recommended} ${pickName}, ${size(best.variant)}, ${colorName}.` : ""}</p>
+          <p className="sr-only" aria-live="polite">{best ? `${t.recommended} ${pickName}, ${sizeText(best.variant, locale)}, ${colorName}.` : ""}</p>
         </div>}
         <div className="guide-nav">
           {step > 0 ? <button type="button" className="guide-back" onClick={() => go(step - 1)}><ChevronLeft size={18} className="directional-icon" aria-hidden="true" /><span>{t.guideBack}</span></button> : <span />}
           {step < RESULT
-            ? <button type="submit" className="pill-button primary guide-next"><span>{step === RESULT - 1 ? t.guideShow : t.guideContinue}</span><ChevronRight size={18} className="directional-icon" aria-hidden="true" /></button>
+            ? <button type="submit" className="pill-button primary guide-next" data-last={step === RESULT - 1 ? "" : undefined}><span>{step === RESULT - 1 ? t.guideShow : t.guideContinue}</span><ChevronRight size={18} className="directional-icon" aria-hidden="true" /></button>
             : <button type="button" className="guide-back" onClick={() => go(0)}><RotateCcw size={16} aria-hidden="true" /><span>{t.guideRestart}</span></button>}
         </div>
       </form>

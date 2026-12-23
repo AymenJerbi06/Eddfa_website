@@ -7,8 +7,8 @@ import { Exigences } from "./showcase";
 import { RadiatorMark } from "./radiator-mark";
 import { createGlide, drawFrames, frameSrc, loadFrames, sequences, useReducedMotion, warmFrames } from "./film";
 
-// « Nos exigences » as a scroll film. The screen holds while the visitor scrolls, and a Higgsfield film made from
-// EDDFA's EDEN 80 scenes moves with them: from the chrome valve and the aluminium tubes back to the whole sunlit
+// « Nos exigences » as a scroll film. The screen holds while the visitor scrolls, and a film of EDDFA's EDEN 80 moves with
+// them (made again on 22 December 2026 from its exact shape, see ASSET-PROVENANCE.md): from the chrome valve and the aluminium tubes back to the whole sunlit
 // bathroom. One requirement per third of the film, each with the fact behind it, and EDDFA's radiator warming one pair
 // of bars per requirement. Nothing moves unless the visitor scrolls (or picks a requirement under the meter); reduced
 // motion gets the still version.

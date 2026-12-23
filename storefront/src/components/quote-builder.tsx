@@ -2,15 +2,15 @@
 
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
 import { Check, ChevronDown, Download, Mail, MessageCircle, Minus, Pencil, Plus, RotateCcw } from "lucide-react";
-import { colon, company, governorates, messages, whatsappHref, type Locale } from "@/lib/content";
-import { normalizeTunisianPhone } from "@/lib/inquiry";
-import { clampQuantity, countLabel, initialSelection, maxQuantity, quoteDraft, quoteGroups, selectedLines, type QuoteQuery, type QuoteSelection } from "@/lib/quote";
-import { mergeSelections, readBasket, writeBasket } from "@/lib/basket";
+import { colon, company, governorates, messages, paintName, whatsappHref, type Locale, type Paint } from "@/lib/content";
+import { normalizeTaxNumber, normalizeTunisianPhone } from "@/lib/inquiry";
+import { clampQuantity, countLabel, initialSelection, maxQuantity, quoteDraft, quoteGroups, selectedLines, type QuotePaints, type QuoteQuery, type QuoteSelection } from "@/lib/quote";
+import { mergeSelections, readBasket, readPaints, setLinePaint, writeBasket } from "@/lib/basket";
 import { useCatalog } from "./catalog-context";
 import { Photo } from "./media";
 import { RadiatorMark } from "./radiator-mark";
 import { SegmentedThumb, seenModels, shake } from "./motion";
-import { asciiDigits, tidyEmail, tidyName, tidyPhone, useShakeOnInvalid } from "./form-help";
+import { asciiDigits, tidyEmail, tidyName, tidyPhone, tidyTax, useShakeOnInvalid } from "./form-help";
 
 // "Obtenir un devis": tick articles, set quantities, then prepare the request. Like the contact form,
 // nothing is sent automatically in this preview: the visitor downloads the request or opens an email.
@@ -28,6 +28,8 @@ export function QuoteBuilder({ locale, query }: { locale: Locale; query: QuoteQu
   // Installers and resellers arrive from the home page's pro band with the professional box already chosen.
   const [customerType, setCustomerType] = useState<"individual" | "professional">(query.profil === "pro" ? "professional" : "individual");
   const [draft, setDraft] = useState<string | null>(null);
+  // The colour of each line: what was chosen in the guide or on the article's page, or chosen here.
+  const [paints, setPaints] = useState<QuotePaints>({});
   const [missing, setMissing] = useState(false);
   const finish = useRef<HTMLDivElement>(null);
   const catalogBox = useRef<HTMLDivElement>(null);
@@ -43,6 +45,7 @@ export function QuoteBuilder({ locale, query }: { locale: Locale; query: QuoteQu
   const [answered, setAnswered] = useState<Record<number, string>>({});
   const lastStep = 2;
   useEffect(() => {
+    setPaints(readPaints());
     const basket = readBasket();
     if (Object.keys(basket).length) {
       const merged = mergeSelections(basket, initialSelection(products, groups, query));
@@ -60,13 +63,14 @@ export function QuoteBuilder({ locale, query }: { locale: Locale; query: QuoteQu
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => { if (hydrated) writeBasket(selection); }, [hydrated, selection]);
-  const chosen = selectedLines(groups, selection);
+  const chosen = selectedLines(groups, selection, paints);
   const whatsapp = draft ? whatsappHref(draft) : null;
   const stage = draft !== null ? 2 : chosen.length ? 1 : 0;
 
   const update = (next: QuoteSelection) => { setSelection(next); setDraft(null); if (Object.keys(next).length) setMissing(false); };
   const toggle = (lineId: string) => { const next = { ...selection }; if (next[lineId]) delete next[lineId]; else next[lineId] = 1; update(next); };
   const setQuantity = (lineId: string, value: number) => update({ ...selection, [lineId]: clampQuantity(value) });
+  const pickPaint = (lineId: string, paint: Paint) => { setPaints(current => ({ ...current, [lineId]: paint })); setLinePaint(lineId, paint); setDraft(null); };
   const setGroupOpen = (key: string, value: boolean) => setOpen(current => { const next = new Set(current); if (value) next.add(key); else next.delete(key); return next; });
   const reveal = (node: HTMLElement | null) => node?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
 
@@ -75,6 +79,10 @@ export function QuoteBuilder({ locale, query }: { locale: Locale; query: QuoteQu
     if (n === 0) {
       const input = form.elements.namedItem("phone") as HTMLInputElement;
       input.setCustomValidity(normalizeTunisianPhone(input.value) ? "" : t.invalidPhone);
+    }
+    if (n === 1) {
+      const input = form.elements.namedItem("tax") as HTMLInputElement | null;
+      input?.setCustomValidity(!input.value.trim() || normalizeTaxNumber(input.value) ? "" : t.invalidTax);
     }
     const box = form.querySelector<HTMLElement>(`[data-step="${n}"]`);
     const refused = Array.from(box?.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>("input, select, textarea") ?? []).find(field => !field.checkValidity());
@@ -129,8 +137,8 @@ export function QuoteBuilder({ locale, query }: { locale: Locale; query: QuoteQu
       name: String(data.get("name")).trim(), phone, email: String(data.get("email")).trim(),
       region: region?.[locale] ?? "", customerType: pro ? t.professional : t.individual,
       details: String(data.get("details")).trim(),
-      company: pro ? { name: String(data.get("company")).trim(), seat: String(data.get("seat")).trim(), specialty: String(data.get("specialty")).trim() } : undefined,
-    }, groups, selection));
+      company: pro ? { name: String(data.get("company")).trim(), seat: String(data.get("seat")).trim(), specialty: String(data.get("specialty")).trim(), tax: normalizeTaxNumber(String(data.get("tax"))) ?? String(data.get("tax")).trim() } : undefined,
+    }, groups, selection, paints));
   }
 
   function download() {
@@ -165,10 +173,11 @@ export function QuoteBuilder({ locale, query }: { locale: Locale; query: QuoteQu
               const checked = quantity > 0;
               const inputId = `${id}-${line.id}`;
               const name = `${line.title}${line.detail ? ` · ${line.detail}` : ""}`;
+              const picture = line.paints?.[paints[line.id]] ?? line.image;
               return <div key={line.id} className={`quote-line${checked ? " selected" : ""}`}>
                 <input id={inputId} type="checkbox" checked={checked} onChange={() => toggle(line.id)} />
                 {/* Fitts's law: the photo is part of the target too, not only the name and the small box. */}
-                <label htmlFor={inputId} className="quote-thumb" aria-hidden="true">{line.image ? <Photo src={line.image} alt="" sizes="64px" /> : <RadiatorMark />}</label>
+                <label htmlFor={inputId} className="quote-thumb" aria-hidden="true">{picture ? <Photo src={picture} alt="" sizes="64px" /> : <RadiatorMark />}</label>
                 <label htmlFor={inputId}><strong><bdi>{line.title}</bdi></strong>{line.detail && <span className="quote-detail">{line.detail}</span>}</label>
                 <div className="quantity-stepper" role="group" aria-label={`${t.quantity} · ${name}`} aria-hidden={!checked}>
                   <button type="button" className="icon-button" tabIndex={checked ? 0 : -1} aria-label={`${t.decrease} · ${name}`} disabled={!checked || quantity <= 1} onClick={() => setQuantity(line.id, quantity - 1)}><Minus size={15} /></button>
@@ -183,6 +192,9 @@ export function QuoteBuilder({ locale, query }: { locale: Locale; query: QuoteQu
                     onBlur={() => setTyping(null)} />
                   <button type="button" className="icon-button" tabIndex={checked ? 0 : -1} aria-label={`${t.increase} · ${name}`} disabled={!checked || quantity >= maxQuantity} onClick={() => setQuantity(line.id, quantity + 1)}><Plus size={15} /></button>
                 </div>
+                {checked && line.paints && <div className="quote-paints" role="radiogroup" aria-label={`${t.resultColor} · ${name}`}>{(Object.keys(line.paints) as Paint[]).map(paint => <label key={paint} className={paints[line.id] === paint ? "active" : undefined}>
+                  <input type="radio" name={`${inputId}-paint`} value={paint} checked={paints[line.id] === paint} onChange={() => pickPaint(line.id, paint)} /><span className={`swatch small ${paint}`} aria-hidden="true" />{paintName(paint, locale)}
+                </label>)}</div>}
               </div>;
             })}</div>
           </details>;
@@ -190,7 +202,7 @@ export function QuoteBuilder({ locale, query }: { locale: Locale; query: QuoteQu
       </div>
       <aside className="quote-summary" aria-label={t.selectionTitle}>
         <h2>{t.selectionTitle}</h2>
-        {chosen.length ? <><p className="quote-count" key={chosen.length}>{countLabel(chosen.length, locale)}</p><ul>{chosen.map(line => <li key={line.id}><span className="quote-qty" dir="ltr">{line.quantity} ×</span><span><bdi>{line.title}</bdi>{line.detail && <small>{line.detail}</small>}</span></li>)}</ul>{draft === null && <button type="button" className="pill-button primary" onClick={() => reveal(finish.current)}>{t.continueQuote}</button>}</> : <p>{t.emptySelection}</p>}
+        {chosen.length ? <><p className="quote-count" key={chosen.length}>{countLabel(chosen.length, locale)}</p><ul>{chosen.map(line => <li key={line.id}><span className="quote-qty" dir="ltr">{line.quantity} ×</span><span><bdi>{line.title}</bdi>{line.detail && <small><bdi>{line.detail}</bdi>{line.paint && ` · ${paintName(line.paint, locale)}`}</small>}</span></li>)}</ul>{draft === null && <button type="button" className="pill-button primary" onClick={() => reveal(finish.current)}>{t.continueQuote}</button>}</> : <p>{t.emptySelection}</p>}
       </aside>
     </div>
     <div className="quote-finish" ref={finish}>
@@ -234,6 +246,9 @@ export function QuoteBuilder({ locale, query }: { locale: Locale; query: QuoteQu
               <label htmlFor={`${id}-seat`}>{t.companySeat}<input id={`${id}-seat`} name="seat" autoComplete="street-address" required maxLength={200} /></label>
               <label htmlFor={`${id}-specialty`}>{t.companySpecialty}<input id={`${id}-specialty`} name="specialty" required maxLength={160} /></label>
             </div>
+            {/* The company's tax number (EDDFA, 22 December 2026). Postel's law: written with or without its slashes, it is
+                shown back the usual way when the visitor leaves the field. */}
+            <label htmlFor={`${id}-tax`}>{t.companyTax}<input id={`${id}-tax`} name="tax" dir="ltr" autoComplete="off" autoCapitalize="characters" spellCheck={false} required maxLength={24} aria-describedby={`${id}-tax-hint`} onInput={event => event.currentTarget.setCustomValidity("")} onBlur={event => tidyTax(event.currentTarget)} /><small id={`${id}-tax-hint`} className="field-hint"><bdi>{t.companyTaxHint}</bdi></small></label>
           </fieldset>}
         </div>
         <div className="quote-step" data-step="2" hidden={formStep !== 2}>

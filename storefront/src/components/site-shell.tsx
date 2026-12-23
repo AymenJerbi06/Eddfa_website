@@ -70,6 +70,35 @@ function Navigation({ locale, pathname, mobile = false, onNavigate }: { locale: 
   </>;
 }
 
+/** The way back up. On a phone it rides over the page, so it steps aside while something to press rests under it, and
+ *  comes back once the page has moved on: two targets never share one place (Fitts's law; 22 December 2026). A photo or a
+ *  card that can be pressed as a whole does not count, or the button would never show on the lists. */
+const pressable = "a[href], button, input, select, textarea, summary, label";
+function BackToTop({ label }: { label: string }) {
+  const button = useRef<HTMLButtonElement>(null);
+  const [aside, setAside] = useState(false);
+  useEffect(() => {
+    let timer = 0;
+    const look = () => {
+      const me = button.current;
+      if (!me) return;
+      const box = me.getBoundingClientRect(), x = box.x + box.width / 2, y = box.y + box.height / 2, reach = me.offsetWidth / 2 - 5;
+      setAside([[0, 0], [-reach, 0], [reach, 0], [0, -reach], [0, reach]].some(([dx, dy]) => document.elementsFromPoint(x + dx, y + dy).some(node => {
+        if (me.contains(node) || !node.matches(pressable)) return false;
+        const rect = node.getBoundingClientRect();
+        return rect.height <= 72 && y + dy >= rect.top && y + dy <= rect.bottom && x + dx >= rect.left && x + dx <= rect.right;
+      })));
+    };
+    const settle = () => { window.clearTimeout(timer); timer = window.setTimeout(look, 130); };
+    settle();
+    window.addEventListener("scroll", settle, { passive: true });
+    window.addEventListener("resize", settle);
+    document.addEventListener("click", settle);
+    return () => { window.clearTimeout(timer); window.removeEventListener("scroll", settle); window.removeEventListener("resize", settle); document.removeEventListener("click", settle); };
+  }, []);
+  return <button ref={button} type="button" className={`back-to-top icon-button${aside ? " is-aside" : ""}`} aria-label={label} title={label} onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })}><ArrowUp size={18} /></button>;
+}
+
 export function SiteShell({ locale, products, adminAvailable, children }: { locale: Locale; products: CatalogProduct[]; adminAvailable: boolean; children: React.ReactNode }) {
   const t = messages[locale];
   const pathname = usePathname();
@@ -191,7 +220,7 @@ export function SiteShell({ locale, products, adminAvailable, children }: { loca
         <a className="rail-button" href={`mailto:${company.email}`} aria-label={company.email} title={company.email}><Mail size={20} /><span className="rail-label">{t.railMail}</span></a>
         <a className="rail-button" href={`tel:${company.telephone}`} aria-label={company.phone} title={company.phone}><Phone size={18} /><span className="rail-label">{t.railCall}</span></a>
       </aside>
-      {scrolled && <button type="button" className="back-to-top icon-button" aria-label={t.backToTop} title={t.backToTop} onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })}><ArrowUp size={18} /></button>}
+      {scrolled && <BackToTop label={t.backToTop} />}
     </div>
   </CatalogContext.Provider>;
 }

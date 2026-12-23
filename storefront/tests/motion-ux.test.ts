@@ -120,7 +120,7 @@ test("Doherty threshold and frequency of use", () => {
 
 test("overall appeal: everything pressable answers the same way; none of the new motion plays for reduced motion", () => {
   assert.ok(pass.includes(".gallery-close, .progress-jump):active { scale: 0.95; transition: scale var(--press); }"));
-  for (const part of [".quote-hit", ".nav-dropdown:not([hidden])", ".mobile-nav:not([hidden]) > *", ".mobile-menu-button svg", ".stage-slide", ".quick-copy > *", ".menu-scrim", ".pill-button.primary.added", ".segmented-thumb", ".range-pill", ".range-preview", ".detail-photo:hover img"]) assert.ok(reduced.includes(part), `${part} keeps still for reduced motion`);
+  for (const part of [".quote-hit", ".nav-dropdown:not([hidden])", ".mobile-nav:not([hidden]) > *", ".mobile-menu-button svg", ".stage-slide", ".quick-copy > *", ".menu-scrim", ".pill-button.primary.added", ".segmented-thumb", ".range-pill", ".range-preview", ".detail-photo:hover :is(img, canvas)"]) assert.ok(reduced.includes(part), `${part} keeps still for reduced motion`);
   assert.ok(!pass.includes(".hero"), "the first section is left alone");
   // No component still writes the old still thumb.
   for (const file of readdirSync(new URL("../src/components/", import.meta.url))) {

@@ -317,3 +317,106 @@ scene-eclat-service, hero-eden, hero-eden-phone, hero-eden-alt1, hero-eden-alt2.
 | hero-elan-rtl | Same chat, the reel on the left third for the Arabic page; checked: the engraving still reads ELAN (not a mirror of hero-elan). | First section in Arabic, ELAN slide. |
 | hero-elan-phone | Same chat, upright; checked: ELAN readable, not mirrored. | First section on phones, ELAN slide. |
 
+## 22 December 2026: EDDFA's voice notes (EDEN 150, ECLAT NOUNOU, D-shaped uprights, ECLIPSE never bare)
+
+The radiators were first modelled exactly in Blender 5.3.1 (Cycles) from EDDFA's own photos: a tube every 5 cm, the first
+3 cm from the top, towel spaces of whole steps, tubes 2 cm thick, uprights 3.2 cm wide with EDDFA's D profile (flat where
+the tubes enter, a crisp front edge, rounded outside), its brackets, valves, thermostat and spiral cable. Those exact
+renders, with a close-up from EDDFA's photos, were the references given to ChatGPT (the user's own plan, no credits), one
+room per picture. Every result was read at full size and its tubes counted. The browser's 3D radiator
+(`src/lib/radiator-3d.ts`) uses the same measurements.
+
+| Local stem in public/eddfa | Source and check | Use |
+| --- | --- | --- |
+| scene-eden-150-noir-pierre | ChatGPT, from the exact EDEN 150 render: a stone house, a window onto olive trees, a stone basin on a wooden shelf; checked: 25 tubes in 5 + 8 + 12, D-shaped uprights, brackets on the 5th and 21st tubes, chrome valves with white caps, nickel caps. | EDEN 150 (first picture, black), Photos page. |
+| scene-eden-150-blanc-tadelakt | ChatGPT, from the exact EDEN 150 render: a terracotta tadelakt bathroom; checked: 25 tubes in 5 + 8 + 12, D-shaped uprights, valves with white caps. | EDEN 150 (white), Photos page. |
+| scene-eclat-nounou-rose | ChatGPT, from the exact 60 × 50 cm render in pink: a nursery with a peach arch and a cot; checked: 10 tubes in 4 + 6 as in EDDFA's brochure, D-shaped uprights, the round thermostat with its black glass face. | ECLAT NOUNOU (first picture, pink, Confort), Photos page. |
+| scene-eclat-nounou-turquoise | ChatGPT, from the exact 60 × 50 cm render in turquoise: a changing corner by a window; checked: 10 tubes in 4 + 6, D-shaped uprights, chrome collar and spiral cable. | ECLAT NOUNOU (turquoise, Classique), Photos page. |
+| scene-eclat-confort-blanc-noyer | ChatGPT, from the exact ECLAT CONFORT render and photo-eclat-confort-blanc: walnut panels, a backlit mirror, a window at sunset; checked: 16 tubes in 4 + 6 + 6, D-shaped uprights, the thermostat under the left one. | ECLAT CONFORT (first picture, white), Photos page. |
+| scene-eclat-confort-bain-wide | scene-eclat-confort-wide with its radiator (round uprights) replaced by the exact render in the same light; the wall behind rebuilt, the room's own towel kept; checked: 16 tubes in 4 + 6 + 6, D-shaped uprights. | Photos page. |
+| scene-eclipse-raclette | ChatGPT, from scene-eclipse-cuisine and EDDFA's photo of the cap: a floor squeegee on a freshly washed patio with a blue door and a bougainvillea; checked: the cap reads EDDFA bottom to top, the straight silver-grey tube, no other text. | ECLIPSE (first picture), ECLIPSE range, Photos page. |
+| scene-eclipse-entree-balai | ChatGPT, from scene-eclipse-entree: the same hallway a step further back, the handle now carrying a beech broom; checked: the cap reads EDDFA bottom to top. | ECLIPSE gallery, Photos page. |
+| hero-eclipse-balai | hero-eclipse-buanderie with a broom head made in ChatGPT laid in its place (registered on the room, blended; nothing else changed); checked: cap, tube and letters are the former picture's own. | First section, ECLIPSE slide. |
+| hero-eclipse-balai-rtl | hero-eclipse-buanderie-rtl with the same broom head, mirrored; checked: EDDFA bottom to top. | First section in Arabic, ECLIPSE slide. |
+| hero-eclipse-balai-phone | hero-eclipse-buanderie-phone with a broom head made the same way; checked: the skirting and the letters are the former picture's own. | First section on phones, ECLIPSE slide. |
+| hero-eclipse-balai-phone-rtl | hero-eclipse-buanderie-phone-rtl with the same broom head, mirrored; checked: EDDFA bottom to top. | First section on phones in Arabic, ECLIPSE slide. |
+| hero-tile-eclipse-balai | Cut from hero-eclipse-balai; checked: the whole broom is in the frame. | Products menu; ranges band, ECLIPSE. |
+| film/eclat.webp, film/eclat-720.mp4, film/eclat-1080.mp4 (22 December 2026) | The 18 November film with its radiator replaced the same way in every picture (the camera never moves); checked: 16 tubes in 4 + 6 + 6, D-shaped uprights; same length, size and rate. | ECLAT card on the home page, ECLAT range banner. |
+
+No longer displayed since this day: scene-eclat-confort, scene-eclat-confort-wide (round uprights), scene-eclipse,
+scene-eclipse-entree, hero-eclipse-buanderie and its three variants, hero-tile-eclipse (a bare handle).
+
+## 22 December 2026 (afternoon): EDDFA's exact radiator in every room, and its colours in the same photo
+
+The user: « changing the colours like the 3D … the shape and the image of the background to be the same »; Abbas: « exactly the
+shape ». EDDFA's radiators were measured again on its own studio photos (camera solved from the photo, then every part): uprights
+3.08 cm wide and 2.5 cm deep, a flat front 1.85 cm wide that rounds into a crisp outer edge; tubes 2 cm thick, one every
+5 cm, the first and the last 2.5 cm from the ends; the wall 7.1 cm behind them; bracket sleeves 2.85 cm, stems 2.57 cm. They
+were modelled in Blender 5.3.1 and rendered in Cycles; the browser's 3D radiator (`src/lib/radiator-parts.ts`) is built from
+the same numbers and was compared with those renders, tone by tone.
+
+Then each room: its camera solved from the photo, its former radiator (close to EDDFA's, not exact) taken off and the wall laid
+again behind it, the room's own light measured, and the exact radiator rendered in that light with its shadow, once in each
+colour EDDFA sells it in. The two pictures of a room are the same to the pixel but for the metal; `src/lib/scene-data.ts` says
+where the radiator stands in each. No paid generation, nothing redrawn by an AI in this step. Every picture was read at full
+size and its tubes counted.
+
+| Local stem in public/eddfa | Source and check | Use |
+| --- | --- | --- |
+| hero-eden-paris-blanc | The Paris room of the first section, wide (from hero-eden-paris-v2); exact radiator in white; checked: EDEN 100: 17 tubes in 4 + 6 + 7. | First section, EDEN slide; top of the EDEN page. |
+| hero-eden-paris-noir | The Paris room of the first section, wide (from hero-eden-paris-v2); exact radiator in black; checked: EDEN 100: 17 tubes in 4 + 6 + 7. | First section, EDEN slide; top of the EDEN page. |
+| hero-eden-paris-phone-blanc | The same room, tall, for phones (from hero-eden-paris-phone-v2); exact radiator in white; checked: EDEN 100: 17 tubes in 4 + 6 + 7. | The same places on phones. |
+| hero-eden-paris-phone-noir | The same room, tall, for phones (from hero-eden-paris-phone-v2); exact radiator in black; checked: EDEN 100: 17 tubes in 4 + 6 + 7. | The same places on phones. |
+| hero-eclat-jardin-blanc | The white room on a garden, wide (from hero-eclat-jardin-v2); exact radiator in white; checked: ECLAT CONFORT 120: 21 tubes in 3 + 6 + 12, thermostat. | First section, ECLAT slide; top of the ECLAT page. |
+| hero-eclat-jardin-noir | The white room on a garden, wide (from hero-eclat-jardin-v2); exact radiator in black; checked: ECLAT CONFORT 120: 21 tubes in 3 + 6 + 12, thermostat. | First section, ECLAT slide; top of the ECLAT page. |
+| hero-eclat-jardin-phone-blanc | The same room, tall (from hero-eclat-jardin-phone-v2); exact radiator in white; checked: ECLAT CONFORT 120: 21 tubes in 3 + 6 + 12, thermostat. | The same places on phones. |
+| hero-eclat-jardin-phone-noir | The same room, tall (from hero-eclat-jardin-phone-v2); exact radiator in black; checked: ECLAT CONFORT 120: 21 tubes in 3 + 6 + 12, thermostat. | The same places on phones. |
+| hero-extra-travertin-blanc | The travertine wall, wide (from hero-extra-travertin-v2); exact radiator in white; checked: MICHELAIRE: 10 flat blades in 4 + 6. | First section, EXTRA slide; EXTRA card on the home page; top of the EXTRA page. |
+| hero-extra-travertin-noir | The travertine wall, wide (from hero-extra-travertin-v2); exact radiator in black; checked: MICHELAIRE: 10 flat blades in 4 + 6. | First section, EXTRA slide; EXTRA card on the home page; top of the EXTRA page. |
+| hero-extra-travertin-phone-blanc | The same wall, tall (from hero-extra-travertin-phone-v2); exact radiator in white; checked: MICHELAIRE: 10 flat blades in 4 + 6. | The same places on phones. |
+| hero-extra-travertin-phone-noir | The same wall, tall (from hero-extra-travertin-phone-v2); exact radiator in black; checked: MICHELAIRE: 10 flat blades in 4 + 6. | The same places on phones. |
+| scene-eden-80-soleil-blanc | The sunny plaster room (from scene-eden-80), its towel hung back; exact radiator in white; checked: EDEN 80: 13 tubes in 3 + 3 + 7. | EDEN 80 (first picture), Photos page. |
+| scene-eden-80-soleil-noir | The sunny plaster room (from scene-eden-80), its towel hung back; exact radiator in black; checked: EDEN 80: 13 tubes in 3 + 3 + 7. | EDEN 80 (first picture), Photos page. |
+| scene-eden-80-sauge-blanc | The sage room (from scene-eden-80-blanc-sauge); exact radiator in white; checked: EDEN 80: 13 tubes in 3 + 3 + 7. | EDEN 80, Photos page. |
+| scene-eden-80-sauge-noir | The sage room (from scene-eden-80-blanc-sauge); exact radiator in black; checked: EDEN 80: 13 tubes in 3 + 3 + 7. | EDEN 80, Photos page. |
+| scene-eden-80-salle-blanc | The wide sunny bathroom (from scene-eden-80-wide), its towel hung back; exact radiator in white; checked: EDEN 80: 13 tubes in 3 + 3 + 7. | EDEN card on the home page, Photos page; the scroll film ends on it. |
+| scene-eden-80-salle-noir | The wide sunny bathroom (from scene-eden-80-wide), its towel hung back; exact radiator in black; checked: EDEN 80: 13 tubes in 3 + 3 + 7. | EDEN card on the home page, Photos page; the scroll film ends on it. |
+| scene-eden-80-chaud-blanc | Scene-eden-80-salle framed like scene-eden-80-before-froid and graded as warm as the former scene-eden-80-after-chaud; exact radiator in white; checked: EDEN 80: 13 tubes in 3 + 3 + 7. | « Le même mur », the side with the EDEN 80. |
+| scene-eden-80-chaud-noir | Scene-eden-80-salle framed like scene-eden-80-before-froid and graded as warm as the former scene-eden-80-after-chaud; exact radiator in black; checked: EDEN 80: 13 tubes in 3 + 3 + 7. | « Le même mur », the side with the EDEN 80. |
+| scene-eden-80-pres-blanc | The lower corner of the sunny plaster room, close: the exact radiator rendered at 2.9 times the size, with a towel modelled in Blender, over the room's own wall (enlarged, its grain added) and the leaves' light of scene-eden-80-salle; exact radiator in white; checked: EDEN 80: its last seven tubes, one upright, a bracket, a valve with its white cap. | « Regardez de près » and « Nos exigences ». |
+| scene-eden-80-pres-noir | The lower corner of the sunny plaster room, close: the exact radiator rendered at 2.9 times the size, with a towel modelled in Blender, over the room's own wall (enlarged, its grain added) and the leaves' light of scene-eden-80-salle; exact radiator in black; checked: EDEN 80: its last seven tubes, one upright, a bracket, a valve with its white cap. | « Regardez de près » and « Nos exigences ». |
+| scene-eden-100-paris-blanc | The Paris room (from scene-eden-100-blanc-paris); exact radiator in white; checked: EDEN 100: 17 tubes in 4 + 6 + 7. | EDEN 100 (first picture), EDEN range, Photos page. |
+| scene-eden-100-paris-noir | The Paris room (from scene-eden-100-blanc-paris); exact radiator in black; checked: EDEN 100: 17 tubes in 4 + 6 + 7. | EDEN 100 (first picture), EDEN range, Photos page. |
+| scene-eden-100-scandi-blanc | The bright room with oak battens (from scene-eden-100-noir-scandi); exact radiator in white; checked: EDEN 100: 17 tubes in 4 + 6 + 7. | EDEN 100, Photos page. |
+| scene-eden-100-scandi-noir | The bright room with oak battens (from scene-eden-100-noir-scandi); exact radiator in black; checked: EDEN 100: 17 tubes in 4 + 6 + 7. | EDEN 100, Photos page. |
+| scene-eden-120-zellige-blanc | The green zellige room, a ceiling light on the wall behind the radiator so that black stands out (from scene-eden-120-noir-zellige); exact radiator in white; checked: EDEN 120: 21 tubes in 3 + 6 + 12. | EDEN 120 (first picture), Photos page. |
+| scene-eden-120-zellige-noir | The green zellige room, a ceiling light on the wall behind the radiator so that black stands out (from scene-eden-120-noir-zellige); exact radiator in black; checked: EDEN 120: 21 tubes in 3 + 6 + 12. | EDEN 120 (first picture), Photos page. |
+| scene-eden-120-anthracite-blanc | The anthracite room, a ceiling light on the wall behind the radiator so that black stands out (from scene-eden-120-blanc-anthracite); exact radiator in white; checked: EDEN 120: 21 tubes in 3 + 6 + 12. | EDEN 120, Photos page. |
+| scene-eden-120-anthracite-noir | The anthracite room, a ceiling light on the wall behind the radiator so that black stands out (from scene-eden-120-blanc-anthracite); exact radiator in black; checked: EDEN 120: 21 tubes in 3 + 6 + 12. | EDEN 120, Photos page. |
+| scene-eden-150-pierre-blanc | The stone house (from scene-eden-150-noir-pierre); exact radiator in white; checked: EDEN 150: 25 tubes in 5 + 8 + 12. | EDEN 150 (first picture), Photos page. |
+| scene-eden-150-pierre-noir | The stone house (from scene-eden-150-noir-pierre); exact radiator in black; checked: EDEN 150: 25 tubes in 5 + 8 + 12. | EDEN 150 (first picture), Photos page. |
+| scene-eden-150-tadelakt-blanc | The terracotta tadelakt room (from scene-eden-150-blanc-tadelakt); exact radiator in white; checked: EDEN 150: 25 tubes in 5 + 8 + 12. | EDEN 150, Photos page. |
+| scene-eden-150-tadelakt-noir | The terracotta tadelakt room (from scene-eden-150-blanc-tadelakt); exact radiator in black; checked: EDEN 150: 25 tubes in 5 + 8 + 12. | EDEN 150, Photos page. |
+| scene-eclat-classique-metro-blanc | The metro-tiled bathroom (from scene-eclat-classique-noir-metro); exact radiator in white; checked: ECLAT CLASSIQUE: 17 tubes in 3 + 5 + 9, spiral cable. | ECLAT CLASSIQUE (first picture), Photos page. |
+| scene-eclat-classique-metro-noir | The metro-tiled bathroom (from scene-eclat-classique-noir-metro); exact radiator in black; checked: ECLAT CLASSIQUE: 17 tubes in 3 + 5 + 9, spiral cable. | ECLAT CLASSIQUE (first picture), Photos page. |
+| scene-eclat-classique-bleu-blanc | The blue bedroom (from scene-eclat-classique-blanc-bleu); exact radiator in white; checked: ECLAT CLASSIQUE: 17 tubes in 3 + 5 + 9, spiral cable. | ECLAT CLASSIQUE, Photos page. |
+| scene-eclat-classique-bleu-noir | The blue bedroom (from scene-eclat-classique-blanc-bleu); exact radiator in black; checked: ECLAT CLASSIQUE: 17 tubes in 3 + 5 + 9, spiral cable. | ECLAT CLASSIQUE, Photos page. |
+| scene-eclat-confort-noyer-blanc | The walnut bathroom at sunset (from scene-eclat-confort-blanc-noyer), its towel hung back; exact radiator in white; checked: ECLAT CONFORT 100: 16 tubes in 4 + 6 + 6, thermostat. | ECLAT CONFORT (first picture), Photos page. |
+| scene-eclat-confort-noyer-noir | The walnut bathroom at sunset (from scene-eclat-confort-blanc-noyer), its towel hung back; exact radiator in black; checked: ECLAT CONFORT 100: 16 tubes in 4 + 6 + 6, thermostat. | ECLAT CONFORT (first picture), Photos page. |
+| scene-eclat-confort-jardin-blanc | The white bathroom on a garden (from scene-eclat-confort-noir-jardin); exact radiator in white; checked: ECLAT CONFORT 120: 21 tubes in 3 + 6 + 12, thermostat. | ECLAT range, ECLAT CONFORT, Photos page. |
+| scene-eclat-confort-jardin-noir | The white bathroom on a garden (from scene-eclat-confort-noir-jardin); exact radiator in black; checked: ECLAT CONFORT 120: 21 tubes in 3 + 6 + 12, thermostat. | ECLAT range, ECLAT CONFORT, Photos page. |
+| scene-eclat-confort-bain-blanc | The wide greige bathroom (from scene-eclat-confort-bain-wide), its towel hung back; exact radiator in white; checked: ECLAT CONFORT 100: 16 tubes in 4 + 6 + 6, thermostat. | ECLAT card on the home page, Photos page. |
+| scene-eclat-confort-bain-noir | The wide greige bathroom (from scene-eclat-confort-bain-wide), its towel hung back; exact radiator in black; checked: ECLAT CONFORT 100: 16 tubes in 4 + 6 + 6, thermostat. | ECLAT card on the home page, Photos page. |
+| scene-eclat-nounou-confort-rose | The nursery with the peach arch (from scene-eclat-nounou-rose); exact radiator in pink; checked: ECLAT NOUNOU 60 × 50: 10 tubes in 4 + 6, thermostat. | ECLAT NOUNOU (first picture), Photos page. |
+| scene-eclat-nounou-confort-turquoise | The nursery with the peach arch (from scene-eclat-nounou-rose); exact radiator in turquoise; checked: ECLAT NOUNOU 60 × 50: 10 tubes in 4 + 6, thermostat. | ECLAT NOUNOU (first picture), Photos page. |
+| scene-eclat-nounou-classique-rose | The changing corner (from scene-eclat-nounou-turquoise); exact radiator in pink; checked: ECLAT NOUNOU 60 × 50: 10 tubes in 4 + 6, spiral cable. | ECLAT NOUNOU, Photos page. |
+| scene-eclat-nounou-classique-turquoise | The changing corner (from scene-eclat-nounou-turquoise); exact radiator in turquoise; checked: ECLAT NOUNOU 60 × 50: 10 tubes in 4 + 6, spiral cable. | ECLAT NOUNOU, Photos page. |
+| scene-michelaire-travertin-blanc | The travertine bathroom (from scene-michelaire-travertin); exact radiator in white; checked: MICHELAIRE: 10 flat blades in 4 + 6, side rails, round fixings. | MICHELAIRE (first picture), EXTRA range, Photos page. |
+| scene-michelaire-travertin-noir | The travertine bathroom (from scene-michelaire-travertin); exact radiator in black; checked: MICHELAIRE: 10 flat blades in 4 + 6, side rails, round fixings. | MICHELAIRE (first picture), EXTRA range, Photos page. |
+| tile-eden-paris | Cut from hero-eden-paris-blanc, 4:3, framed on the radiator; checked: 17 tubes in 4 + 6 + 7. | Products menu, ranges band. |
+| tile-eclat-jardin | Cut from hero-eclat-jardin-noir the same way; checked: 21 tubes in 3 + 6 + 12, thermostat. | Products menu, ranges band. |
+| tile-extra-travertin | Cut from hero-extra-travertin-noir the same way; checked: 10 blades in 4 + 6. | Products menu, ranges band. |
+| film/story (143 frames, wide and tall) | « Nos exigences »: made again from the exact radiator, rendered at three distances in the sunny bathroom (scene-eden-80-salle-noir), the same slow step back from the valve to the whole room, frame for frame at the former film's pace; checked: 13 tubes in 3 + 3 + 7. | The scroll film on the home page. |
+
+No longer displayed since that afternoon (kept): the pictures named in brackets above, scene-eden-80-detail, hero-tile-eden, hero-tile-eclat,
+hero-tile-extra, and the films film/eden and film/eclat with their posters (each range's page now opens on its own article, still, and its colours).

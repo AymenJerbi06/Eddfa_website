@@ -1,5 +1,5 @@
 import { useCallback, useRef } from "react";
-import { normalizeTunisianPhone } from "@/lib/inquiry";
+import { normalizeTaxNumber, normalizeTunisianPhone } from "@/lib/inquiry";
 import { shake } from "./motion";
 
 // The forms' manners, shared by the contact form and the quote (the motion and ease-of-use pass, 26 November 2026).
@@ -8,6 +8,10 @@ import { shake } from "./motion";
 export function tidyPhone(input: HTMLInputElement) {
   const phone = normalizeTunisianPhone(input.value);
   if (phone) input.value = `${phone.slice(4, 6)} ${phone.slice(6, 9)} ${phone.slice(9)}`;
+}
+export function tidyTax(input: HTMLInputElement) {
+  const tax = normalizeTaxNumber(input.value);
+  if (tax) input.value = tax;
 }
 export function tidyName(input: HTMLInputElement) { input.value = input.value.replace(/\s+/g, " ").trim(); }
 export function tidyEmail(input: HTMLInputElement) { input.value = input.value.trim().toLowerCase(); }

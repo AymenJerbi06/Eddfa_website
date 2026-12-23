@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 
 // EDDFA's films, made with Higgsfield from EDDFA's own scenes (see ASSET-PROVENANCE.md, "Films").
-// - Loops (EDEN's room, ECLAT's room, the aluminium tubes) play quietly while they are on screen and stop off screen.
+// - Loops (the aluminium tubes, dark and light) play quietly while they are on screen and stop off screen. The two films of
+//   EDEN's and ECLAT's rooms made way for painted photos on 22 December 2026 (their radiators were only close to EDDFA's).
 // - Scroll films (« Nos exigences » and the closer) are frame sequences that move only when the visitor scrolls. Since
 //   26 November 2026 they have twice the frames (one made between each pair, see ASSET-PROVENANCE.md), the frames just
 //   ahead are decoded before they are needed, and the film glides to where the scroll is at the screen's own rate
@@ -11,7 +12,7 @@ import { useEffect, useRef, useState } from "react";
 // - The light aluminium film (the dark tubes lifted to the marble's white, the same light gliding along them) sits
 //   behind a few of the marble sections (the user, 26 November 2026).
 // Visitors who ask for reduced motion see still pictures, and nothing plays before it is near the screen.
-export type LoopName = "eden" | "eclat" | "aluminium" | "aluminium-light";
+export type LoopName = "aluminium" | "aluminium-light";
 export type SequenceName = "story" | "closer";
 export const sequences: Record<SequenceName, number> = { story: 143, closer: 95 };
 export const loopPoster = (name: LoopName) => `/eddfa/film/${name}.webp`;

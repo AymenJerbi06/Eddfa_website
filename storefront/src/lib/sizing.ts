@@ -58,3 +58,11 @@ export function formatDecimal(value: number, locale: Locale, digits = 1) {
 export function centimetres(mm: number, locale: Locale) {
   return formatDecimal(mm / 10, locale, 1);
 }
+
+/** A weight as the visitor's language writes it, « 5,52 kg ». */
+export const weightText = (kg: number, locale: Locale) => `${formatDecimal(kg, locale, 2)} kg`;
+
+/** Height and width of a version, « 80 × 42,5 cm » (the sizing tools' answer). */
+export function sizeText(variant: Pick<ProductVariant, "dimensions">, locale: Locale) {
+  return `${centimetres(variant.dimensions[0], locale)} × ${centimetres(variant.dimensions[1], locale)}\u00a0cm`;
+}

@@ -3,14 +3,13 @@
 import Link from "next/link";
 import { useEffect, useId, useState } from "react";
 import { ChevronRight } from "lucide-react";
-import { colon, edenCentres, messages, type Locale, type ProductFamily, type ProductVariant } from "@/lib/content";
-import { centimetres, coefficient, formatDecimal, formatWhole, recommend, requiredPower, sizingRanges } from "@/lib/sizing";
+import { edenCentres, messages, type Locale, type ProductFamily, type ProductVariant } from "@/lib/content";
+import { centimetres, formatDecimal, formatWhole, recommend, requiredPower, sizeText, sizingRanges } from "@/lib/sizing";
 import { useCatalog } from "./catalog-context";
 import { keep, remember, SegmentedThumb, useTweenedNumber } from "./motion";
 import { Photo } from "./media";
 import { AddToQuote } from "./basket";
 
-const size = (variant: ProductVariant) => `${variant.dimensions[0]} × ${variant.dimensions[1]} mm`;
 const fill = (value: number, range: { min: number; max: number }) => ({ "--fill": `${((value - range.min) / (range.max - range.min)) * 100}%` }) as React.CSSProperties;
 
 // The signature touch: EDDFA's radiator, drawn from the logo, warms up bar by bar (bottom first) each time the advice
@@ -27,7 +26,8 @@ function WarmRadiators({ units, load }: { units: number; load: number }) {
 // "Choisir son sèche-serviettes": on the EDEN and ECLAT pages only, as the client asked. Since 18 December 2026 it
 // follows the client's notes like the home page's guide: no insulation question (the insulation is taken as correct,
 // 40 W per m³), the surface from 1.5 m² to « plus de 15 m² », and on EDEN the pipe centres of the visitor's installation
-// (40 to 60 cm), which decide the radiator's width.
+// (40 to 60 cm), which decide the radiator's width. How the power is worked out is not shown (EDDFA, 22 December 2026:
+// « we don't have to show how the calculation is done »): the answer, and a line saying the team confirms it.
 export function SizingCalculator({ locale, family }: { locale: Locale; family: ProductFamily }) {
   const t = messages[locale];
   const id = useId();
@@ -58,7 +58,7 @@ export function SizingCalculator({ locale, family }: { locale: Locale; family: P
   const pickName = best ? `${best.units > 1 ? `${best.units} × ` : ""}${best.product.title[locale]}` : "";
   const large = surface >= sizingRanges.surface.max;
   const surfaceText = large ? t.surfaceMore : `${formatDecimal(surface, locale)} m²`;
-  const spec = (variant: ProductVariant) => `${size(variant)}${variant.centres !== undefined ? ` · E ${centimetres(variant.centres, locale)} cm` : ""}`;
+  const spec = (variant: ProductVariant) => `${sizeText(variant, locale)}${variant.centres !== undefined ? ` · E ${centimetres(variant.centres, locale)} cm` : ""}`;
   return <section id="choisir" className="section plate sizing-section"><div className="container">
     <div className="section-heading"><span className="eyebrow">{t.sizingEyebrow}</span><h2>{t.sizingTitle}</h2><p>{t.sizingText}</p></div>
     <div className="sizing-panel">
@@ -83,7 +83,6 @@ export function SizingCalculator({ locale, family }: { locale: Locale; family: P
           <div className="sizing-head"><div>
             <span className="eyebrow">{t.requiredPower}</span>
             <strong className="sizing-power" dir="ltr">≈ {formatWhole(shownPower)} W</strong>
-            <span className="sizing-volume">{t.volume}{colon(locale)}<bdi dir="ltr">{formatDecimal(surface * ceiling, locale)} m³</bdi></span>
           </div>{best && <WarmRadiators key={`${best.variant.id}-${best.units}`} units={best.units} load={power / (best.output * best.units)} />}</div>
           {best ? <div className="sizing-pick" key={`${best.variant.id}-${best.units}`}>
             <div className="sizing-thumb">{best.product.image && <Photo src={best.product.image} alt={`${best.product.title[locale]} ${t.roomAlt}`} sizes="(max-width: 640px) 42vw, 200px" />}</div>
@@ -92,19 +91,9 @@ export function SizingCalculator({ locale, family }: { locale: Locale; family: P
           {best && best.units > 1 && <p className="sizing-warning">{t.noneSingle}</p>}
           {large && <p className="sizing-warning">{t.largeRoom}</p>}
           {best && <div className="sizing-actions"><AddToQuote key={`${best.variant.id}-${best.units}`} locale={locale} lineId={`v:${best.variant.id}`} quantity={best.units} /><Link className="pill-button ghost-light" href={`/${locale}/produits/${best.product.handle}`}>{t.viewModel}</Link></div>}
-          {alternatives.length > 0 && <div className="sizing-alternatives"><span className="eyebrow">{t.alternatives}</span><div>{alternatives.map(option => <Link key={option.variant.id} href={`/${locale}/produits/${option.product.handle}`}><bdi>{option.product.title[locale]}</bdi> <span dir="ltr">{option.variant.dimensions[0]} mm{option.variant.centres !== undefined ? ` · E ${centimetres(option.variant.centres, locale)}` : ""} · {formatWhole(option.output)} W</span></Link>)}</div></div>}
+          {alternatives.length > 0 && <div className="sizing-alternatives"><span className="eyebrow">{t.alternatives}</span><div>{alternatives.map(option => <Link key={option.variant.id} href={`/${locale}/produits/${option.product.handle}`}><bdi>{option.product.title[locale]}</bdi> <span dir="ltr">{centimetres(option.variant.dimensions[0], locale)} cm{option.variant.centres !== undefined ? ` · E ${centimetres(option.variant.centres, locale)}` : ""} · {formatWhole(option.output)} W</span></Link>)}</div></div>}
+          <p className="sizing-note">{t.sizingDisclaimer}</p>
           <p className="sr-only" aria-live="polite">{`${t.requiredPower} ${power} W. ${best ? `${t.recommended} ${pickName}, ${spec(best.variant)}.` : t.noneAtAll}`}</p>
-        </div>
-        <div className="sizing-formula">
-          <span className="eyebrow">{t.method}</span>
-          <p dir="ltr">{formatDecimal(surface, locale)} m² × {formatDecimal(ceiling, locale, 2)} m × {coefficient} W/m³ = {formatWhole(power)} W</p>
-          <details className="soft-details">
-            <summary>{t.howCalculated}</summary>
-            <div className="soft-details-body">
-              <p className="formula-words"><bdi>{t.formula}</bdi></p>
-              <p className="specification-note">{family.sizing === "electric" ? t.sizingElectric : t.sizingThermal} {t.sizingDisclaimer}</p>
-            </div>
-          </details>
         </div>
       </div>
     </div>

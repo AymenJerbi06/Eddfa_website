@@ -1,10 +1,10 @@
 import { Fragment, type ReactNode } from "react";
 import Link from "next/link";
 import { Asterisk, CheckCircle2, ChevronDown, ChevronRight, FileText, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
-import { asset, certificateHref, company, families, messages, pageContentId, whatsappHref, type CatalogProduct, type Locale, type ProductFamily } from "@/lib/content";
+import { asset, certificateHref, company, families, messages, pageContentId, whatsappHref, type CatalogProduct, type FamilyId, type Locale, type ProductFamily } from "@/lib/content";
 import type { QuoteQuery } from "@/lib/quote";
 import { Photo } from "./media";
-import { HeroSlides, HeroTimer } from "./hero-slides";
+import { HeroRange, HeroSlides, HeroTimer, HeroTouch, HeroWords } from "./hero-slides";
 import { PhoneMenu } from "./menus";
 import { PillLink, QuoteLink } from "./site-shell";
 import { ProjectCarousel, GalleryGrid } from "./galleries";
@@ -23,8 +23,9 @@ import { DetailSpots } from "./details";
 import { Lines } from "./lines";
 import { RadiatorMark } from "./radiator-mark";
 import { Emblem } from "./emblem";
-import { FilmLoop, ScrubFilm, type LoopName } from "./film";
+import { FilmLoop, ScrubFilm } from "./film";
 import { HeroNext } from "./hero-next";
+import { RangeRoom } from "./range-room";
 
 // A section's title (short sentences, the second one lighter) and, when it has one, a line under it.
 function SectionIntro({ title, text }: { title: string; text?: string }) {
@@ -32,13 +33,13 @@ function SectionIntro({ title, text }: { title: string; text?: string }) {
 }
 
 // The top of the inner pages, the same on every one (the user, 25 November 2026: like the Photos page): a charcoal band
-// with the page's title over a Higgsfield film (the range's own room for EDEN and ECLAT, EDDFA's aluminium tubes
-// everywhere else) and the breadcrumbs under it, nothing else. The page itself starts on the marble plate under it,
-// with its own chip track first when it has one (PageTrack).
+// with the page's title over EDDFA's aluminium tubes, filmed, and the breadcrumbs under it, nothing else. A range's page shows
+// its own article there, in its room (since 22 December 2026, all six), and its colours at the end of the breadcrumbs' line.
+// The page itself starts on the marble plate under it, with its own chip track first when it has one (PageTrack).
 type Crumb = { href: string; label: string };
-function PageBanner({ locale, title, label, film = "aluminium", trail = [] }: { locale: Locale; title: string; label: string; film?: LoopName; trail?: Crumb[] }) {
-  return <section className={`band page-banner${film === "aluminium" ? "" : " range-banner"}`}>
-    <FilmLoop name={film} wide className="banner-film" /><div className="banner-shade" aria-hidden="true" />
+function PageBanner({ locale, title, label, range, trail = [] }: { locale: Locale; title: string; label: string; range?: FamilyId; trail?: Crumb[] }) {
+  return <section className={`band page-banner${range ? " range-banner" : ""}`}>
+    {range ? <RangeRoom locale={locale} family={range} /> : <FilmLoop name="aluminium" wide className="banner-film" />}<div className="banner-shade" aria-hidden="true" />
     <div className="container banner-copy"><h1 className="title"><Lines text={title} /></h1></div>
     <div className="container crumb-row"><nav className="breadcrumbs" aria-label={messages[locale].breadcrumbs}><Link href={`/${locale}`}>{messages[locale].nav[0]}</Link>{trail.map(crumb => <Fragment key={crumb.href}><ChevronRight size={14} className="directional-icon" /><Link href={crumb.href}>{crumb.label}</Link></Fragment>)}<ChevronRight size={14} className="directional-icon" /><span aria-current="page"><bdi>{label}</bdi></span></nav></div>
   </section>;
@@ -101,7 +102,7 @@ export function CallToAction({ locale }: { locale: Locale }) {
 export function HomePage({ locale, products }: { locale: Locale; products: CatalogProduct[] }) {
   const t = messages[locale];
   return <>
-    <section className="hero"><HeroSlides locale={locale} /><div className="hero-shade" /><div className="container hero-content"><h1><span className="hero-brand">EDDFA</span>{t.heroTitle}</h1><p>{t.heroText}</p><div className="hero-actions"><Link href={`/${locale}/contact`} className="pill-button light">{t.contact}</Link><Link href={`/${locale}/produits`} className="pill-button light hero-products">{t.heroProducts}</Link><HeroTimer /></div></div><HeroNext label={t.what} target="about-eddfa" /></section>
+    <section className="hero"><HeroSlides locale={locale} /><div className="hero-shade" /><div className="container hero-content"><h1 className="sr-only">EDDFA. {t.heroTitle}</h1><p className="sr-only">{t.heroText}</p><HeroWords locale={locale} /><div className="hero-actions"><Link href={`/${locale}/contact`} className="pill-button light">{t.contact}</Link><HeroRange locale={locale} /><HeroTimer locale={locale} /></div></div><HeroTouch locale={locale} /><HeroNext label={t.what} target="about-eddfa" /></section>
     <AboutSection locale={locale} />
     <ScrollStory locale={locale} />
     <HomeGuide locale={locale} />
@@ -148,7 +149,7 @@ export function FamilyPage({ locale, family, products }: { locale: Locale; famil
   const rows = items.flatMap(product => product.variants.filter(variant => variant.dimensions[0] > 0).map(variant => ({ product, variant })));
   const quoteQuery = items.length ? "" : `?gamme=${family.id}`;
   return <>
-    <PageBanner locale={locale} title={`${family.name}\n${family.kind[locale]}`} label={family.name} film={family.id === "eden" || family.id === "eclat" ? family.id : "aluminium"} trail={[{ href: `/${locale}/produits`, label: t.nav[2] }]} />
+    <PageBanner locale={locale} title={`${family.name}\n${family.kind[locale]}`} label={family.name} range={family.id} trail={[{ href: `/${locale}/produits`, label: t.nav[2] }]} />
     <section className="section plate page-section has-banner"><Emblem side="end" /><div id={pageContentId} className="container page-content-target">
       <PageTrack label={t.rangesNav} links={families.map(item => ({ href: `/${locale}/produits/${item.id}`, label: item.name, current: item.id === family.id }))} />
       <div className="family-intro"><div><h2 className="title">{family.summary[locale]}</h2>{family.intro.map(paragraph => <p key={paragraph.fr}>{paragraph[locale]}</p>)}</div>

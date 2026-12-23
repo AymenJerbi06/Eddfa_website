@@ -67,12 +67,12 @@ function flyToQuote(from: HTMLElement) {
   flight.oncancel = () => token.remove();
 }
 
-export function AddToQuote({ locale, lineId, quantity = 1, className = "pill-button primary" }: { locale: Locale; lineId: string; quantity?: number; className?: string }) {
+export function AddToQuote({ locale, lineId, quantity = 1, className = "pill-button primary", onAdd }: { locale: Locale; lineId: string; quantity?: number; className?: string; onAdd?: () => void }) {
   const t = messages[locale];
   const count = basketSize(useBasket());
   const [added, setAdded] = useState(0);
   return <div className="add-to-quote">
-    <button type="button" className={`${className}${added ? " added" : ""}`} onClick={event => { addToBasket(lineId, quantity); setAdded(value => value + 1); flyToQuote(event.currentTarget); }}>
+    <button type="button" className={`${className}${added ? " added" : ""}`} onClick={event => { onAdd?.(); addToBasket(lineId, quantity); setAdded(value => value + 1); flyToQuote(event.currentTarget); }}>
       {added ? <><Check size={18} strokeWidth={2.6} key={added} className="added-check" />{t.addedToQuote}</> : <>{t.addToQuote}<Plus size={18} /></>}
     </button>
     {added > 0 && <Link className="text-link quote-next" href={`/${locale}/devis`} aria-live="polite"><span>{t.viewQuote} ({count})</span><ChevronRight size={16} className="directional-icon" /></Link>}

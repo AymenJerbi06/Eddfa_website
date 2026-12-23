@@ -70,8 +70,9 @@ test("active image records only use existing EDDFA renditions", () => {
     assert.ok(path.startsWith("/eddfa/"));
     assert.ok(existsSync(new URL(`../public${path.replace(/\.webp$/, ".optimized.webp")}`, import.meta.url)), path);
   }
-  // 18 December 2026 (evening): the scenes made from EDDFA's photos of each article, two of them landscape.
-  assert.equal(inspirations.length, 22);
+  // 18 December 2026 (evening): the scenes made from EDDFA's photos of each article, two of them landscape. Five more on
+  // 22 December 2026: EDEN 150 and ECLAT NOUNOU in their two colours, and ECLIPSE's broom screwing on.
+  assert.equal(inspirations.length, 27);
   assert.equal(inspirations.filter(i => i.wide).length, 2);
   for (const document of products.flatMap(p => p.documents ?? [])) assert.ok(existsSync(new URL(`../public${document.href}`, import.meta.url)), document.href);
   assert.ok(existsSync(new URL("../public/eddfa/certificat-veritas-en442.pdf", import.meta.url)));
@@ -79,14 +80,14 @@ test("active image records only use existing EDDFA renditions", () => {
 
 test("quote variant descriptions distinguish electrical and thermal power", () => {
   const variant = products.find(p => p.id === "eclat-confort")!.variants[3];
-  assert.equal(variantLabel(variant), "1200 × 500 mm · 600 W");
+  assert.equal(variantLabel(variant), "120 × 50 cm · 600 W");
   assert.match(variantSummary(variant, "fr"), /Puissance de la résistance: 600 W/);
   assert.match(variantSummary(variant, "fr"), /Puissance thermique: 680 W/);
   assert.match(variantSummary(variant, "ar"), /600 W/);
-  assert.match(variantSummary(variant, "ar"), /1200 × 500 × 25 mm/);
+  assert.match(variantSummary(variant, "ar"), /120 × 50 × 2.5 cm/);
   assert.match(variantSummary(variant, "en"), /Element power: 600 W/);
   const nounou = products.find(p => p.id === "eclat-nounou")!.variants[1];
   assert.equal(variantLabel(nounou), "Confort · 200 W");
   const michelaire = products.find(p => p.id === "extra-michelaire")!.variants[0];
-  assert.equal(variantLabel(michelaire), "800 mm · E 450", "no width where EDDFA gives none");
+  assert.equal(variantLabel(michelaire), "80 cm · E 45", "no width where EDDFA gives none");
 });

@@ -20,11 +20,11 @@
     "embla-carousel-react": "^8.6.0",
     "jose": "^6.2.12",
     "lucide-react": "^0.577.0",
-    "next": "16.4.0",
+    "next": "16.4.6",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "sharp": "^0.35.5",
-    "zod": "^4.6.5"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

@@ -2,14 +2,14 @@ import Link from "next/link";
 import { ChevronRight, FileText } from "lucide-react";
 import { asset, families, messages, newRanges, rangeTiles, type CatalogProduct, type Locale } from "@/lib/content";
 import { Photo } from "./media";
+import { FollowedPhoto } from "./paint";
 import { Lines } from "./lines";
 import { Emblem } from "./emblem";
-import { FilmLoop, type LoopName } from "./film";
-import { ModelChips, RangeCardShell, RangePreview } from "./quick-view";
+import { ModelChips, RangeCardShell, RangePhoto } from "./quick-view";
 
 // « A eau chaude ou électrique : Nous répondons à votre besoin » (the client's notes, 18 December 2026): the three
-// towel-radiator ranges side by side on the charcoal band. EDEN and ECLAT each in its own room, filmed (the film plays
-// only while it is on screen), EXTRA in EDDFA's own photo of the MICHELAIRE. Each card's models are one tap away:
+// towel-radiator ranges side by side on the charcoal band, each in its own room, with the exact radiator in the colours it is
+// sold in (since 22 December 2026: the two films before showed an approximate one). Each card's models are one tap away:
 // pointing at a model shows it in the card's picture, a click opens it in a quick view. EXTRA's card offers the two
 // ways in the client asked for: its model, MICHELAIRE, and the whole range. The other ranges in one quiet row
 // underneath.
@@ -21,9 +21,8 @@ export function RangeDuo({ locale, products }: { locale: Locale; products: Catal
     <div className="section-intro"><h2 className="title"><Lines text={t.rangesTitle} /></h2></div>
     <div className="range-duo range-trio">{main.map(family => {
       const models = products.filter(product => product.category === family.id);
-      const film = family.id === "eden" || family.id === "eclat";
       return <RangeCardShell key={family.id} className={`range-card range-${family.id}`}>
-        <Link className="range-card-photo" href={`/${locale}/produits/${family.id}`} tabIndex={-1} aria-hidden="true">{film ? <FilmLoop name={family.id as LoopName} /> : family.image && <Photo src={family.image} alt="" sizes="(max-width: 921px) 100vw, 34vw" />}<RangePreview locale={locale} /></Link>
+        {family.room && <RangePhoto locale={locale} href={`/${locale}/produits/${family.id}`} src={family.room} sizes="(max-width: 921px) 100vw, 34vw" />}
         <div className="range-card-body">
           <span className="range-card-kind">{family.kind[locale]}</span>
           <h3><Link href={`/${locale}/produits/${family.id}`}><bdi>{family.name}</bdi></Link></h3>
@@ -70,7 +69,7 @@ export function Exigences({ locale }: { locale: Locale }) {
           </li>;
         })}</ul>
       </div>
-      <figure className="commitment-photo"><Photo src={asset("scene-eden-80-detail")} alt={t.detailAlt} sizes="(max-width: 921px) 100vw, 40vw" /></figure>
+      <figure className="commitment-photo"><FollowedPhoto src={asset("scene-eden-80-pres-noir")} alt={t.detailAlt} sizes="(max-width: 921px) 100vw, 40vw" /></figure>
     </div>
   </section>;
 }
