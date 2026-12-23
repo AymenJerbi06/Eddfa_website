@@ -233,6 +233,8 @@ export async function pourOver(canvas: HTMLCanvasElement, sources: [string, stri
     to(side, from = null) {
       // Already on its way there: a hand can still join in, and the paint runs from it too.
       if (job.aim === side && !(from && job.fronts.length)) return;
+      // Poured by the page itself while a hand's patch is on the metal: it runs from there.
+      if (!from && hand.to && hand.r > 1) from = { x: hand.trail[0].x, y: hand.trail[0].y, reach: hand.reach };
       job.aim = side;
       if (stage !== ready) { job.base = job.told = side; rest(side); return; }
       if (job.fronts.length === MOST) job.base = job.fronts.shift()!.side;

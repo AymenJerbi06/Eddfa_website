@@ -576,13 +576,14 @@ address { font-style: normal; }
 .hero-timer-tube::before { content: ""; position: absolute; inset: -27px -3px -14px; }
 .hero-timer-tube:focus-visible { outline: 2px solid var(--brass-deep); outline-offset: 5px; }
 .hero-timer-tube:active { scale: 0.94 1.6; transition-duration: 0.09s; }
-.hero-timer.is-held .hero-timer-heat { animation-play-state: paused; }
 .hero-timer:not(.is-running) .is-now .hero-timer-heat { transform: none; }
 @media (hover: hover) { .hero-timer-tube:hover { scale: 1 2.4; background: rgb(35 37 38 / 32%); } }
 .hero-timer-heat { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(90deg, var(--brass-deep), var(--brass)); transform: scaleX(0); transform-origin: left center; transition: transform 0.55s cubic-bezier(0.22, 0.68, 0.2, 1) calc(var(--i, 0) * 60ms); }
 [dir="rtl"] .hero-timer-heat { background: linear-gradient(270deg, var(--brass-deep), var(--brass)); transform-origin: right center; }
 .hero-timer-tube.is-warm .hero-timer-heat { transform: none; transition: none; animation: hero-timer-glow 0.9s ease-out; }
 .hero-timer.is-running .hero-timer-tube.is-now .hero-timer-heat { transition: none; animation: hero-timer-heat var(--slide-ms, 5s) linear both; }
+/* While the loop waits, its line waits too. After the rule above, and at least as strong: `animation` sets it running again. */
+.hero-timer.is-running.is-held .hero-timer-tube.is-now .hero-timer-heat { animation-play-state: paused; }
 @keyframes hero-timer-heat { from { transform: scaleX(0); } to { transform: none; } }
 @keyframes hero-timer-glow { 0% { box-shadow: 0 0 0 0 rgb(201 169 110 / 0%); scale: 1 1; } 25% { box-shadow: 0 0 8px 1px rgb(201 169 110 / 85%); scale: 1.04 1.7; } 100% { box-shadow: 0 0 0 0 rgb(201 169 110 / 0%); scale: 1 1; } }
 @media (max-width: 640px) {

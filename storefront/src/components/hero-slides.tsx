@@ -20,20 +20,23 @@ import { TouchCue } from "./touch-cue";
 // The visitor can lead it too (the user, the same day: more interactive): a swipe turns it like a page, and the segments of
 // <HeroTimer />, right above the buttons and exactly as wide as them, each lead to their article. The segment on screen
 // fills with heat during its five seconds, glows once when full and stays warm; when the loop starts again they cool down
-// one after the other. While the visitor points at the segments, or goes through them with the keyboard, the loop waits.
+// one after the other. While the visitor points at the segments, or goes through them with the keyboard, the loop waits, and so
+// does its line.
 // Its articles can be painted too (the user, the same afternoon: « the shape and the image of the background the same », « the
 // first section … something more interactive »; then in the evening: the colour button beside the radiator is « not integrated »,
 // remove it). So nothing is drawn over the picture: the radiator itself answers. <HeroTouch /> lies over the metal of EDEN, ECLAT and
 // EXTRA; the other colour shows where the hand is, and a click or a tap lets it run from there. So that visitors know, the loop
 // shows it by itself: two seconds into its five, the paint runs down the radiator on screen, white to black or back. The first
 // colour a visitor picks ends that: every radiator then comes in it, for the visit. A small cue at the radiator's edge invites them to
-// (touch-cue.tsx; the user, later that evening).
+// (touch-cue.tsx; the user, later that evening). Neither a hand on the radiator nor a click stops the loop (the user, once it was
+// online: « when I click on changing the color the sliding part that changes the products stops »).
 // The second button follows as well: <HeroRange /> leads to the range on screen.
 // HeroSlides keeps the time and the colours, and shares them with the words, the timer, the radiator and the button through a
 // small store.
 export const SLIDE_MS = 5000;
-// When the loop paints the radiator on screen by itself, and how long a picture stays after a visitor has painted it.
-const POUR_MS = 2000, LOOK_MS = 7000;
+// When the loop paints the radiator on screen by itself. How long a picture stays at least once a visitor has painted it (the paint runs
+// for 1.2 s, then there is a second to see it), and from the moment a finger or a mouse button goes down (what was pressed answers).
+const POUR_MS = 2000, SHOW_MS = 2200, PRESS_MS = 700;
 
 type HeroClock = { count: number; active: number; past: number; way: number; swiped: boolean; running: boolean; held: boolean; cooling: boolean; ready: boolean; seen: boolean; paints: Record<string, Paint> };
 // The colours each picture can take, and the one it starts in.
@@ -51,6 +54,11 @@ const listeners = new Set<() => void>();
 function publish(next: HeroClock) { clock = next; listeners.forEach(listener => listener()); }
 function subscribe(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener); }; }
 const useHeroClock = () => useSyncExternalStore(subscribe, () => clock, () => idle);
+/** The line of the picture on screen, slowed down to end with it: it never stops, and never goes back. */
+function endWith(slides: HTMLElement | null, ms: number) {
+  const line = slides?.closest(".hero")?.querySelector(".hero-timer-tube.is-now .hero-timer-heat")?.getAnimations()[0];
+  line?.updatePlaybackRate(Math.max(1, SLIDE_MS - Number(line.currentTime ?? 0)) / ms);
+}
 
 export function HeroSlides({ locale }: { locale: Locale }) {
   const count = heroSlides.length;
@@ -64,10 +72,11 @@ export function HeroSlides({ locale }: { locale: Locale }) {
   // The loop and its timer start together once the page is ready in the browser, so the heat and the picture keep time.
   const [ready, setReady] = useState(false);
   const [cooling, setCooling] = useState(false);
-  const left = useRef({ at: 0, ms: SLIDE_MS });
+  const left = useRef({ at: 0, ms: SLIDE_MS, times: 0 });
   const seen = usePageSeen() || still;
   const [paints, setPaints] = useState(firstPaints);
-  const [looking, setLooking] = useState(0);
+  const [asked, setAsked] = useState({ times: 0, ms: 0 });
+  const stay = useCallback((ms: number) => setAsked(({ times }) => ({ times: times + 1, ms })), []);
   const [near, setNear] = useState(false);
   // The visitor has picked a colour (now, or earlier in the visit): the loop no longer changes it by itself.
   const chosen = useRef(false);
@@ -95,18 +104,20 @@ export function HeroSlides({ locale }: { locale: Locale }) {
   const paint = useCallback((next: Paint) => {
     const { at, id, paint: coming } = poured.current, joins = !chosen.current && id === heroSlides[clock.active].id && performance.now() - at < 1100, picked = joins ? coming : next;
     if (joins) joinPaint(heroSlides[clock.active].wide);
-    inColour(picked); choosePaint(picked, true); setLooking(value => value + 1);
-  }, [inColour]);
-  useEffect(() => { if (!looking) return; const timer = window.setTimeout(() => setLooking(0), LOOK_MS); return () => window.clearTimeout(timer); }, [looking]);
-  useEffect(() => { setLooking(0); setNear(false); }, [active]);
-  const running = ready && count > 1 && !still, waiting = !seen || hidden || held || looking > 0;
+    inColour(picked); choosePaint(picked, true); stay(SHOW_MS);
+  }, [inColour, stay]);
+  useEffect(() => { setNear(false); }, [active]);
+  const running = ready && count > 1 && !still, waiting = !seen || hidden || held;
   // Five seconds a picture, less what has already gone by when it was made to wait. When the loop starts again, the full
   // tubes stay warm a moment (the last one glows), then cool down one by one; the two changes are made together, so the
   // tubes never lose their warmth for a frame.
   useEffect(() => {
     if (!running || waiting) return;
-    if (left.current.at !== active) left.current = { at: active, ms: SLIDE_MS };
-    const slot = left.current, began = performance.now();
+    if (left.current.at !== active) left.current = { at: active, ms: SLIDE_MS, times: asked.times };
+    // Pressed or painted by a visitor in its last moments, a picture stays just long enough for it to be seen.
+    const slot = left.current, began = performance.now(), least = slot.times === asked.times ? 500 : asked.ms;
+    slot.times = asked.times;
+    if (slot.ms < least) endWith(box.current, slot.ms = least);
     const timer = window.setTimeout(() => {
       if (active + 1 === count) setCooling(true);
       setTurn({ active: (active + 1) % count, past: active, way: 1, swiped: false });
@@ -122,8 +133,8 @@ export function HeroSlides({ locale }: { locale: Locale }) {
         setPaints(current => ({ ...current, [id]: next }));
       }, rest),
     ] : [];
-    return () => { [timer, ...pours].forEach(item => window.clearTimeout(item)); slot.ms = Math.max(500, slot.ms - (performance.now() - began)); };
-  }, [running, waiting, active, count]);
+    return () => { [timer, ...pours].forEach(item => window.clearTimeout(item)); slot.ms -= performance.now() - began; };
+  }, [running, waiting, active, count, asked]);
   useEffect(() => { for (const slide of heroSlides) if (paints[slide.id]) shownLast.set(slide.family, paints[slide.id]); }, [paints]);
   useEffect(() => { publish({ count, ...turn, running, held: waiting, cooling, ready: ready && count > 1, seen, paints }); }, [count, turn, running, waiting, cooling, ready, seen, paints]);
   useEffect(() => { lead = { go, hold: setHeld, paint, near: () => setNear(true) }; return () => { lead = nobody; publish(idle); }; }, [go, paint]);
@@ -167,12 +178,14 @@ export function HeroSlides({ locale }: { locale: Locale }) {
       }
       from = null; sideways = false;
     };
+    const press = () => stay(PRESS_MS);
+    hero.addEventListener("pointerdown", press);
     hero.addEventListener("touchstart", start, { passive: true });
     hero.addEventListener("touchmove", move, { passive: false });
     hero.addEventListener("touchend", end);
     hero.addEventListener("touchcancel", end);
-    return () => { hero.removeEventListener("touchstart", start); hero.removeEventListener("touchmove", move); hero.removeEventListener("touchend", end); hero.removeEventListener("touchcancel", end); };
-  }, [count, go, locale]);
+    return () => { hero.removeEventListener("pointerdown", press); hero.removeEventListener("touchstart", start); hero.removeEventListener("touchmove", move); hero.removeEventListener("touchend", end); hero.removeEventListener("touchcancel", end); };
+  }, [count, go, stay, locale]);
   return <>
     <div ref={box} className="hero-slides" aria-hidden="true">
       {heroSlides.map((item, index) => loaded.has(index) && (own[item.id] ? <PaintedHero key={item.id} wide={item.wide} tall={item.tall} paint={paints[item.id]} warm={near && index === active} live={index === active} priority={index === 0} className={`hero-poster${index === active ? " is-shown" : ""}`} /> : <HeroPhoto key={item.id} wide={locale === "ar" && item.wideRtl ? item.wideRtl : item.wide} tall={locale === "ar" && item.tallRtl ? item.tallRtl : item.tall} priority={index === 0} className={`hero-poster${index === active ? " is-shown" : ""}${item.keepText ? " keep-text" : ""}${locale === "ar" && item.wideRtl ? " is-rtl-cut" : ""}`} />))}

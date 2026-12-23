@@ -357,8 +357,8 @@ test("nothing turns, glides or counts by itself but the first section's loop the
   // 5 secondes ». It waits in a hidden tab and never runs by itself for reduced motion. Since 22 December 2026 the visitor
   // can lead it (the user: more interactive): a swipe, or a tap on the timer's segments; it waits while they point at them.
   const slides = source("../src/components/hero-slides.tsx");
-  assert.ok(slides.includes("export const SLIDE_MS = 5000;") && slides.includes("const running = ready && count > 1 && !still, waiting = !seen || hidden || held || looking > 0;") && slides.includes("if (!running || waiting) return;"));
-  assert.ok(slides.includes("const POUR_MS = 2000, LOOK_MS = 7000;") && slides.includes("rest > 0 && !chosen.current && !spare ? ["), "the loop also shows each radiator's other colour, until the visitor picks one; then the picture stays long enough to be looked at");
+  assert.ok(slides.includes("export const SLIDE_MS = 5000;") && slides.includes("const running = ready && count > 1 && !still, waiting = !seen || hidden || held;") && slides.includes("if (!running || waiting) return;"));
+  assert.ok(slides.includes("const POUR_MS = 2000, SHOW_MS = 2200, PRESS_MS = 700;") && slides.includes("rest > 0 && !chosen.current && !spare ? ["), "the loop also shows each radiator's other colour, until the visitor picks one");
   assert.ok(slides.includes('matchMedia("(prefers-reduced-motion: reduce)")') && slides.includes('className="hero-slides" aria-hidden="true">'));
   assert.ok(!/hero-reel|Pause|aria-live/.test(slides), "no bar and no pause button over the pictures");
   assert.ok(slides.includes('addEventListener("touchmove", move, { passive: false })') && slides.includes("if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { from = null; return; }"), "a sideways swipe turns it, a vertical one stays the page's scroll");

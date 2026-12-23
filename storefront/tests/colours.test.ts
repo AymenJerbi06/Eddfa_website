@@ -93,7 +93,20 @@ test("a small cue at the lower right edge of the radiator invites the visitor to
   assert.deepEqual([messages.fr.touchCue, messages.ar.touchCue, messages.en.touchCue], [{ mouse: "CLIQUEZ", finger: "TOUCHEZ" }, { mouse: "انقر", finger: "المسه" }, { mouse: "CLICK", finger: "TAP" }]);
   assert.ok(cue.includes('<span className="cue-ring">') && css.includes(".touch-cue.is-calling .cue-ring { animation: touch-call 1.8s infinite; }"), "the ring of « Fabricant tunisien », calling at the same pace");
   assert.ok(cue.includes('aria-hidden="true"') && css.includes("@media (prefers-reduced-motion: reduce) { .touch-cue, .touch-cue .cue-ring { animation: none !important; } }"));
-  assert.ok(slides.includes("const POUR_MS = 2000, LOOK_MS = 7000;"), "the colour still changes by itself while nobody has clicked");
+  assert.ok(slides.includes("const POUR_MS = 2000, SHOW_MS"), "the colour still changes by itself while nobody has clicked");
+});
+
+// The user, once it was online: « there's a glitch when I click on changing the color the sliding part that changes the products stops ».
+// A click made the picture wait seven seconds, a mouse left on the radiator held it for good, and the line went on filling meanwhile.
+test("neither a hand on the radiator nor a click stops the first section's loop, and its line ends with the picture", () => {
+  const slides = source("../src/components/hero-slides.tsx"), paint = source("../src/components/paint.tsx"), css = source("../src/app/globals.css");
+  const touch = paint.slice(paint.indexOf("export function RadiatorTouch"), paint.indexOf("export function PaintDots"));
+  assert.ok(touch.includes("onPointerEnter={() => onNear?.()}") && touch.includes("onPointerLeave={() => feel(null)}"), "a mouse on the metal holds nothing");
+  assert.ok(touch.includes('if (event.target.matches(":focus-visible")) hold(true); }} onBlur={() => hold(false)}') && touch.includes("useEffect(() => () => letGo.current(false), []);"), "only the keyboard's focus does, until it leaves");
+  assert.ok(slides.includes("inColour(picked); choosePaint(picked, true); stay(SHOW_MS);") && slides.includes("if (slot.ms < least) endWith(box.current, slot.ms = least);"), "a picture painted in its last moments stays until its colour has been seen, no longer");
+  assert.ok(slides.includes('hero.addEventListener("pointerdown", press);'), "and one that has just been pressed stays under the finger");
+  const line = css.indexOf(".hero-timer.is-running .hero-timer-tube.is-now .hero-timer-heat {"), rest = css.indexOf(".hero-timer.is-running.is-held .hero-timer-tube.is-now .hero-timer-heat { animation-play-state: paused; }");
+  assert.ok(line > 0 && rest > line, "the line waits when the loop does: this rule must come after, and be as strong as, the one that sets it running");
 });
 
 test("the live 3D radiator is built from EDDFA's own measures", () => {

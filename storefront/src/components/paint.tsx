@@ -203,7 +203,7 @@ function standsAt(img: HTMLImageElement | null, pictures: { wide: string; tall: 
 export function RadiatorTouch({ locale, range, pictures, photo, value, onPick, onNear, onHold, children }: { locale: Locale; range: string; pictures: { wide: string; tall: string }; photo: string; value: Paint; onPick: (paint: Paint) => void; onNear?: () => void; onHold?: (on: boolean) => void; children?: ReactNode }) {
   const button = useRef<HTMLButtonElement>(null);
   const [place, setPlace] = useState<Place | null>(null);
-  const press = useRef<{ x: number; y: number; moved: boolean } | null>(null), last = useRef<Spot | null>(null);
+  const press = useRef<{ x: number; y: number; moved: boolean } | null>(null), last = useRef<Spot | null>(null), holds = useRef(false);
   const room = sceneOf(pictures.wide), paints = room?.scene.paints ?? [], other = paints.find(item => item !== value) ?? value;
   const feel = (spot: Spot | null) => { if (room) touched.get(room.name)?.feel(spot); };
   useEffect(() => {
@@ -216,6 +216,11 @@ export function RadiatorTouch({ locale, range, pictures, photo, value, onPick, o
     return () => { size.disconnect(); if (room) touched.get(room.name)?.feel(null); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [photo, room?.name]);
+  // Reached from the keyboard, the radiator stays for as long as it has the focus (`onHold`). A hand on it, or a click, holds nothing.
+  const hold = (on: boolean) => { if (holds.current === on) return; holds.current = on; onHold?.(on); };
+  const letGo = useRef(hold);
+  letGo.current = hold;
+  useEffect(() => () => letGo.current(false), []);
   // From the screen to the radiator's own centimetres.
   const spotOf = (event: HandEvent) => {
     if (!place) return null;
@@ -226,8 +231,8 @@ export function RadiatorTouch({ locale, range, pictures, photo, value, onPick, o
   };
   return <button ref={button} type="button" className="radiator-touch" style={place ? { left: place.left, top: place.top, width: place.width, height: place.height } : { visibility: "hidden" }}
     aria-label={messages[locale].touchPaint.replace("{range}", range).replace("{paint}", paintName(value, locale)).replace("{other}", paintName(other, locale))}
-    onPointerEnter={event => { onNear?.(); if (event.pointerType === "mouse") { onHold?.(true); feel(spotOf(event)); } }}
-    onPointerDown={event => { press.current = { x: event.clientX, y: event.clientY, moved: false }; if (event.pointerType !== "mouse") { feel(null); feel(spotOf(event)); } }}
+    onPointerEnter={() => onNear?.()}
+    onPointerDown={event => { press.current = { x: event.clientX, y: event.clientY, moved: false }; const spot = spotOf(event); if (event.pointerType !== "mouse") { feel(null); feel(spot); } }}
     onPointerMove={event => {
       const from = press.current;
       if (from && !from.moved && Math.hypot(event.clientX - from.x, event.clientY - from.y) > 12) { from.moved = true; if (event.pointerType !== "mouse") feel(null); }
@@ -235,8 +240,8 @@ export function RadiatorTouch({ locale, range, pictures, photo, value, onPick, o
     }}
     onPointerUp={event => { if (event.pointerType !== "mouse") feel(null); }}
     onPointerCancel={() => { feel(null); press.current = null; }}
-    onPointerLeave={event => { feel(null); if (event.pointerType === "mouse") onHold?.(false); }}
-    onFocus={event => { onNear?.(); if (event.target.matches(":focus-visible")) onHold?.(true); }} onBlur={() => onHold?.(false)}
+    onPointerLeave={() => feel(null)}
+    onFocus={event => { onNear?.(); if (event.target.matches(":focus-visible")) hold(true); }} onBlur={() => hold(false)}
     onClick={event => {
       const byHand = event.detail > 0, swiped = byHand && press.current?.moved;
       press.current = null;
