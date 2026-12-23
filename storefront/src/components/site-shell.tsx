@@ -11,6 +11,7 @@ import { Emblem } from "./emblem";
 import { BasketCount } from "./basket";
 import { EddfaLogo } from "./logo";
 import { Photo } from "./media";
+import { curtainCovers } from "./motion";
 
 const quoteIndex = navPaths.indexOf("/devis");
 
@@ -127,7 +128,8 @@ export function SiteShell({ locale, products, adminAvailable, children }: { loca
   const leftAt = useRef(0);
   // The first page's logo warms up after the opening; later pages', right after the curtain lifts.
   const firstPath = useRef<string | null>(pathname);
-  const show = (next: CurtainPhase) => { phase.current = next; setCurtain(next); };
+  const curtainBox = useRef<HTMLDivElement>(null);
+  const show = (next: CurtainPhase) => { phase.current = next; setCurtain(next); curtainCovers(next !== "idle"); };
   // Every link of the site opens its page at the top (the user, 25 November 2026), out of sight under the curtain. A
   // link to a part of a page (…#choisir) still lands on that part, and Back and Forward keep their place.
   const toTop = useRef(false);
@@ -136,9 +138,12 @@ export function SiteShell({ locale, products, adminAvailable, children }: { loca
     toTop.current = false;
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   }, [pathname]);
-  // The opening on load: the curtain lifts by itself (CSS); this only sets it aside once it is gone.
+  // The opening on load: the curtain lifts by itself (CSS); this only sets it aside once it is gone. On a slow phone the page
+  // may wake up after that.
   useEffect(() => {
-    const timer = window.setTimeout(() => { if (phase.current === "intro") show("idle"); }, 2000);
+    const gone = () => { if (phase.current === "intro") show("idle"); };
+    if (curtainBox.current && getComputedStyle(curtainBox.current).visibility === "hidden") { gone(); return; }
+    const timer = window.setTimeout(gone, 2000);
     return () => window.clearTimeout(timer);
   }, []);
   // The next page is here: the logo has been up long enough, so the curtain lifts.
@@ -185,7 +190,7 @@ export function SiteShell({ locale, products, adminAvailable, children }: { loca
   return <CatalogContext.Provider value={products}>
     <div lang={locale} dir={isRtl(locale) ? "rtl" : "ltr"} className="site-shell" data-page={quotePage ? "devis" : undefined} data-scrolled={scrolled ? "" : undefined}>
       {routing && <span className="route-progress" aria-hidden="true" />}
-      <div className={`page-curtain is-${curtain}`} style={origin ? { "--cx": `${origin.x}px`, "--cy": `${origin.y}px` } as React.CSSProperties : undefined} aria-hidden="true"
+      <div className={`page-curtain is-${curtain}`} ref={curtainBox} style={origin ? { "--cx": `${origin.x}px`, "--cy": `${origin.y}px` } as React.CSSProperties : undefined} aria-hidden="true"
         onAnimationEnd={event => { if (event.target === event.currentTarget && event.animationName === "curtain-lift") show("idle"); }}>
         <span className="curtain-glow" />
         <EddfaLogo className="curtain-logo" />

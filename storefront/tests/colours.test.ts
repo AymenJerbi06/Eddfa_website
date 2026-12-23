@@ -84,6 +84,18 @@ test("in the first section and at the top of the ranges' pages, the radiator its
   assert.ok(flow.includes("if (!felt) jobs.delete(job);"), "nothing is drawn once the hand rests or has gone");
 });
 
+// The user, 22 December 2026, late evening: « just like an indication of click on it … permanent … like the fabricant tunisien thing …
+// it should change automatically if nothing happens », then « bottom right, at the edge of every product ».
+test("a small cue at the lower right edge of the radiator invites the visitor to touch it, in the first section's own style", () => {
+  const cue = source("../src/components/touch-cue.tsx"), slides = source("../src/components/hero-slides.tsx"), css = source("../src/app/globals.css");
+  assert.ok(slides.includes("{seen && <TouchCue locale={locale} calls={!done} />}</RadiatorTouch>"), "part of the radiator's own button; it stays there after a click");
+  assert.ok(css.includes(".touch-cue { --cue: 0; position: absolute; left: calc(100% + 12px); bottom: 14px;") && css.includes("  .touch-cue { left: calc(100% - 6px); bottom: 9px; }"), "at its lower right edge");
+  assert.deepEqual([messages.fr.touchCue, messages.ar.touchCue, messages.en.touchCue], [{ mouse: "CLIQUEZ", finger: "TOUCHEZ" }, { mouse: "انقر", finger: "المسه" }, { mouse: "CLICK", finger: "TAP" }]);
+  assert.ok(cue.includes('<span className="cue-ring">') && css.includes(".touch-cue.is-calling .cue-ring { animation: touch-call 1.8s infinite; }"), "the ring of « Fabricant tunisien », calling at the same pace");
+  assert.ok(cue.includes('aria-hidden="true"') && css.includes("@media (prefers-reduced-motion: reduce) { .touch-cue, .touch-cue .cue-ring { animation: none !important; } }"));
+  assert.ok(slides.includes("const POUR_MS = 2000, LOOK_MS = 7000;"), "the colour still changes by itself while nobody has clicked");
+});
+
 test("the live 3D radiator is built from EDDFA's own measures", () => {
   assert.deepEqual([PROFILE.width, PROFILE.depth, PROFILE.flat, HOLE, AXIS, TUBE * 2], [3.08, 2.5, 1.85, 1.85, 7.1, 2], "measured on EDDFA's studio photos (ASSET-PROVENANCE.md)");
   const made = parts(), span = (name: string, axis: 0 | 1 | 2) => { const points = made[name].p, values: number[] = []; for (let index = axis; index < points.length; index += 3) values.push(points[index]); return Math.max(...values) - Math.min(...values); };

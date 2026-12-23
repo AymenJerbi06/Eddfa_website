@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type PointerEvent as HandEvent } from "react";
+import { useEffect, useId, useRef, useState, type PointerEvent as HandEvent, type ReactNode } from "react";
 import { messages, paintName, type Locale, type Paint } from "@/lib/content";
 import type { Pour, Side, Spot } from "@/lib/paint-flow";
 import { inPaint, sceneOf, type Scene } from "@/lib/scenes";
@@ -199,8 +199,8 @@ function standsAt(img: HTMLImageElement | null, pictures: { wide: string; tall: 
 /** The radiator in the photo is its own button (the user, 22 December 2026, evening: the two dots beside it « not integrated », gone
  *  from the first section and from the top of the ranges' pages). Nothing is drawn over the picture. Point at the metal and its other
  *  colour shows there, wet, and follows the hand along the tubes; click or tap, and it runs from that very spot over the whole
- *  radiator. From the keyboard it runs from the top. The whole radiator is the target (Fitts's law). */
-export function RadiatorTouch({ locale, range, pictures, photo, value, onPick, onNear, onHold }: { locale: Locale; range: string; pictures: { wide: string; tall: string }; photo: string; value: Paint; onPick: (paint: Paint) => void; onNear?: () => void; onHold?: (on: boolean) => void }) {
+ *  radiator. From the keyboard it runs from the top. The whole radiator is the target (Fitts's law). `children`: the cue on it. */
+export function RadiatorTouch({ locale, range, pictures, photo, value, onPick, onNear, onHold, children }: { locale: Locale; range: string; pictures: { wide: string; tall: string }; photo: string; value: Paint; onPick: (paint: Paint) => void; onNear?: () => void; onHold?: (on: boolean) => void; children?: ReactNode }) {
   const button = useRef<HTMLButtonElement>(null);
   const [place, setPlace] = useState<Place | null>(null);
   const press = useRef<{ x: number; y: number; moved: boolean } | null>(null), last = useRef<Spot | null>(null);
@@ -244,7 +244,7 @@ export function RadiatorTouch({ locale, range, pictures, photo, value, onPick, o
       brush();
       start = { room: room.name, spot: byHand ? last.current : null };
       onPick(other);
-    }} />;
+    }}>{children}</button>;
 }
 
 /** The colours an article is sold in, as dots on its photo (Fitts's law: each one is a finger wide). The ring glides from one

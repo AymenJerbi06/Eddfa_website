@@ -112,10 +112,15 @@ function open(): Stage | null {
 }
 
 // The hand's patch of paint: it follows the hand a little behind (three spots, each one after the last), opens a hair past its
-// size and settles, and dries from its edge once the hand has gone. True while there is something of it to draw.
+// size and settles, and dries from its edge once the hand has gone. True while there is something of it to draw. It keeps real time
+// on a slow phone too: a long frame is worked out in several short steps.
 function follow(hand: Hand, now: number) {
-  const dt = Math.min(0.034, Math.max(0.001, (now - hand.at) / 1000));
+  let left = Math.min(0.14, Math.max(0.001, (now - hand.at) / 1000)), alive = false;
   hand.at = now;
+  while (left > 0) { const dt = Math.min(0.017, left); left -= dt; alive = move(hand, dt); }
+  return alive;
+}
+function move(hand: Hand, dt: number) {
   let moving = 0;
   hand.trail.forEach((spot, k) => {
     const to = k ? hand.trail[k - 1] : hand.to ?? spot, stiff = [420, 230, 150][k], soft = 1.8 * Math.sqrt(stiff);

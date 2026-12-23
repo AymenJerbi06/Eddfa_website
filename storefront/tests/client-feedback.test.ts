@@ -21,7 +21,8 @@ const source = (path: string) => readFileSync(new URL(path, import.meta.url), "u
 // kept for screen readers and search engines. The buttons, the timer and the cue keep their place. The same afternoon (the user:
 // « the first section, if you see that you can add something in the buttons or in something more interactive in them, you can do
 // so »): the second button leads to the range on screen (<HeroRange />). The colours hung beside the article for a few hours; the same
-// evening the user had them removed (« not integrated »): the radiator itself is what the visitor touches (<HeroTouch />, invisible).
+// evening the user had them removed (« not integrated »): the radiator itself is what the visitor touches (<HeroTouch />), and one
+// small word on it says so (touch-cue.tsx).
 test("the home page hero keeps its words and layout, with its articles in a loop", () => {
   const hero = "<section className=\"hero\"><HeroSlides locale={locale} /><div className=\"hero-shade\" /><div className=\"container hero-content\"><h1 className=\"sr-only\">EDDFA. {t.heroTitle}</h1><p className=\"sr-only\">{t.heroText}</p><HeroWords locale={locale} /><div className=\"hero-actions\"><Link href={`/${locale}/contact`} className=\"pill-button light\">{t.contact}</Link><HeroRange locale={locale} /><HeroTimer locale={locale} /></div></div><HeroTouch locale={locale} /><HeroNext label={t.what} target=\"about-eddfa\" /></section>";
   assert.ok(source("../src/components/pages.tsx").includes(hero));
@@ -356,7 +357,7 @@ test("nothing turns, glides or counts by itself but the first section's loop the
   // 5 secondes ». It waits in a hidden tab and never runs by itself for reduced motion. Since 22 December 2026 the visitor
   // can lead it (the user: more interactive): a swipe, or a tap on the timer's segments; it waits while they point at them.
   const slides = source("../src/components/hero-slides.tsx");
-  assert.ok(slides.includes("export const SLIDE_MS = 5000;") && slides.includes("const running = ready && count > 1 && !still, waiting = hidden || held || looking > 0;") && slides.includes("if (!running || waiting) return;"));
+  assert.ok(slides.includes("export const SLIDE_MS = 5000;") && slides.includes("const running = ready && count > 1 && !still, waiting = !seen || hidden || held || looking > 0;") && slides.includes("if (!running || waiting) return;"));
   assert.ok(slides.includes("const POUR_MS = 2000, LOOK_MS = 7000;") && slides.includes("rest > 0 && !chosen.current && !spare ? ["), "the loop also shows each radiator's other colour, until the visitor picks one; then the picture stays long enough to be looked at");
   assert.ok(slides.includes('matchMedia("(prefers-reduced-motion: reduce)")') && slides.includes('className="hero-slides" aria-hidden="true">'));
   assert.ok(!/hero-reel|Pause|aria-live/.test(slides), "no bar and no pause button over the pictures");

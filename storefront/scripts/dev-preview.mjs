@@ -5,6 +5,7 @@
 import { spawn, spawnSync } from "node:child_process";
 import { createWriteStream, existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { createInterface } from "node:readline/promises";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -49,13 +50,20 @@ if (!existsSync(next)) {
   console.error("Next.js is not installed in this folder yet: run « npm install » here first.");
   process.exit(1);
 }
-// An update of the site's packages (package.json asks for another Next.js than the one installed here) is installed first, so nobody has to
-// type a command for it (22 December 2026: the security update to 16.4.6).
+// When the site asks for another Next.js than the one installed here (package.json; 22 December 2026: the security update to
+// 16.4.6), the window offers to install it, so nobody has to type a command. Nothing is downloaded without a yes: with no
+// answer after half a minute the preview opens with what is already here.
 const version = (...path) => JSON.parse(readFileSync(join(root, ...path), "utf8"));
 const asked = version("package.json").dependencies.next, here = version("node_modules", "next", "package.json").version;
-if (/^\d/.test(asked) && asked !== here) {
-  console.log(`Installing the site's update (Next.js ${here} to ${asked}). This takes a minute, once...`);
-  const update = spawnSync("npm install --no-fund --no-audit", { cwd: root, stdio: "inherit", shell: true });
-  if (update.status !== 0) console.log("\nThe update could not be installed. The preview starts with the packages already here.\n");
+if (/^\d/.test(asked) && asked !== here && process.stdin.isTTY) {
+  const window = createInterface({ input: process.stdin, output: process.stdout });
+  console.log(`\nAn update is ready for this preview: Next.js ${here} to ${asked} (about 80 MB, from npmjs.org, only once).`);
+  const answer = await window.question("Type y and press Enter to install it, or press Enter to open the preview without it: ", { signal: AbortSignal.timeout(30_000) }).catch(() => "");
+  window.close();
+  if (/^(y|o)/i.test(answer.trim())) {
+    console.log("\nInstalling. This takes a minute...\n");
+    const update = spawnSync("npm install --no-fund --no-audit", { cwd: root, stdio: "inherit", shell: true });
+    if (update.status !== 0) console.log("\nThe update could not be installed. The preview opens with the packages already here.\n");
+  } else console.log("\nOpening the preview without it.\n");
 }
 start(1);

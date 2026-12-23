@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 const easeOut = (t: number) => 1 - Math.pow(1 - t, 4);
 export const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -39,6 +39,17 @@ export function shake(element: Element | null | undefined) {
     { translate: "-4px 0", offset: 0.55 }, { translate: "2px 0", offset: 0.75 }, { translate: "0 0" },
   ], { duration: 420, easing: "ease-out" });
 }
+
+// The curtain between pages (site-shell.tsx) covers the page under it. What plays by itself waits until it has lifted, so
+// nothing starts out of sight.
+let covered = true;
+const watching = new Set<() => void>();
+export function curtainCovers(on: boolean) {
+  if (covered === on) return;
+  covered = on;
+  watching.forEach(tell => tell());
+}
+export const usePageSeen = () => useSyncExternalStore(tell => { watching.add(tell); return () => { watching.delete(tell); }; }, () => !covered, () => false);
 
 /** The visit's own memory (frequency of use): small choices kept for the visit only, in this browser tab. */
 export function remember<T>(key: string, fallback: T): T {

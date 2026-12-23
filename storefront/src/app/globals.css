@@ -149,6 +149,38 @@ address { font-style: normal; }
 }
 @keyframes cue-launch { 0% { translate: 0 0; } 55% { translate: 0 30px; } 56% { translate: 0 -30px; } 100% { translate: 0 0; } }
 @media (prefers-reduced-motion: reduce) { .hero-next, .hero-next .cue-ring, .hero-next::after, .hero-next .cue-ring svg { animation: none; } }
+/* The cue at the radiator's edge (components/touch-cue.tsx; the user, 22 December 2026, late evening: « bottom right, at the edge of
+   every product »): the ring of the cue above, much smaller, at the lower right edge of the radiator that changes colour, with its word
+   beside it on computers. The ring leans towards the radiator at the arrow's pace, with a breath of brass, until the visitor has
+   clicked. */
+.touch-cue { --cue: 0; position: absolute; left: calc(100% + 12px); bottom: 14px; display: flex; align-items: center; gap: 7px; direction: ltr; color: var(--graphite); font-size: 10.5px; font-weight: 600; line-height: 1; letter-spacing: 0.14em; white-space: nowrap; animation: touch-cue-in 0.6s ease 0.35s backwards; }
+.touch-cue::before { content: ""; position: absolute; inset: -10px -10px -10px -14px; }
+[dir="rtl"] .touch-cue { font-size: 13px; letter-spacing: 0; }
+.touch-cue-word { text-shadow: 0 0 4px rgb(242 241 239 / 95%), 0 0 10px rgb(242 241 239 / 85%); }
+.touch-cue .cue-ring { order: 0; flex: none; width: 24px; height: 24px; overflow: visible; border-width: 1.25px; }
+.touch-cue svg { width: 12px; height: 12px; stroke-width: 2.2; }
+.touch-cue.is-calling .cue-ring { animation: touch-call 1.8s infinite; }
+.touch-cue .by-mouse { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .touch-cue .by-mouse { display: block; }
+  .touch-cue .by-finger { display: none; }
+  .radiator-touch:hover .cue-ring { animation: none; border-color: var(--graphite); background: var(--graphite); color: var(--on-dark); }
+}
+.radiator-touch:active .cue-ring { scale: 0.86; }
+@media (max-width: 921px) {
+  .touch-cue { left: calc(100% - 6px); bottom: 9px; }
+  .touch-cue .cue-ring { width: 22px; height: 22px; background: rgb(242 241 239 / 72%); }
+  .touch-cue-word { display: none; }
+}
+@media (min-width: 641px) and (max-width: 921px) { .touch-cue { left: calc(100% + 4px); bottom: 18px; } }
+@keyframes touch-cue-in { from { opacity: 0; } }
+@keyframes touch-call {
+  0%, 48% { translate: 0 0; box-shadow: 0 0 0 0 rgb(201 169 110 / 0%); animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45); }
+  62% { translate: -4px -1px; box-shadow: 0 0 0 0 rgb(201 169 110 / 70%); animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1); }
+  80% { translate: 0 0; }
+  100% { translate: 0 0; box-shadow: 0 0 0 9px rgb(201 169 110 / 0%); }
+}
+@media (prefers-reduced-motion: reduce) { .touch-cue, .touch-cue .cue-ring { animation: none !important; } }
 /* The first section's photo, redone on 25 November 2026 in the same marble, wood and brass: the EDEN hangs on the
    right, the text sits on the sunlit wall. In Arabic the text sits on the right, so the photo is mirrored. */
 .hero-poster { object-position: 85% center; }

@@ -5,11 +5,14 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CS
 import { familyById, heroSlides, messages, type Locale, type Paint } from "@/lib/content";
 import { sceneOf } from "@/lib/scenes";
 import { HeroPhoto } from "./media";
+import { usePageSeen } from "./motion";
 import { brush, choosePaint, joinPaint, PaintedHero, RadiatorTouch, rememberedPaint, shownLast } from "./paint";
+import { TouchCue } from "./touch-cue";
 
 // The first section's photo is a loop of EDDFA's articles (the client's notes, 18 December 2026: « tous les articles en
 // boucle. Chaque image reste 5 secondes et passe à l'image prochaine »). Each picture stays five seconds, then the next
-// one comes in over it; it waits while the tab is hidden and does not turn by itself for visitors who ask for less motion.
+// one comes in over it; it waits while the tab is hidden, or while the curtain between pages still covers it, and does not turn by itself for
+// visitors who ask for less motion.
 // Pictures load when their turn comes, the next one just before.
 // Since 22 December 2026 the words follow the picture (EDDFA: « when ECLIPSE shows, the left still says aluminium towel
 // radiators »): <HeroWords /> says what is on screen, and words and picture change in one beat. « EDDFA » and the two
@@ -23,7 +26,8 @@ import { brush, choosePaint, joinPaint, PaintedHero, RadiatorTouch, rememberedPa
 // remove it). So nothing is drawn over the picture: the radiator itself answers. <HeroTouch /> lies over the metal of EDEN, ECLAT and
 // EXTRA; the other colour shows where the hand is, and a click or a tap lets it run from there. So that visitors know, the loop
 // shows it by itself: two seconds into its five, the paint runs down the radiator on screen, white to black or back. The first
-// colour a visitor picks ends that: every radiator then comes in it, for the visit.
+// colour a visitor picks ends that: every radiator then comes in it, for the visit. A small cue at the radiator's edge invites them to
+// (touch-cue.tsx; the user, later that evening).
 // The second button follows as well: <HeroRange /> leads to the range on screen.
 // HeroSlides keeps the time and the colours, and shares them with the words, the timer, the radiator and the button through a
 // small store.
@@ -31,14 +35,14 @@ export const SLIDE_MS = 5000;
 // When the loop paints the radiator on screen by itself, and how long a picture stays after a visitor has painted it.
 const POUR_MS = 2000, LOOK_MS = 7000;
 
-type HeroClock = { count: number; active: number; past: number; way: number; swiped: boolean; running: boolean; held: boolean; cooling: boolean; ready: boolean; paints: Record<string, Paint> };
+type HeroClock = { count: number; active: number; past: number; way: number; swiped: boolean; running: boolean; held: boolean; cooling: boolean; ready: boolean; seen: boolean; paints: Record<string, Paint> };
 // The colours each picture can take, and the one it starts in.
 const own = Object.fromEntries(heroSlides.flatMap(slide => { const room = sceneOf(slide.wide); return room && room.scene.paints.length > 1 ? [[slide.id, room]] : []; }));
 // The first one in the colour of its picture, and each of the next ones in the colour the one before it ends in: white runs to
 // black, the next comes in black and runs to white, so nothing jumps from one picture to the other.
 const firstPaints: Record<string, Paint> = {};
 Object.entries(own).reduce<Paint | null>((last, [id, room]) => { firstPaints[id] = last && room.scene.paints.includes(last) ? last : room.paint; return room.scene.paints.find(item => item !== firstPaints[id]) ?? null; }, null);
-const idle: HeroClock = { count: heroSlides.length, active: 0, past: -1, way: 1, swiped: false, running: false, held: false, cooling: false, ready: false, paints: firstPaints };
+const idle: HeroClock = { count: heroSlides.length, active: 0, past: -1, way: 1, swiped: false, running: false, held: false, cooling: false, ready: false, seen: false, paints: firstPaints };
 let clock = idle;
 type Lead = { go(index: number): void; hold(on: boolean): void; paint(paint: Paint): void; near(): void };
 const nobody: Lead = { go() {}, hold() {}, paint() {}, near() {} };
@@ -61,6 +65,7 @@ export function HeroSlides({ locale }: { locale: Locale }) {
   const [ready, setReady] = useState(false);
   const [cooling, setCooling] = useState(false);
   const left = useRef({ at: 0, ms: SLIDE_MS });
+  const seen = usePageSeen() || still;
   const [paints, setPaints] = useState(firstPaints);
   const [looking, setLooking] = useState(0);
   const [near, setNear] = useState(false);
@@ -94,7 +99,7 @@ export function HeroSlides({ locale }: { locale: Locale }) {
   }, [inColour]);
   useEffect(() => { if (!looking) return; const timer = window.setTimeout(() => setLooking(0), LOOK_MS); return () => window.clearTimeout(timer); }, [looking]);
   useEffect(() => { setLooking(0); setNear(false); }, [active]);
-  const running = ready && count > 1 && !still, waiting = hidden || held || looking > 0;
+  const running = ready && count > 1 && !still, waiting = !seen || hidden || held || looking > 0;
   // Five seconds a picture, less what has already gone by when it was made to wait. When the loop starts again, the full
   // tubes stay warm a moment (the last one glows), then cool down one by one; the two changes are made together, so the
   // tubes never lose their warmth for a frame.
@@ -120,7 +125,7 @@ export function HeroSlides({ locale }: { locale: Locale }) {
     return () => { [timer, ...pours].forEach(item => window.clearTimeout(item)); slot.ms = Math.max(500, slot.ms - (performance.now() - began)); };
   }, [running, waiting, active, count]);
   useEffect(() => { for (const slide of heroSlides) if (paints[slide.id]) shownLast.set(slide.family, paints[slide.id]); }, [paints]);
-  useEffect(() => { publish({ count, ...turn, running, held: waiting, cooling, ready: ready && count > 1, paints }); }, [count, turn, running, waiting, cooling, ready, paints]);
+  useEffect(() => { publish({ count, ...turn, running, held: waiting, cooling, ready: ready && count > 1, seen, paints }); }, [count, turn, running, waiting, cooling, ready, seen, paints]);
   useEffect(() => { lead = { go, hold: setHeld, paint, near: () => setNear(true) }; return () => { lead = nobody; publish(idle); }; }, [go, paint]);
   useEffect(() => {
     if (!cooling) return;
@@ -196,12 +201,14 @@ export function HeroTimer({ locale }: { locale: Locale }) {
   </div>;
 }
 
-/** The radiator on screen, to be touched: EDEN, ECLAT and EXTRA, the ranges that come in two colours. */
+/** The radiator on screen, to be touched: EDEN, ECLAT and EXTRA, the ranges that come in two colours. The cue on it calls until the
+ *  visitor has done it, then stays, still. */
 export function HeroTouch({ locale }: { locale: Locale }) {
-  const { active, ready, paints } = useHeroClock();
+  const { active, ready, seen, paints } = useHeroClock();
+  const [done, setDone] = useState(false);
   const slide = heroSlides[active];
   if (!ready || !own[slide.id]) return null;
-  return <RadiatorTouch key={slide.id} locale={locale} range={familyById(slide.family)?.name ?? ""} pictures={slide} photo=".hero-poster.is-shown:not(.is-other):not(canvas)" value={paints[slide.id]} onNear={() => lead.near()} onHold={on => lead.hold(on)} onPick={next => lead.paint(next)} />;
+  return <RadiatorTouch key={slide.id} locale={locale} range={familyById(slide.family)?.name ?? ""} pictures={slide} photo=".hero-poster.is-shown:not(.is-other):not(canvas)" value={paints[slide.id]} onNear={() => lead.near()} onHold={on => lead.hold(on)} onPick={next => { lead.paint(next); setDone(true); }}>{seen && <TouchCue locale={locale} calls={!done} />}</RadiatorTouch>;
 }
 
 /** The second button: the range on screen. Its words roll over to the next one as the picture turns. */
