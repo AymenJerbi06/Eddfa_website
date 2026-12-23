@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Pencil, RotateCcw } from "lucide-react";
-import { colon, connectionKind, edenCentres, familyById, messages, type CatalogProduct, type Finish, type Locale } from "@/lib/content";
-import { centimetres, formatDecimal, formatWhole, recommend, requiredPower, sizeText, sizingRanges } from "@/lib/sizing";
+import { asset, colon, connectionKind, edenCentres, familyById, messages, type CatalogProduct, type Finish, type Locale, type ProductVariant } from "@/lib/content";
+import { centimetres, confortInstead, electricArticles, electricModels, electricPowers, formatDecimal, formatWhole, recommend, requiredPower, sizeText, sizingRanges, type ElectricModel } from "@/lib/sizing";
+import { inPaint } from "@/lib/scenes";
 import { radiatorPose } from "@/lib/radiator-model";
 import { setLinePaint } from "@/lib/basket";
 import { useCatalog } from "./catalog-context";
@@ -23,11 +24,18 @@ const ranges: Range[] = ["eden", "eclat"];
 const finishes: Finish[] = ["blanc", "noir"];
 const fill = (value: number, range: { min: number; max: number }) => ({ "--fill": `${((value - range.min) / (range.max - range.min)) * 100}%` }) as React.CSSProperties;
 const RESULT = 3;
-// The photo of the advised article in the chosen colour, when EDDFA has one.
-const photoOf = (product: CatalogProduct, color: Finish | null) => (color && product.colors?.[color]) || product.image;
+// « Classique ou Confort ? », asked of electric visitors only, between the heating and the bathroom. It is the second half
+// of the first step, so the guide still has the three of its title.
+const MODEL = 0.5;
+const modelNames: Record<ElectricModel, string> = { classique: "Classique", confort: "Confort" };
+// EDDFA's own photos of the two elements: the Classique's spiral cable, the Confort's thermostat.
+const modelPhotos: Record<ElectricModel, string> = { classique: asset("photo-eclat-element-classique"), confort: asset("photo-eclat-element-confort") };
+// The photo of the advised version, in its own size and in the chosen colour, when EDDFA has one.
+const photoOf = (product: CatalogProduct, variant: ProductVariant, color: Finish | null) => inPaint(variant.image ?? ((color && product.colors?.[color]) || product.image), color);
 
 // « Trouvez votre sèche-serviettes en trois étapes », the home page's guide as the client wrote it (18 December 2026):
-// 1. « Avez-vous une chaudière et une installation de chauffage central ? » decides the range (EDEN or ECLAT);
+// 1. « Avez-vous une chaudière et une installation de chauffage central ? » decides the range (EDEN or ECLAT); for ECLAT,
+//    « Classique ou Confort » comes next (EDDFA, 23 December 2026), since each has its own powers and its own element;
 // 2. the bathroom, in one window: its surface (from 1.5 m² to « plus de 15 m² »), its height and, for EDEN, the pipe
 //    centres of the existing installation (40 to 60 cm);
 // 3. the colour, white or black.
@@ -37,7 +45,9 @@ const photoOf = (product: CatalogProduct, color: Finish | null) => (color && pro
 // Since 22 December 2026 (the user: more interactive, « solid drawing in 3D ») the visitor's radiator is built beside the
 // questions, in 3D and to the right shape: it starts as bare aluminium; the heating brings its valves or its thermostat,
 // the bathroom its height and width, the colour runs down the metal, and at the end its tubes warm one after the other.
-// It turns under a finger. Without WebGL the drawing of the technical sheet takes its place.
+// It turns under a finger. Without WebGL the drawing of the technical sheet takes its place. When the room needs several,
+// several hang on the wall, and the power of what is shown is written under it (EDDFA, 23 December 2026: the picture has to
+// change at the right powers).
 export function HomeGuide({ locale }: { locale: Locale }) {
   const t = messages[locale];
   const id = useId();
@@ -49,6 +59,7 @@ export function HomeGuide({ locale }: { locale: Locale }) {
   const [back, setBack] = useState(false);
   const [missing, setMissing] = useState<string | null>(null);
   const [range, setRange] = useState<Range | null>(null);
+  const [electric, setElectric] = useState<ElectricModel | null>(null);
   const [surface, setSurface] = useState<number>(sizingRanges.surface.initial);
   const [ceiling, setCeiling] = useState<number>(sizingRanges.ceiling.initial);
   const [centres, setCentres] = useState<number | null>(null);
@@ -65,6 +76,8 @@ export function HomeGuide({ locale }: { locale: Locale }) {
     // Frequency of use: the visitor's answers are kept for the visit, already ticked.
     const heating = remember<string | null>("eddfa-heating", null);
     if (heating === "eden" || heating === "eclat") setRange(heating);
+    const savedModel = remember<string | null>("eddfa-electric", null);
+    if (savedModel === "classique" || savedModel === "confort") setElectric(savedModel);
     const savedCentres = remember<number | null>("eddfa-centres", null);
     if (savedCentres !== null && edenCentres.includes(savedCentres)) setCentres(savedCentres);
     const savedColor = remember<string | null>("eddfa-color", null);
@@ -74,6 +87,7 @@ export function HomeGuide({ locale }: { locale: Locale }) {
     try { window.sessionStorage.setItem("eddfa-room", JSON.stringify({ surface, ceiling })); } catch { /* storage unavailable */ }
   }, [surface, ceiling]);
   useEffect(() => { if (range) keep("eddfa-heating", range); }, [range]);
+  useEffect(() => { if (electric) keep("eddfa-electric", electric); }, [electric]);
   useEffect(() => { if (centres !== null) keep("eddfa-centres", centres); }, [centres]);
   useEffect(() => { if (color) keep("eddfa-color", color); }, [color]);
 
@@ -107,50 +121,64 @@ export function HomeGuide({ locale }: { locale: Locale }) {
   };
   // Exaggerated feedback: without an answer, the answers give a short « no » shake under the message.
   const refuse = (message: string) => { setMissing(message); shake(choices.current); };
+  // Electric visitors choose their model between the heating and the bathroom; the others go straight on.
+  const ahead = step === 0 && range === "eclat" ? MODEL : Math.floor(step) + 1;
+  const behind = step === 1 && range === "eclat" ? MODEL : Math.ceil(step) - 1;
   const next = () => {
     if (step === 0 && !range) return refuse(t.guidePick);
+    if (step === MODEL && !electric) return refuse(t.guidePickModel);
     if (step === 1 && range === "eden" && centres === null) return refuse(t.guidePickCentres);
     if (step === 2 && !color) return refuse(t.guidePickColor);
-    go(step + 1);
+    go(ahead);
   };
 
   const family = range ? familyById(range) : undefined;
   const large = surface >= sizingRanges.surface.max;
   const power = requiredPower(surface, ceiling);
   const shownPower = useTweenedNumber(power);
-  const best = family?.sizing ? recommend(catalog.filter(product => product.category === family.id), family.sizing, power, range === "eden" && centres !== null ? centres : undefined).best : null;
+  const offered = range === "eclat" ? electricArticles(catalog, electric) : catalog.filter(product => product.category === range);
+  const best = family?.sizing ? recommend(offered, family.sizing, power, range === "eden" && centres !== null ? centres : undefined).best : null;
   const warm = best ? Math.max(1, Math.min(markBars, Math.round(power / (best.output * best.units) * markBars))) : 0;
-  // The radiator on the wall. Before the first answer, an EDEN 80 with nothing under it; with the heating known, the
-  // smallest height of the advised model; then the advised version itself. When nothing covers the need, the last one stays.
+  // The radiator on the wall. Before the first answer, an EDEN 80 with nothing under it; with electric heating, an ECLAT 80
+  // with the element of the model chosen; then the advised version itself, as many times as it is needed. When nothing covers
+  // the need, the last one stays.
   const lastBest = useRef(best);
   if (best) lastBest.current = best;
   const starter = catalog.find(product => product.id === "eden-80") ?? catalog.find(product => product.category === "eden");
-  const advised = range ? best ?? lastBest.current : null;
-  const small = advised && advised.product.category === "eclat" ? advised.product.variants.find(variant => variant.dimensions[0] === 800) ?? advised.variant : null;
+  const advised = lastBest.current && offered.some(product => product.id === lastBest.current?.product.id) ? lastBest.current : null;
+  const sample = range === "eclat" ? electricArticles(catalog, electric ?? "confort")[0] : undefined;
+  const small = sample?.variants.find(variant => variant.dimensions[0] === 800) ?? sample?.variants[0];
   const first = starter?.variants.find(variant => variant.centres === (centres ?? 500)) ?? starter?.variants[0];
-  const model = range && advised && advised.product.category === range && step > 0 ? { product: advised.product, variant: advised.variant }
-    : range === "eclat" && advised && small ? { product: advised.product, variant: small }
+  const model = range && advised && step >= 1 ? { product: advised.product, variant: advised.variant }
+    : sample && small ? { product: sample, variant: small }
     : starter && first ? { product: starter, variant: first } : null;
   const shape = model && radiatorPose(model.product, model.variant, color ?? "brut");
-  const pose = shape && { ...shape, foot: range ? shape.foot : "none" as const };
+  const pose = shape && { ...shape, foot: range ? shape.foot : "none" as const, count: step >= 1 ? advised?.units ?? 1 : 1 };
   const pickName = best ? `${best.units > 1 ? `${best.units} × ` : ""}${best.product.title[locale]}` : "";
   const surfaceText = large ? t.surfaceMore : `${formatDecimal(surface, locale)} m²`;
+  // Classique chosen, and a Confort would do it alone (or Classique cannot): one line says so, one tap shows it.
+  const instead = range === "eclat" && electric === "classique" && step >= 1 ? confortInstead(catalog, power) : null;
   const colorName = color === "noir" ? t.black : color === "blanc" ? t.white : "";
   const roomAnswer = [surfaceText, `${formatDecimal(ceiling, locale, 2)} m`, ...(range === "eden" && centres !== null ? [`E ${centimetres(centres, locale)} cm`] : [])].join(" · ");
   const answers: [number, string][] = [
     ...(step > 0 && range ? [[0, range === "eden" ? t.guideYesHint : t.guideNoHint] as [number, string]] : []),
+    ...(step > MODEL && range === "eclat" && electric ? [[MODEL, modelNames[electric]] as [number, string]] : []),
     ...(step > 1 ? [[1, roomAnswer] as [number, string]] : []),
     ...(step > 2 && color ? [[2, `${t.resultColor}${colon(locale)}${colorName}`] as [number, string]] : []),
   ];
-  // Under the radiator: what it is so far.
+  const powersOf = (key: ElectricModel) => { const powers = electricPowers(catalog, key); return powers.length ? t.guidePowers.replace("{from}", String(powers[0])).replace("{to}", String(powers[powers.length - 1])) : ""; };
+  // Under the radiator: what it is so far, its size and the power it gives.
+  const wall = step >= 1 ? advised : null;
+  const known = step >= 1 ? `${wall && wall.units > 1 ? `${wall.units} × ` : ""}${model?.product.title[locale] ?? ""}` : step === MODEL && electric ? sample?.title[locale] : family?.name;
   const modelLine = model && <p className="guide-model">
-    <strong key={range && step > 0 ? pickName : range ?? "bare"}><bdi>{!range ? colorName || t.bare : step === 0 ? family?.name : pickName || model.product.title[locale]}</bdi></strong>
-    {range && step > 0 && <span dir="ltr">{sizeText(model.variant, locale)}</span>}
-    {range && step === 0 && <span>{family?.kind[locale]}</span>}
+    <strong key={range ? known : "bare"}><bdi>{range ? known : colorName || t.bare}</bdi></strong>
+    {range && step >= 1 && <span dir="ltr">{sizeText(model.variant, locale)}{wall ? <> · <b>{wall.units > 1 ? `${wall.units} × ` : ""}{formatWhole(wall.output)} W</b></> : ""}</span>}
+    {range && step < 1 && <span>{step === MODEL && electric ? powersOf(electric) : family?.kind[locale]}</span>}
   </p>;
   // On a phone the step's name takes its own line beside the radiator, so the dot goes there.
-  const progress = step < RESULT ? <>{t.guideProgress.replace("{n}", String(step + 1))}<span className="guide-dot"> · </span><span className="guide-name">{t.guideSteps[step]}</span></> : t.guideResult;
+  const progress = step < RESULT ? <>{t.guideProgress.replace("{n}", String(Math.floor(step) + 1))}<span className="guide-dot"> · </span><span className="guide-name">{step === MODEL ? t.guideModel : t.guideSteps[step]}</span></> : t.guideResult;
   const powerLine = <p className="guide-live"><span>{t.requiredPower}</span><strong dir="ltr">≈ {formatWhole(shownPower)} W</strong></p>;
+  const insteadLine = instead && <p className="guide-warning guide-instead">{best ? t.guideOneConfort.replace("{n}", String(best.units)).replace("{size}", `\u2066${centimetres(instead.variant.dimensions[0], locale)}\u00a0cm\u2069`).replace("{power}", `\u2066${formatWhole(instead.output)}\u00a0W\u2069`) : t.guideNeedConfort} <button type="button" onClick={() => setElectric("confort")}>{t.guideTryConfort}</button></p>;
   const missingLine = missing && <p className="guide-missing" id={`${id}-missing`} role="alert">{missing}</p>;
 
   return <section id="trouver" className="section plate guide-section has-film"><FilmLoop name="aluminium-light" wide className="plate-film" /><Emblem side="start" /><div className="container">
@@ -159,7 +187,7 @@ export function HomeGuide({ locale }: { locale: Locale }) {
     <div ref={card} className={`guide-card${step === RESULT ? " is-result" : ""}`}>
       <div className="guide-progress">
         <div className="guide-stage">
-          {model && pose && !flat ? <Radiator3D locale={locale} pose={pose} room="phones" heat={heat} dims={step > 0} label={[model.product.title[locale], t.in3d, sizeText(model.variant, locale), color ? colorName : t.bare].join(", ")} fallback={<RadiatorMark warm={step * 2} className="guide-stage-mark" />} onFail={() => setFlat(true)} />
+          {model && pose && !flat ? <Radiator3D locale={locale} pose={pose} room="phones" heat={heat} dims={step >= 1} label={[step >= 1 && pickName ? pickName : model.product.title[locale], t.in3d, sizeText(model.variant, locale), color ? colorName : t.bare].join(", ")} fallback={<RadiatorMark warm={step * 2} className="guide-stage-mark" />} onFail={() => setFlat(true)} />
             : model ? <TechDrawing locale={locale} product={model.product} variant={model.variant} kind={connectionKind(model.product)} />
             : <RadiatorMark warm={step * 2} className="guide-stage-mark" />}
           {modelLine}
@@ -177,6 +205,15 @@ export function HomeGuide({ locale }: { locale: Locale }) {
           <div ref={choices} className="guide-choices">{ranges.map(key => <label key={key} className={range === key ? "active" : undefined}>
             <input type="radio" name={`${id}-heating`} value={key} checked={range === key} onChange={() => { setRange(key); setMissing(null); }} />
             <strong>{key === "eden" ? t.guideYes : t.guideNo}</strong><small><bdi>{key === "eden" ? t.guideYesHint : t.guideNoHint}</bdi></small>
+          </label>)}</div>
+          {missingLine}
+        </fieldset>}
+        {step === MODEL && <fieldset className="guide-q" aria-describedby={missing ? `${id}-missing` : undefined}>
+          <legend><span data-step-focus tabIndex={-1}>{t.guideElectric}</span></legend>
+          <div ref={choices} className="guide-choices guide-models">{electricModels.map(key => <label key={key} className={electric === key ? "active" : undefined}>
+            <input type="radio" name={`${id}-model`} value={key} checked={electric === key} onChange={() => { setElectric(key); setMissing(null); }} />
+            <span className="guide-element" aria-hidden="true"><Photo src={modelPhotos[key]} alt="" sizes="(max-width: 640px) 44vw, 220px" /></span>
+            <strong><bdi>{modelNames[key]}</bdi></strong><small>{key === "confort" ? t.guideConfort : t.guideClassique}</small><small className="guide-powers">{powersOf(key)}</small>
           </label>)}</div>
           {missingLine}
         </fieldset>}
@@ -198,6 +235,7 @@ export function HomeGuide({ locale }: { locale: Locale }) {
             </div>
           </div>}
           {powerLine}
+          {!best && insteadLine}
           {missingLine}
         </fieldset>}
         {step === 2 && <fieldset className="guide-q" aria-describedby={missing ? `${id}-missing` : undefined}>
@@ -211,22 +249,22 @@ export function HomeGuide({ locale }: { locale: Locale }) {
         {step === RESULT && <div className="guide-result">
           {family && best ? <>
             <div className="guide-pick">
-              <Link className="guide-thumb" href={`/${locale}/produits/${best.product.handle}`} tabIndex={-1} aria-hidden="true">{photoOf(best.product, color) ? <Photo src={photoOf(best.product, color)} alt="" sizes="200px" /> : <RadiatorMark warm={warm} />}</Link>
+              <Link className="guide-thumb" href={`/${locale}/produits/${best.product.handle}`} tabIndex={-1} aria-hidden="true">{photoOf(best.product, best.variant, color) ? <Photo src={photoOf(best.product, best.variant, color)} alt="" sizes="200px" /> : <RadiatorMark warm={warm} />}</Link>
               <dl className="guide-summary">
                 <div><dt>{t.resultName}</dt><dd><h3 data-step-focus tabIndex={-1}><bdi>{pickName}</bdi></h3></dd></div>
                 <div><dt>{t.resultSize}</dt><dd dir="ltr">{sizeText(best.variant, locale)}{best.variant.centres !== undefined ? ` · E ${centimetres(best.variant.centres, locale)} cm` : ""}</dd></div>
                 <div><dt>{t.resultColor}</dt><dd><span className={`swatch small ${color}`} aria-hidden="true" />{colorName}</dd></div>
-                <div><dt>{t.resultPower}</dt><dd dir="ltr">{best.units > 1 ? `${best.units} × ` : ""}{formatWhole(best.output)} W <small>({t.requiredPower} ≈ {formatWhole(shownPower)} W)</small></dd></div>
+                <div><dt>{t.resultPower}</dt><dd><bdi dir="ltr" className="figure">{best.units > 1 ? `${best.units} × ` : ""}{formatWhole(best.output)} W</bdi> <small>({t.requiredPower} <bdi dir="ltr" className="figure">≈ {formatWhole(shownPower)} W</bdi>)</small></dd></div>
               </dl>
             </div>
-            {best.units > 1 && <p className="guide-warning">{t.noneSingle}</p>}
+            {insteadLine || (best.units > 1 && <p className="guide-warning">{t.noneSingle}</p>)}
             {large && <p className="guide-warning">{t.largeRoom}</p>}
             <div className="guide-actions"><AddToQuote key={`${best.variant.id}-${best.units}`} locale={locale} lineId={`v:${best.variant.id}`} quantity={best.units} onAdd={() => { if (color) setLinePaint(`v:${best.variant.id}`, color); }} /><Link className="pill-button" href={`/${locale}/produits/${best.product.handle}`}>{t.viewModel}</Link></div>
-          </> : <div className="guide-empty"><RadiatorMark className="result-mark" /><strong data-step-focus tabIndex={-1}>{t.noneAtAll}</strong></div>}
+          </> : <div className="guide-empty"><RadiatorMark className="result-mark" /><strong data-step-focus tabIndex={-1}>{instead ? t.guideNeedConfort : t.noneAtAll}</strong>{instead && <button type="button" className="pill-button" onClick={() => setElectric("confort")}>{t.guideTryConfort}</button>}</div>}
           <p className="sr-only" aria-live="polite">{best ? `${t.recommended} ${pickName}, ${sizeText(best.variant, locale)}, ${colorName}.` : ""}</p>
         </div>}
         <div className="guide-nav">
-          {step > 0 ? <button type="button" className="guide-back" onClick={() => go(step - 1)}><ChevronLeft size={18} className="directional-icon" aria-hidden="true" /><span>{t.guideBack}</span></button> : <span />}
+          {step > 0 ? <button type="button" className="guide-back" onClick={() => go(behind)}><ChevronLeft size={18} className="directional-icon" aria-hidden="true" /><span>{t.guideBack}</span></button> : <span />}
           {step < RESULT
             ? <button type="submit" className="pill-button primary guide-next" data-last={step === RESULT - 1 ? "" : undefined}><span>{step === RESULT - 1 ? t.guideShow : t.guideContinue}</span><ChevronRight size={18} className="directional-icon" aria-hidden="true" /></button>
             : <button type="button" className="guide-back" onClick={() => go(0)}><RotateCcw size={16} aria-hidden="true" /><span>{t.guideRestart}</span></button>}

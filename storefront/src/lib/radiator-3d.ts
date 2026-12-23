@@ -199,13 +199,20 @@ void main() {
 // The wall. On the page's own wall only what falls on it is drawn, the soft shadow and a little warmth while it heats; as a
 // picture of its own (`room`) the plaster and its daylight are drawn too.
 const wallShader = [`${common}
-attribute vec3 aP; uniform mat4 uView; uniform vec4 uPlace; uniform float uRoom; varying vec2 vQ;
-void main() { vQ = aP.xy * mix(vec2(1.0), vec2(520.0) / uPlace.zw, uRoom); gl_Position = uView * vec4(uPlace.xy + vQ * uPlace.zw, 0.0, 1.0); }`, `${common}
-varying vec2 vQ; uniform sampler2D uShade, uPlaster; uniform float uWarm, uRoom, uLift, uLight; uniform vec4 uPlace, uBody;
+attribute vec3 aP; uniform mat4 uView; uniform vec4 uPlace; uniform float uRoom, uReach; varying vec2 vP;
+void main() { vP = uPlace.xy + aP.xy * mix(vec2(uPlace.z + uReach, uPlace.w), vec2(520.0), uRoom); gl_Position = uView * vec4(vP, 0.0, 1.0); }`, `${common}
+varying vec2 vP; uniform sampler2D uShade, uPlaster; uniform float uWarm, uRoom, uLift, uLight; uniform vec4 uPlace, uBody, uAt;
 void main() {
-  vec2 e = abs(vQ), p = uPlace.xy + vQ * uPlace.zw; float rim = (1.0 - smoothstep(0.70, 0.99, e.x)) * (1.0 - smoothstep(0.80, 0.99, e.y));
-  float dark = uLift * (1.0 - texture2D(uShade, clamp(vQ * 0.5 + 0.5, 0.0, 1.0)).r) * rim, grain = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
-  vec2 off = max(abs(p - vec2(0.0, uBody.z * 0.5)) - vec2(uBody.y, uBody.z * 0.5) + 6.0, 0.0); float warm = uWarm * exp(-dot(off, off) / 190.0);
+  vec2 p = vP; float clear = 1.0, warm = 0.0;
+  // One soft shadow for each radiator on the wall (uAt: where each one hangs, far away when it is not there).
+  for (int k = 0; k < 4; k++) {
+    float x = k == 0 ? uAt.x : k == 1 ? uAt.y : k == 2 ? uAt.z : uAt.w;
+    if (x > 5000.0) continue;
+    vec2 q = p - vec2(x, 0.0), v = (q - uPlace.xy) / uPlace.zw, e = abs(v);
+    clear *= 1.0 - uLift * (1.0 - texture2D(uShade, clamp(v * 0.5 + 0.5, 0.0, 1.0)).r) * (1.0 - smoothstep(0.70, 0.99, e.x)) * (1.0 - smoothstep(0.80, 0.99, e.y));
+    vec2 off = max(abs(q - vec2(0.0, uBody.z * 0.5)) - vec2(uBody.y, uBody.z * 0.5) + 6.0, 0.0); warm += uWarm * exp(-dot(off, off) / 190.0);
+  }
+  float dark = 1.0 - clear, grain = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
   if (uRoom > 0.5) {
     // Daylight from the upper left, falling off across the wall; the shadow is a little cooler than the light.
     float day = 1.0 - 0.0013 * (p.x + 20.0) + 0.0007 * (p.y - uBody.z * 0.5), far = length(vec2(p.x, (p.y - uBody.z * 0.5) * 0.8)); day *= 1.0 - 0.10 * smoothstep(60.0, 210.0, far);
@@ -302,7 +309,7 @@ export function createRadiator(canvas: HTMLCanvasElement, first: RadiatorPose, o
   };
   const build = () => {
     metal = program(metalShader, ["uView", "uModel", "uKind", "uRow", "uInner", "uFull", "uNear", "uPlace", "uSpan", "uSky", "uShade", "uEye", "uOld", "uNew", "uOldMetal", "uNewMetal", "uFlow", "uHeat", "uTall", "uLight", "uTubes", "uCount", "uLift", "uFit"]);
-    wall = program(wallShader, ["uView", "uPlace", "uShade", "uPlaster", "uWarm", "uBody", "uRoom", "uLift", "uLight"]);
+    wall = program(wallShader, ["uView", "uPlace", "uShade", "uPlaster", "uWarm", "uBody", "uRoom", "uLift", "uLight", "uAt", "uReach"]);
     shader = program(shadeShader, ["uTubes", "uBoxes", "uPlace", "uBody", "uCount"]);
     meshes = {};
     for (const [name, part] of Object.entries(parts())) {
@@ -340,6 +347,10 @@ export function createRadiator(canvas: HTMLCanvasElement, first: RadiatorPose, o
   let still = options.still, asleep = false, held = false, gone = false, pull = 0, pushed = 0, pushedUp = 0;
   const height = new Spring(first.height), width = new Spring(first.width), yaw = new Spring(REST.yaw, REST.yaw, 70, 10.5), pitch = new Spring(REST.pitch, REST.pitch, 70, 12);
   const upper = new Spring(first.height - first.brackets[0]), lower = new Spring(first.height - first.brackets[1]);
+  // A room that needs several gets several: they hang side by side, a little apart, and come in from the right.
+  const crowd = (pose: RadiatorPose) => Math.max(1, Math.min(4, Math.round(pose.count ?? 1))), GAP = 15;
+  const many = new Spring(crowd(first), crowd(first), 60, 12.5);
+  const spots = () => Array.from({ length: Math.max(many.to, Math.ceil(many.x - 0.02)) }, (_, k) => (k - (many.x - 1) / 2) * (width.x + GAP) + (k ? (1 - Math.max(0, Math.min(1, many.x - k))) * 160 : 0));
   const feet = { valves: new Spring(0, 0, 110, 13), confort: new Spring(0, 0, 110, 13), classique: new Spring(0, 0, 110, 13) };
   type Foot = keyof typeof feet;
   const footList = Object.keys(feet) as Foot[];
@@ -357,12 +368,17 @@ export function createRadiator(canvas: HTMLCanvasElement, first: RadiatorPose, o
   function camera() {
     const low = under.none + footList.reduce((sum, name) => sum + (under[name] - under.none) * feet[name].x, 0) + 3;
     // Room for the dimension lines around it, except on a stage too small to show them.
-    const free = h - pad, margin = w < 210 ? 1.1 : Math.min(options.margin ?? 1.2, w < 480 ? 1.2 : 2), tall = Math.max(height.x, 62), aspect = w / free;
+    // On a phone's low stage the tall ones stand a little further back: their width stays readable above them.
+    const further = h < 480 ? Math.max(0, height.x - 90) / 60 * 34 / h : 0;
+    const free = h - pad, margin = w < 210 ? 1.1 : Math.min(options.margin ?? 1.2, w < 480 ? 1.2 : 2) + further, tall = Math.max(height.x, 62), aspect = w / free;
     // Taller models look taller, without the small ones getting lost: the frame follows only part of the way.
-    const seen = Math.max((tall * 0.62 + 150 * 0.38 + low * 0.6) * margin, ((width.x + 9) * margin * 1.06) / aspect);
+    // Several side by side go closer to the edges of the stage than one alone, so that they stay easy to see.
+    const more = Math.max(0, Math.min(1, many.x - 1)), wide = width.x + (Math.max(1, many.x) - 1) * (width.x + GAP) + 9;
+    const seen = Math.max((tall * 0.62 + 150 * 0.38 + low * 0.6) * margin, (wide * (margin * 1.06 * (1 - more) + Math.min(margin * 1.06, 1.13) * more)) / aspect);
     const view = 0.36, far = seen / 2 / Math.tan(view / 2);
     const middle = (height.x - low * 0.72) / 2;
-    const aim: V3 = [0, middle, AXIS * 0.7], cp = Math.cos(pitch.x);
+    // Turned to the side, the near end of a row looks longer than the far one: the picture is centred on what is seen.
+    const aim: V3 = [-Math.sign(yaw.x) * Math.min(1, Math.abs(yaw.x) / Math.max(0.01, Math.abs(REST.yaw))) * more * wide * -0.045, middle, AXIS * 0.7], cp = Math.cos(pitch.x);
     const eye: V3 = [aim[0] + Math.sin(yaw.x) * cp * far, aim[1] + Math.sin(pitch.x) * far, aim[2] + Math.cos(yaw.x) * cp * far];
     const back = unit(sub(eye, aim)), right = unit(cross([0, 1, 0], back)), up = cross(back, right);
     const near = far * 0.4, end = far * 2, f = 1 / Math.tan(view / 2);
@@ -406,19 +422,21 @@ export function createRadiator(canvas: HTMLCanvasElement, first: RadiatorPose, o
     gl!.clearColor(0, 0, 0, 0); gl!.clear(gl!.COLOR_BUFFER_BIT | gl!.DEPTH_BUFFER_BIT);
     if (plaster) { gl!.activeTexture(gl!.TEXTURE2); gl!.bindTexture(gl!.TEXTURE_2D, plaster.texture); }
     gl!.activeTexture(gl!.TEXTURE1); gl!.bindTexture(gl!.TEXTURE_2D, shade.texture); gl!.activeTexture(gl!.TEXTURE0); gl!.bindTexture(gl!.TEXTURE_2D, sky.texture);
-    // The shadow first, on the wall.
+    const where = spots(), each = [0, 1, 2, 3].map(k => where[k] ?? 1e4);
+    // The shadows first, on the wall.
     gl!.enable(gl!.BLEND); gl!.blendFunc(gl!.ONE, gl!.ONE_MINUS_SRC_ALPHA);
     gl!.useProgram(wall.made);
     gl!.uniformMatrix4fv(wall.at.uView, false, matrix); gl!.uniform4fv(wall.at.uPlace, place); gl!.uniform4fv(wall.at.uBody, body); gl!.uniform1i(wall.at.uShade, 1); gl!.uniform1i(wall.at.uPlaster, 2);
     gl!.uniform1f(wall.at.uRoom, plaster ? 1 : 0); gl!.uniform1f(wall.at.uLift, lift); gl!.uniform1f(wall.at.uLight, LIGHT);
     gl!.uniform1f(wall.at.uWarm, heat > 0 ? Math.sin(Math.PI * Math.min(1, heat)) : 0);
+    gl!.uniform4fv(wall.at.uAt, each); gl!.uniform1f(wall.at.uReach, Math.max(...where.map(Math.abs)));
     bind(meshes.wall); gl!.drawElements(gl!.TRIANGLES, meshes.wall.count, gl!.UNSIGNED_SHORT, 0);
-    // Then the radiator.
+    // Then the radiators.
     gl!.disable(gl!.BLEND); gl!.enable(gl!.DEPTH_TEST);
     gl!.useProgram(metal.made);
     const at = metal.at;
     gl!.uniform1i(at.uSky, 0); gl!.uniform1i(at.uShade, 1);
-    gl!.uniformMatrix4fv(at.uView, false, matrix); gl!.uniform3fv(at.uEye, eye); gl!.uniform4fv(at.uPlace, place); gl!.uniform1f(at.uInner, inner); gl!.uniform1f(at.uTall, H); gl!.uniform1f(at.uLight, LIGHT); gl!.uniform1f(at.uLift, lift); gl!.uniform3f(at.uFit, 0, 0, 0);
+    gl!.uniform4fv(at.uPlace, place); gl!.uniform1f(at.uInner, inner); gl!.uniform1f(at.uTall, H); gl!.uniform1f(at.uLight, LIGHT); gl!.uniform1f(at.uLift, lift); gl!.uniform3f(at.uFit, 0, 0, 0);
     gl!.uniform2fv(at.uTubes, rows); gl!.uniform1f(at.uCount, shown); gl!.uniform1f(at.uFull, tubes.length ? tubes.reduce((sum, tube) => sum + Math.max(0, Math.min(1, tube.here.x)), 0) / tubes.length : 0);
     gl!.uniform4f(at.uNear, 99, 99, 99, 99); gl!.uniform1f(at.uRow, 0); gl!.uniform2f(at.uSpan, -inner, inner);
     const front = flow >= 1 ? 1e4 : ease(flow) * (H + inner + 6) - 2;
@@ -429,58 +447,64 @@ export function createRadiator(canvas: HTMLCanvasElement, first: RadiatorPose, o
     };
     const put = (name: string, model: Float32Array) => { const mesh = meshes[name]; bind(mesh); gl!.uniformMatrix4fv(at.uModel, false, model); gl!.drawElements(gl!.TRIANGLES, mesh.count, gl!.UNSIGNED_SHORT, 0); };
     const from = paints[before], to = paints[paint], still_ = identity(0, 0, 0);
-    dress(from, to, front, 2);
-    for (const side of [-1, 1]) put("upright", identity(side * inner, 0.05, AXIS, side, H - 0.1));
-    dress(from, to, front);
-    for (const side of [-1, 1]) { put("end", identity(side * inner, H - 0.05, AXIS, side)); put("end", identity(side * inner, 0.05, AXIS, side, -1)); }
-    // The tubes, each with what stands above and below it.
-    const list = tubes.filter(tube => tube.here.x > 0.004).sort((a, b) => a.y.x - b.y.x);
-    const near = (k: number) => { const y = list[k].y.x, gap = (n: number) => (list[n] ? Math.abs(list[n].y.x - y) : 99); gl!.uniform4f(at.uNear, gap(k + 1), gap(k - 1), gap(k + 2), gap(k - 2)); gl!.uniform1f(at.uRow, y); };
-    dress(from, to, front, 1);
-    bind(meshes.tube); gl!.uniformMatrix4fv(at.uModel, false, still_);
-    list.forEach((tube, k) => {
-      near(k); gl!.uniform1f(at.uHeat, tube.heat); gl!.uniform2f(at.uSpan, -inner, -inner + inner * 2 * Math.min(1, tube.here.x));
-      gl!.drawElements(gl!.TRIANGLES, meshes.tube.count, gl!.UNSIGNED_SHORT, 0);
-    });
-    // A bracket comes with the tube it holds: on the side the tube starts from, then where it arrives.
-    const shine = (a: Metal): Metal => ({ ...a, rough: a.metal ? a.rough : 0.27, row: a.metal ? a.row : 2 });
-    for (const y of [upper.x, lower.x]) {
-      let k = -1; list.forEach((tube, n) => { if (k < 0 || Math.abs(tube.y.x - y) < Math.abs(list[k].y.x - y)) k = n; });
-      if (k < 0) continue;
-      for (const side of [-1, 1]) {
-        if (list[k].here.x <= (side < 0 ? 0.14 : 0.92)) continue;
-        const model = identity(side * (inner - SLEEVE.gap - SLEEVE.length / 2), list[k].y.x, 0);
-        dress(shine(from), shine(to), front); put("stem", model);
-        dress(shine(from), shine(to), front, 3); near(k); put("sleeve", identity(side * (inner - SLEEVE.gap - SLEEVE.length / 2), list[k].y.x, AXIS));
+    // Each radiator is drawn where it hangs: the camera steps aside by as much, so that its light stays its own.
+    for (const x of where) {
+      const seat = matrix.slice(); for (const row of [0, 1, 2, 3]) seat[12 + row] += matrix[row] * x;
+      gl!.uniformMatrix4fv(at.uView, false, seat); gl!.uniform3fv(at.uEye, [eye[0] - x, eye[1], eye[2]]);
+      dress(from, to, front, 2);
+      for (const side of [-1, 1]) put("upright", identity(side * inner, 0.05, AXIS, side, H - 0.1));
+      dress(from, to, front);
+      for (const side of [-1, 1]) { put("end", identity(side * inner, H - 0.05, AXIS, side)); put("end", identity(side * inner, 0.05, AXIS, side, -1)); }
+      // The tubes, each with what stands above and below it.
+      const list = tubes.filter(tube => tube.here.x > 0.004).sort((a, b) => a.y.x - b.y.x);
+      const near = (k: number) => { const y = list[k].y.x, gap = (n: number) => (list[n] ? Math.abs(list[n].y.x - y) : 99); gl!.uniform4f(at.uNear, gap(k + 1), gap(k - 1), gap(k + 2), gap(k - 2)); gl!.uniform1f(at.uRow, y); };
+      dress(from, to, front, 1);
+      bind(meshes.tube); gl!.uniformMatrix4fv(at.uModel, false, still_);
+      list.forEach((tube, k) => {
+        near(k); gl!.uniform1f(at.uHeat, tube.heat); gl!.uniform2f(at.uSpan, -inner, -inner + inner * 2 * Math.min(1, tube.here.x));
+        gl!.drawElements(gl!.TRIANGLES, meshes.tube.count, gl!.UNSIGNED_SHORT, 0);
+      });
+      // A bracket comes with the tube it holds: on the side the tube starts from, then where it arrives.
+      const shine = (a: Metal): Metal => ({ ...a, rough: a.metal ? a.rough : 0.27, row: a.metal ? a.row : 2 });
+      for (const y of [upper.x, lower.x]) {
+        let k = -1; list.forEach((tube, n) => { if (k < 0 || Math.abs(tube.y.x - y) < Math.abs(list[k].y.x - y)) k = n; });
+        if (k < 0) continue;
+        for (const side of [-1, 1]) {
+          if (list[k].here.x <= (side < 0 ? 0.14 : 0.92)) continue;
+          const model = identity(side * (inner - SLEEVE.gap - SLEEVE.length / 2), list[k].y.x, 0);
+          dress(shine(from), shine(to), front); put("stem", model);
+          dress(shine(from), shine(to), front, 3); near(k); put("sleeve", identity(side * (inner - SLEEVE.gap - SLEEVE.length / 2), list[k].y.x, AXIS));
+        }
+      }
+      const plain = (material: Metal) => dress(material, material, 1e4);
+      plain(rubber); for (const side of [-1, 1]) put("plugSeal", identity(side * hole, H, 0));
+      plain(nickel); for (const side of [-1, 1]) put("plug", identity(side * hole, H, 0));
+      // What stands under it comes up from below, turning as it screws in.
+      const rise = (value: number) => -(1 - value) * 15, spin = (value: number) => (1 - value) * 7;
+      const plugUnder = (x: number, value: number) => { const y = rise(value) * 0.4; plain(rubber); put("plugSeal", identity(x, y, 0, 1, -1)); plain(nickel); put("plug", identity(x, y, 0, 1, -1)); };
+      if (valve > 0.01) for (const side of [-1, 1]) {
+        const size = Math.min(1, valve * 1.6), model = identity(side * hole, rise(valve), 0, size, size);
+        plain(chrome); gl!.uniform3fv(at.uNew, to.color); gl!.uniform3fv(at.uOld, chrome.color); gl!.uniform1f(at.uFlow, -1e4); gl!.uniform3f(at.uFit, side * hole, rise(valve), size); put("valve", model); gl!.uniform3f(at.uFit, 0, 0, 0);
+        plain(plastic); put(side > 0 ? "head" : "cap", model); plain(rubber); put("valveSeal", model);
+      }
+      if (dial > 0.01) {
+        const size = Math.min(1, dial * 1.6), model = identity(-hole, rise(dial), 0, size, size);
+        plain(chrome); put("neck", model); plain(rubber); put("joint", model); plain(plastic); put("dial", model); put("lead", model); plain(glass); put("glass", model); plain(print); put("symbols", model); plain(rubber); put("signs", model);
+        plugUnder(hole, dial);
+      }
+      if (coil > 0.01) {
+        const size = Math.min(1, coil * 1.6), y = rise(coil);
+        // The spiral cable swings round as the element screws in.
+        const c = Math.cos(spin(coil)), s = Math.sin(spin(coil)), turnedRound = new Float32Array([c * size, 0, -s * size, 0, 0, size, 0, 0, s * size, 0, c * size, 0, hole - s * AXIS * size, y, AXIS - c * AXIS * size, 1]);
+        plain(rubber); put("joint", identity(hole, y + 0.1, 0, size, size)); plain(chrome); put("collar", identity(hole, y, 0, size, size)); plain(cream); put("coil", turnedRound);
+        plugUnder(-hole, coil);
       }
     }
-    const plain = (material: Metal) => dress(material, material, 1e4);
-    plain(rubber); for (const side of [-1, 1]) put("plugSeal", identity(side * hole, H, 0));
-    plain(nickel); for (const side of [-1, 1]) put("plug", identity(side * hole, H, 0));
-    // What stands under it comes up from below, turning as it screws in.
-    const rise = (value: number) => -(1 - value) * 15, spin = (value: number) => (1 - value) * 7;
-    const plugUnder = (x: number, value: number) => { const y = rise(value) * 0.4; plain(rubber); put("plugSeal", identity(x, y, 0, 1, -1)); plain(nickel); put("plug", identity(x, y, 0, 1, -1)); };
-    if (valve > 0.01) for (const side of [-1, 1]) {
-      const size = Math.min(1, valve * 1.6), model = identity(side * hole, rise(valve), 0, size, size);
-      plain(chrome); gl!.uniform3fv(at.uNew, to.color); gl!.uniform3fv(at.uOld, chrome.color); gl!.uniform1f(at.uFlow, -1e4); gl!.uniform3f(at.uFit, side * hole, rise(valve), size); put("valve", model); gl!.uniform3f(at.uFit, 0, 0, 0);
-      plain(plastic); put(side > 0 ? "head" : "cap", model); plain(rubber); put("valveSeal", model);
-    }
-    if (dial > 0.01) {
-      const size = Math.min(1, dial * 1.6), model = identity(-hole, rise(dial), 0, size, size);
-      plain(chrome); put("neck", model); plain(rubber); put("joint", model); plain(plastic); put("dial", model); put("lead", model); plain(glass); put("glass", model); plain(print); put("symbols", model); plain(rubber); put("signs", model);
-      plugUnder(hole, dial);
-    }
-    if (coil > 0.01) {
-      const size = Math.min(1, coil * 1.6), y = rise(coil);
-      // The spiral cable swings round as the element screws in.
-      const c = Math.cos(spin(coil)), s = Math.sin(spin(coil)), turnedRound = new Float32Array([c * size, 0, -s * size, 0, 0, size, 0, 0, s * size, 0, c * size, 0, hole - s * AXIS * size, y, AXIS - c * AXIS * size, 1]);
-      plain(rubber); put("joint", identity(hole, y + 0.1, 0, size, size)); plain(chrome); put("collar", identity(hole, y, 0, size, size)); plain(cream); put("coil", turnedRound);
-      plugUnder(-hole, coil);
-    }
-    onFrame?.({ project, height: H, width: W, yaw: yaw.x });
+    // The dimension lines belong to the first one.
+    onFrame?.({ project: (x, y, z) => project(x + where[0], y, z), height: H, width: W, yaw: yaw.x });
   }
 
-  const springs = () => [height, width, yaw, pitch, upper, lower, ...footList.map(name => feet[name]), ...tubes.flatMap(tube => [tube.y, tube.here])];
+  const springs = () => [height, width, yaw, pitch, upper, lower, many, ...footList.map(name => feet[name]), ...tubes.flatMap(tube => [tube.y, tube.here])];
   function tick(now: number) {
     frame = 0;
     if (gone || asleep) { last = 0; return; }
@@ -512,7 +536,7 @@ export function createRadiator(canvas: HTMLCanvasElement, first: RadiatorPose, o
   return {
     pose(next, moving) {
       const move = moving && !still;
-      send(height, next.height); send(width, next.width);
+      send(height, next.height); send(width, next.width); send(many, crowd(next), 0);
       send(upper, next.height - next.brackets[0], 0); send(lower, next.height - next.brackets[1], 0);
       const rows = [...next.tubes].reverse().map(row => next.height - row);
       let late = 0;

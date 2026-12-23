@@ -20,11 +20,23 @@ export function variantOutput(variant: ProductVariant, basis: SizingBasis) {
   return basis === "electric" ? variant.resistance ?? 0 : variant.thermalPower;
 }
 
+// ECLAT comes as two models with their own powers, EDDFA's own table: Classique 150, 250 and 400 W, Confort 200, 300, 400
+// and 600 W. The visitor chooses one before the bathroom (EDDFA's note of 23 December 2026: Confort or Classique comes
+// before the surface, since the power and the picture are not the same), so an advice never mixes them.
+export type ElectricModel = "classique" | "confort";
+export const electricModels: ElectricModel[] = ["classique", "confort"];
+export const electricModel = (product: Pick<CatalogProduct, "id">): ElectricModel => product.id.includes("confort") ? "confort" : "classique";
+/** The electric articles the sizing tools advise, one model or both. */
+export const electricArticles = (products: CatalogProduct[], model?: ElectricModel | null) => products.filter(product => product.category === "eclat" && !product.noSizing && (!model || electricModel(product) === model));
+/** The powers a model comes in, smallest first: [150, 250, 400]. */
+export const electricPowers = (products: CatalogProduct[], model: ElectricModel) => [...new Set(electricArticles(products, model).flatMap(product => product.variants.map(variant => variant.resistance ?? 0)))].filter(power => power > 0).sort((a, b) => a - b);
+
 export type SizingOption = { product: CatalogProduct; variant: ProductVariant; output: number; units: number };
 export type SizingResult = { best: SizingOption | null; alternatives: SizingOption[] };
 
 // The smallest version that covers the need; for EDEN only the versions with the visitor's pipe centres (they are set
-// by the existing installation). When no single one is enough, several of the largest.
+// by the existing installation). When no single one is enough: on hot water, several of the largest; on electricity, several
+// of the smallest version that covers the need together, so that the power stays the closest one (23 December 2026).
 export function recommend(products: CatalogProduct[], basis: SizingBasis, power: number, centres?: number): SizingResult {
   const options = products
     .filter(product => product.category !== "bundle" && !product.noSizing)
@@ -36,9 +48,18 @@ export function recommend(products: CatalogProduct[], basis: SizingBasis, power:
   if (single.length) return { best: single[0], alternatives: single.slice(1, 4) };
   const largest = options[options.length - 1];
   for (let units = 2; units <= maxUnits; units++) {
-    if (largest.output * units >= power) return { best: { ...largest, units }, alternatives: [] };
+    const enough = basis === "electric" ? options.find(option => option.output * units >= power) : largest.output * units >= power ? largest : undefined;
+    if (enough) return { best: { ...enough, units }, alternatives: [] };
   }
   return { best: null, alternatives: [] };
+}
+
+/** With Classique chosen, the Confort that does better: alone where Classique has to be several, or where four Classique are
+ *  not enough. Null everywhere else: the visitor's choice stands. */
+export function confortInstead(products: CatalogProduct[], power: number): SizingOption | null {
+  const classique = recommend(electricArticles(products, "classique"), "electric", power).best;
+  const confort = recommend(electricArticles(products, "confort"), "electric", power).best;
+  return confort && (!classique || (classique.units > 1 && confort.units === 1)) ? confort : null;
 }
 
 // A whole number with its thousands set apart by a thin space (Miller's law: « 1 248 W » reads in two chunks, « 1248 W »

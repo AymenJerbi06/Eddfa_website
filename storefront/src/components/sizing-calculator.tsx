@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useId, useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { edenCentres, messages, type Locale, type ProductFamily, type ProductVariant } from "@/lib/content";
-import { centimetres, formatDecimal, formatWhole, recommend, requiredPower, sizeText, sizingRanges } from "@/lib/sizing";
+import { centimetres, confortInstead, electricArticles, electricModels, electricPowers, formatDecimal, formatWhole, recommend, requiredPower, sizeText, sizingRanges, type ElectricModel } from "@/lib/sizing";
 import { useCatalog } from "./catalog-context";
 import { keep, remember, SegmentedThumb, useTweenedNumber } from "./motion";
 import { Photo } from "./media";
@@ -26,7 +26,8 @@ function WarmRadiators({ units, load }: { units: number; load: number }) {
 // "Choisir son sèche-serviettes": on the EDEN and ECLAT pages only, as the client asked. Since 18 December 2026 it
 // follows the client's notes like the home page's guide: no insulation question (the insulation is taken as correct,
 // 40 W per m³), the surface from 1.5 m² to « plus de 15 m² », and on EDEN the pipe centres of the visitor's installation
-// (40 to 60 cm), which decide the radiator's width. How the power is worked out is not shown (EDDFA, 22 December 2026:
+// (40 to 60 cm), which decide the radiator's width; on ECLAT, first Classique or Confort (EDDFA, 23 December 2026), so that
+// the advice, its power and its photo stay with one model. How the power is worked out is not shown (EDDFA, 22 December 2026:
 // « we don't have to show how the calculation is done »): the answer, and a line saying the team confirms it.
 export function SizingCalculator({ locale, family }: { locale: Locale; family: ProductFamily }) {
   const t = messages[locale];
@@ -35,6 +36,7 @@ export function SizingCalculator({ locale, family }: { locale: Locale; family: P
   const [surface, setSurface] = useState<number>(sizingRanges.surface.initial);
   const [ceiling, setCeiling] = useState<number>(sizingRanges.ceiling.initial);
   const [centres, setCentres] = useState<number | null>(null);
+  const [electric, setElectric] = useState<ElectricModel>("confort");
   // Frequency of use: the visitor's last room is kept for the visit, so coming back to the tool does not start again.
   useEffect(() => {
     try {
@@ -44,6 +46,8 @@ export function SizingCalculator({ locale, family }: { locale: Locale; family: P
     } catch { /* private mode or a damaged entry: the defaults stay */ }
     const savedCentres = remember<number | null>("eddfa-centres", null);
     if (savedCentres !== null && edenCentres.includes(savedCentres)) setCentres(savedCentres);
+    const savedModel = remember<string | null>("eddfa-electric", null);
+    if (savedModel === "classique" || savedModel === "confort") setElectric(savedModel);
   }, []);
   useEffect(() => {
     try { window.sessionStorage.setItem("eddfa-room", JSON.stringify({ surface, ceiling })); } catch { /* storage unavailable */ }
@@ -53,7 +57,11 @@ export function SizingCalculator({ locale, family }: { locale: Locale; family: P
   const shownPower = useTweenedNumber(power);
   if (!family.sizing) return null;
   const eden = family.id === "eden";
-  const { best, alternatives } = recommend(catalog.filter(product => product.category === family.id), family.sizing, power, eden && centres !== null ? centres : undefined);
+  const { best, alternatives } = recommend(eden ? catalog.filter(product => product.category === family.id) : electricArticles(catalog, electric), family.sizing, power, eden && centres !== null ? centres : undefined);
+  const powers = eden ? [] : electricPowers(catalog, electric);
+  const instead = eden || electric !== "classique" ? null : confortInstead(catalog, power);
+  const tryConfort = instead && <button type="button" onClick={() => { setElectric("confort"); keep("eddfa-electric", "confort"); }}>{t.guideTryConfort}</button>;
+  const photo = best && (best.variant.image ?? best.product.image);
   const other = eden ? { href: `/${locale}/produits/eclat#choisir`, label: t.switchToEclat } : { href: `/${locale}/produits/eden#choisir`, label: t.switchToEden };
   const pickName = best ? `${best.units > 1 ? `${best.units} × ` : ""}${best.product.title[locale]}` : "";
   const large = surface >= sizingRanges.surface.max;
@@ -63,6 +71,11 @@ export function SizingCalculator({ locale, family }: { locale: Locale; family: P
     <div className="section-heading"><span className="eyebrow">{t.sizingEyebrow}</span><h2>{t.sizingTitle}</h2><p>{t.sizingText}</p></div>
     <div className="sizing-panel">
       <div className="sizing-controls">
+        {!eden && <fieldset className="segmented models" style={{ "--index": electricModels.indexOf(electric), "--count": electricModels.length } as React.CSSProperties}>
+          <legend>{t.guideElectric}</legend>
+          <div className="segmented-track"><SegmentedThumb index={electricModels.indexOf(electric)} />{electricModels.map(key => <label key={key} className={electric === key ? "active" : undefined}><input type="radio" name={`${id}-model`} value={key} checked={electric === key} onChange={() => { setElectric(key); keep("eddfa-electric", key); }} /><bdi>{key === "confort" ? "Confort" : "Classique"}</bdi></label>)}</div>
+          <p className="segmented-hint">{electric === "confort" ? t.guideConfort : t.guideClassique}{powers.length > 0 && ` · ${t.guidePowers.replace("{from}", String(powers[0])).replace("{to}", String(powers[powers.length - 1]))}`}</p>
+        </fieldset>}
         <div className="slider-field">
           <div className="slider-head"><label htmlFor={`${id}-surface`}>{t.surface}</label><output htmlFor={`${id}-surface`} dir="ltr">{surfaceText}</output></div>
           <input id={`${id}-surface`} type="range" aria-valuetext={surfaceText} min={sizingRanges.surface.min} max={sizingRanges.surface.max} step={sizingRanges.surface.step} value={surface} style={fill(surface, sizingRanges.surface)} onChange={event => setSurface(Number(event.target.value))} />
@@ -85,10 +98,10 @@ export function SizingCalculator({ locale, family }: { locale: Locale; family: P
             <strong className="sizing-power" dir="ltr">≈ {formatWhole(shownPower)} W</strong>
           </div>{best && <WarmRadiators key={`${best.variant.id}-${best.units}`} units={best.units} load={power / (best.output * best.units)} />}</div>
           {best ? <div className="sizing-pick" key={`${best.variant.id}-${best.units}`}>
-            <div className="sizing-thumb">{best.product.image && <Photo src={best.product.image} alt={`${best.product.title[locale]} ${t.roomAlt}`} sizes="(max-width: 640px) 42vw, 200px" />}</div>
-            <div><span className="eyebrow">{t.recommended}</span><h3><bdi>{pickName}</bdi></h3><p className="sizing-spec" dir="ltr">{spec(best.variant)} · {best.units > 1 ? `${best.units} × ` : ""}{formatWhole(best.output)} W</p></div>
-          </div> : <p className="sizing-warning">{t.noneAtAll}</p>}
-          {best && best.units > 1 && <p className="sizing-warning">{t.noneSingle}</p>}
+            <div className="sizing-thumb">{photo && <Photo src={photo} alt={`${best.product.title[locale]} ${t.roomAlt}`} sizes="(max-width: 640px) 42vw, 200px" />}</div>
+            <div><span className="eyebrow">{t.recommended}</span><h3><bdi>{pickName}</bdi></h3><p className="sizing-spec" dir="ltr">{spec(best.variant)} · <span className="figure">{best.units > 1 ? `${best.units} × ` : ""}{formatWhole(best.output)} W</span></p></div>
+          </div> : <p className="sizing-warning guide-instead">{instead ? t.guideNeedConfort : t.noneAtAll} {tryConfort}</p>}
+          {best && best.units > 1 && <p className="sizing-warning guide-instead">{instead ? t.guideOneConfort.replace("{n}", String(best.units)).replace("{size}", `\u2066${centimetres(instead.variant.dimensions[0], locale)}\u00a0cm\u2069`).replace("{power}", `\u2066${formatWhole(instead.output)}\u00a0W\u2069`) : t.noneSingle} {tryConfort}</p>}
           {large && <p className="sizing-warning">{t.largeRoom}</p>}
           {best && <div className="sizing-actions"><AddToQuote key={`${best.variant.id}-${best.units}`} locale={locale} lineId={`v:${best.variant.id}`} quantity={best.units} /><Link className="pill-button ghost-light" href={`/${locale}/produits/${best.product.handle}`}>{t.viewModel}</Link></div>}
           {alternatives.length > 0 && <div className="sizing-alternatives"><span className="eyebrow">{t.alternatives}</span><div>{alternatives.map(option => <Link key={option.variant.id} href={`/${locale}/produits/${option.product.handle}`}><bdi>{option.product.title[locale]}</bdi> <span dir="ltr">{centimetres(option.variant.dimensions[0], locale)} cm{option.variant.centres !== undefined ? ` · E ${centimetres(option.variant.centres, locale)}` : ""} · {formatWhole(option.output)} W</span></Link>)}</div></div>}

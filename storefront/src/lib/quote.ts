@@ -1,5 +1,6 @@
 import { families, messages, paintName, type CatalogProduct, type Locale, type Paint, type ProductVariant } from "./content";
 import { variantLabel } from "./products";
+import { inPaint } from "./scenes";
 
 // Quote lines: one per product version, and one general line for a range that has no articles online yet.
 // `paints`: the colours the article comes in, each with its photo, when there is a choice to make.
@@ -19,9 +20,15 @@ function lineDetail(variant: ProductVariant, locale: Locale) {
   return variant.dimensions[0] > 0 ? variantLabel(variant, locale) : "";
 }
 
+/** A version with a photo of its own (each size of ECLAT has one) shows it in every colour; the others show the article's. */
+function paintsOf(product: CatalogProduct, variant: ProductVariant) {
+  const { image } = variant, colors = product.colors ?? {};
+  return image ? Object.fromEntries(Object.keys(colors).map(paint => [paint, inPaint(image, paint as Paint)])) as QuoteLine["paints"] : product.colors;
+}
+
 function productLines(product: CatalogProduct, locale: Locale): QuoteLine[] {
   if (!product.variants.length) return [{ id: `p:${product.id}`, title: product.title[locale], detail: "", image: product.image }];
-  return product.variants.map(variant => ({ id: `v:${variant.id}`, title: product.title[locale], detail: lineDetail(variant, locale), image: variant.image ?? product.image, ...(Object.keys(product.colors ?? {}).length > 1 ? { paints: product.colors } : {}) }));
+  return product.variants.map(variant => ({ id: `v:${variant.id}`, title: product.title[locale], detail: lineDetail(variant, locale), image: variant.image ?? product.image, ...(Object.keys(product.colors ?? {}).length > 1 ? { paints: paintsOf(product, variant) } : {}) }));
 }
 
 export function quoteGroups(products: CatalogProduct[], locale: Locale): QuoteGroup[] {

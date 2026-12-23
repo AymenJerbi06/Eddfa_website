@@ -35,7 +35,8 @@ const classique100: [number, number] = [3, 15];
 export type RadiatorFoot = "none" | "valves" | "confort" | "classique";
 /** Bare aluminium until a colour is chosen. */
 export type RadiatorPaint = "brut" | Paint;
-export type RadiatorPose = { height: number; width: number; tubes: number[]; brackets: [number, number]; foot: RadiatorFoot; paint: RadiatorPaint };
+/** `count`: how many of them hang side by side, when the room needs several (one when it is left out). */
+export type RadiatorPose = { height: number; width: number; tubes: number[]; brackets: [number, number]; foot: RadiatorFoot; paint: RadiatorPaint; count?: number };
 
 export function radiatorFoot(product: Pick<CatalogProduct, "category">, variant: Pick<ProductVariant, "id">): RadiatorFoot {
   if (product.category === "eden") return "valves";

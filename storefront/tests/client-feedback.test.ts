@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { asset, company, families, familyById, heroSlides, inspirations, installationGuides, installationKind, isScene, locales, messages, navPaths, products, whatsappHref, rangeTiles, newRanges, type Paint } from "../src/lib/content";
-import { coefficient, formatDecimal, recommend, requiredPower, sizingRanges } from "../src/lib/sizing";
+import { coefficient, electricArticles, formatDecimal, recommend, requiredPower, sizingRanges } from "../src/lib/sizing";
 import { clampQuantity, countLabel, initialSelection, quoteDraft, quoteGroups, selectedLines } from "../src/lib/quote";
 import { addLine, basketSize, mergeSelections, parseBasket } from "../src/lib/basket";
 import { inPaint, scenes } from "../src/lib/scenes";
@@ -114,7 +114,8 @@ test("sizing formula and model choice follow EDDFA's coefficient and tables", ()
   assert.equal(pick(recommend(eden, "thermal", 1000)), "2xeden-150-600");
   // Electric models heat with their element's power, not the radiator's thermal output; NOUNOU is not for bathrooms.
   assert.equal(pick(recommend(eclat, "electric", 350)), "1xeclat-classic-1000");
-  assert.equal(pick(recommend(eclat, "electric", 650)), "2xeclat-confort-1200");
+  // Several together, still as close to the need as the model allows (23 December 2026; notes-23-december.test.ts).
+  assert.equal(pick(recommend(electricArticles(products, "confort"), "electric", 650)), "2xeclat-confort-1000");
   assert.ok(!recommend(eclat, "electric", 150).best?.product.noSizing);
   assert.equal(recommend(eclat, "electric", 5000).best, null);
   assert.equal(recommend(eden, "thermal", 0).best, null);
@@ -389,12 +390,12 @@ test("nothing turns, glides or counts by itself but the first section's loop the
 // colour and a photo.
 test("the home guide: central heating decides the range, the room and the pipe centres decide the size, the colour comes last", () => {
   const guide = source("../src/components/guide.tsx");
-  assert.ok(guide.includes("const power = requiredPower(surface, ceiling);") && guide.includes('recommend(catalog.filter(product => product.category === family.id), family.sizing, power, range === "eden" && centres !== null ? centres : undefined)'), "the same formula and choice as « Choisir son sèche-serviettes »");
+  assert.ok(guide.includes("const power = requiredPower(surface, ceiling);") && guide.includes('recommend(offered, family.sizing, power, range === "eden" && centres !== null ? centres : undefined)') && guide.includes('const offered = range === "eclat" ? electricArticles(catalog, electric) : catalog.filter(product => product.category === range);'), "the same formula and choice as « Choisir son sèche-serviettes »");
   assert.ok(!/setInsulation|insulationLevels|insulationCoefficients/.test(guide + source("../src/components/sizing-calculator.tsx") + source("../src/lib/sizing.ts")), "no insulation question");
   assert.ok(guide.includes('window.sessionStorage.setItem("eddfa-room"') && source("../src/components/sizing-calculator.tsx").includes('window.sessionStorage.getItem("eddfa-room")'), "the room carries over to the calculator");
   assert.ok(guide.includes("<AddToQuote key={`${best.variant.id}-${best.units}`} locale={locale} lineId={`v:${best.variant.id}`} quantity={best.units} onAdd={() => { if (color) setLinePaint(`v:${best.variant.id}`, color); }} />"), "the advice goes into the quote, with its quantity and its colour");
   assert.ok(guide.includes("{edenCentres.map(value =>") && guide.includes('{range === "eden" && <div className="guide-centres">'), "the pipe centres, for EDEN only");
-  assert.ok(guide.includes('<dl className="guide-summary">') && guide.includes("photoOf(best.product, color)"), "the summary: name, dimension, colour and the photo in that colour");
+  assert.ok(guide.includes('<dl className="guide-summary">') && guide.includes("photoOf(best.product, best.variant, color)"), "the summary: name, dimension, colour and the photo in that colour");
   assert.equal(messages.fr.guideHeating, "Avez-vous une chaudière et une installation de chauffage central ?");
   assert.equal(messages.fr.guideTitle, "Trouver votre sèche-serviettes\nen trois étapes.");
   const eden = products.filter(product => product.category === "eden");
@@ -406,7 +407,7 @@ test("the home guide: central heating decides the range, the room and the pipe c
 test("the guide asks one question at a time; on phones the close-up's card and the sheet read without scrolling sideways", () => {
   const guide = source("../src/components/guide.tsx");
   assert.ok(guide.includes("const RESULT = 3;") && guide.includes("{step === 0 && <fieldset") && guide.includes("{step === 1 && <fieldset") && guide.includes("{step === 2 && <fieldset") && guide.includes("{step === RESULT && <div className=\"guide-result\">"), "one question per step, then the answer");
-  assert.ok(guide.includes("<form key={step}") && guide.includes("onClick={() => go(step - 1)}") && guide.includes("onClick={() => go(n)}"), "the next question takes the place of the last; « Retour » and the answers so far go back");
+  assert.ok(guide.includes("<form key={step}") && guide.includes("onClick={() => go(behind)}") && guide.includes("onClick={() => go(n)}"), "the next question takes the place of the last; « Retour » and the answers so far go back");
   assert.ok(guide.includes("const refuse = (message: string) => { setMissing(message); shake(choices.current); };") && guide.includes("if (step === 0 && !range) return refuse(t.guidePick);") && guide.includes('if (step === 1 && range === "eden" && centres === null) return refuse(t.guidePickCentres);') && guide.includes("if (step === 2 && !color) return refuse(t.guidePickColor);"), "« Continuer » asks for an answer first (and the answers shake, since 26 November 2026)");
   for (const locale of locales) {
     const t = messages[locale];

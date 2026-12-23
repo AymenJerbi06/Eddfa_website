@@ -1618,3 +1618,35 @@ a.pop-menu-option:active { scale: 0.97; }
   .paint-photo img, .paint-dots-ring, .paint-dots .swatch { transition: none !important; }
 }
 @media print { .radiator-3d, .detail-solid, .stage-switch, .paint-picker { display: none; } }
+
+/* ---------- 23 December 2026: EDDFA's note on « Trouver votre sèche-serviettes » ---------- */
+/* « Classique ou Confort ? », before the bathroom: each model with EDDFA's own photo of its element and its powers. */
+.guide-choices.guide-models { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.guide-choices.guide-models label { justify-content: flex-start; gap: 3px; padding: 7px 7px 14px; }
+.guide-element { position: relative; display: block; aspect-ratio: 3 / 2; margin-bottom: 9px; overflow: hidden; border-radius: 10px; background: var(--marble-3); }
+.guide-element img { object-fit: cover; transition: scale 0.6s var(--spring); }
+.guide-models label:is(:hover, .active) .guide-element img { scale: 1.05; }
+.guide-models :is(strong, small) { padding-inline: 9px; }
+.guide-models .guide-powers { margin-top: 3px; color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.guide-models label.active .guide-powers { color: var(--on-dark); }
+/* The power of the radiator on the wall, next to its size; a figure and its unit stay together (« 2,5 m² » broke in two). */
+.guide-model b { color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+.guide-card.is-result .guide-model b { color: inherit; }
+.slider-head output { flex-shrink: 0; white-space: nowrap; }
+.guide-q legend { text-wrap: balance; }
+/* « Voir avec Confort », where one Confort does what takes several Classique. */
+.guide-instead button { position: relative; display: inline; min-height: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--brass); cursor: pointer; }
+.guide-instead button::after { content: ""; position: absolute; inset: -13px -8px; }
+.guide-room .guide-instead { margin-top: 14px; color: var(--ink); }
+.figure { white-space: nowrap; }
+.guide-empty .pill-button { margin-top: 14px; }
+.sizing-controls .segmented.models { margin-bottom: 24px; }
+@media (max-width: 640px) {
+  .guide-models small { font-size: 12.5px; line-height: 1.35; }
+  .guide-element { aspect-ratio: 2 / 1; }
+  .guide-element img { object-position: 50% 92%; }
+  /* « 1,5 m² » or « plus de 15 m² »: the words keep two lines' height, so the slider never moves under the finger. */
+  .slider-head { min-height: 48px; align-items: flex-end; align-items: last baseline; }
+  .slider-head > :first-child { line-height: 1.35; }
+}
+@media (prefers-reduced-motion: reduce) { .guide-element img { transition: none; } .guide-models label:is(:hover, .active) .guide-element img { scale: none; } }
