@@ -1629,6 +1629,11 @@ a.pop-menu-option:active { scale: 0.97; }
 .guide-models :is(strong, small) { padding-inline: 9px; }
 .guide-models .guide-powers { margin-top: 3px; color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
 .guide-models label.active .guide-powers { color: var(--on-dark); }
+/* The two powers of an electric model, each beside its name (EDDFA, 25 December 2026). */
+.sizing-watts { display: flex; flex-wrap: wrap; column-gap: 7px; }
+.sizing-watts bdi { color: var(--on-dark); font-weight: 600; }
+.guide-models .guide-powers span { display: block; color: var(--muted); font-weight: 500; }
+.guide-models label.active .guide-powers span { color: var(--on-dark-soft); }
 /* The power of the radiator on the wall, next to its size; a figure and its unit stay together (« 2,5 m² » broke in two). */
 .guide-model b { color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
 .guide-card.is-result .guide-model b { color: inherit; }

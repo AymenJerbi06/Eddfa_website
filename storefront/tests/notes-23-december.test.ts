@@ -10,7 +10,7 @@ import { confortInstead, electricArticles, electricModel, electricModels, electr
 
 // EDDFA's note of 23 December 2026 on « Trouver votre sèche-serviettes »: once electric is chosen, Confort or Classique is
 // asked before the surface, because the power and the picture are not the same; and the picture has to change at the right
-// powers as the bathroom grows.
+// powers as the bathroom grows. The powers are the thermal ones since his note of 25 December (notes-25-december.test.ts).
 const source = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
 const advice = (model: ElectricModel, power: number) => recommend(electricArticles(products, model), "electric", power).best;
 const rooms = () => {
@@ -37,8 +37,8 @@ test("Classique or Confort is asked of electric visitors only, between the heati
 });
 
 test("the powers are EDDFA's own, and each model keeps to its own", () => {
-  assert.deepEqual(electricPowers(products, "classique"), [150, 250, 400]);
-  assert.deepEqual(electricPowers(products, "confort"), [200, 300, 400, 600]);
+  assert.deepEqual(electricPowers(products, "classique"), [310, 420, 542]);
+  assert.deepEqual(electricPowers(products, "confort"), [317, 435, 544, 680]);
   assert.deepEqual(electricArticles(products).map(product => product.id), ["eclat-classic", "eclat-confort"], "NOUNOU is not for bathrooms");
   for (const model of electricModels) for (const product of electricArticles(products, model)) assert.equal(electricModel(product), model);
 });
@@ -47,11 +47,11 @@ test("the advice changes at the right powers, for every bathroom of the sliders"
   const written = (model: ElectricModel, power: number) => { const best = advice(model, power); return best && `${best.units}x${best.variant.dimensions[0] / 10}`; };
   // Each step's last watt and the first one after it.
   const steps: Record<ElectricModel, [number, string][]> = {
-    classique: [[150, "1x60"], [151, "1x80"], [250, "1x80"], [251, "1x100"], [400, "1x100"], [401, "2x80"], [500, "2x80"], [501, "2x100"], [800, "2x100"], [801, "3x100"], [1200, "3x100"], [1201, "4x100"], [1600, "4x100"]],
-    confort: [[200, "1x60"], [201, "1x80"], [300, "1x80"], [301, "1x100"], [400, "1x100"], [401, "1x120"], [600, "1x120"], [601, "2x100"], [800, "2x100"], [801, "2x120"], [1200, "2x120"], [1201, "3x120"], [1800, "3x120"], [1801, "4x120"], [2400, "4x120"]],
+    classique: [[310, "1x60"], [311, "1x80"], [420, "1x80"], [421, "1x100"], [542, "1x100"], [543, "2x60"], [620, "2x60"], [621, "2x80"], [840, "2x80"], [841, "2x100"], [1084, "2x100"], [1085, "3x80"], [1260, "3x80"], [1261, "3x100"], [1626, "3x100"], [1627, "4x80"], [1680, "4x80"], [1681, "4x100"], [2168, "4x100"]],
+    confort: [[317, "1x60"], [318, "1x80"], [435, "1x80"], [436, "1x100"], [544, "1x100"], [545, "1x120"], [680, "1x120"], [681, "2x80"], [870, "2x80"], [871, "2x100"], [1088, "2x100"], [1089, "2x120"], [1360, "2x120"], [1361, "3x100"], [1632, "3x100"], [1633, "3x120"], [2040, "3x120"], [2041, "4x100"], [2176, "4x100"], [2177, "4x120"], [2720, "4x120"]],
   };
   for (const model of electricModels) for (const [power, answer] of steps[model]) assert.equal(written(model, power), answer, `${model} ${power} W`);
-  assert.equal(advice("classique", 1601), null);
+  assert.equal(advice("classique", 2169), null);
   // And for each position of the two sliders: enough, never the other model, and nothing smaller or fewer would do.
   for (const model of electricModels) {
     const powers = electricPowers(products, model), largest = powers[powers.length - 1];
@@ -59,7 +59,7 @@ test("the advice changes at the right powers, for every bathroom of the sliders"
       const best = advice(model, power);
       if (!best) { assert.ok(largest * maxUnits < power, `${model} ${power} W has an answer`); continue; }
       assert.equal(electricModel(best.product), model);
-      assert.equal(best.output, best.variant.resistance);
+      assert.equal(best.output, best.variant.thermalPower);
       assert.ok(best.output * best.units >= power, `${model} ${power} W: ${best.units} × ${best.output} W is enough`);
       assert.ok(best.units === 1 || largest * (best.units - 1) < power, `${model} ${power} W: one fewer would not do`);
       assert.ok(!powers.some(smaller => smaller < best.output && smaller * best.units >= power), `${model} ${power} W: a smaller one would not do`);
@@ -70,9 +70,9 @@ test("the advice changes at the right powers, for every bathroom of the sliders"
 test("where one Confort does the work of several Classique, or Classique is not enough, the guide says so", () => {
   for (const power of rooms()) {
     const instead = confortInstead(products, power), classique = advice("classique", power);
-    if (power <= 400) assert.equal(instead, null, `${power} W: Classique alone is enough`);
-    else if (power <= 600) assert.ok(instead && instead.units === 1 && instead.output === 600 && classique && classique.units > 1, `${power} W`);
-    else if (power <= 1600) assert.equal(instead, null, `${power} W: several of either`);
+    if (power <= 542) assert.equal(instead, null, `${power} W: Classique alone is enough`);
+    else if (power <= 680) assert.ok(instead && instead.units === 1 && instead.output === (power <= 544 ? 544 : 680) && classique && classique.units > 1, `${power} W`);
+    else if (power <= 2168) assert.equal(instead, null, `${power} W: several of either`);
     else assert.ok(instead && !classique, `${power} W`);
   }
 });
@@ -97,7 +97,7 @@ test("each size of ECLAT has its own photo, in both colours, in the guide, the c
 test("the wall shows as many radiators as advised, with their power written under them", () => {
   const guide = source("../src/components/guide.tsx"), solid = source("../src/lib/radiator-3d.ts");
   assert.ok(guide.includes("count: step >= 1 ? advised?.units ?? 1 : 1"), "one, two, three or four");
-  assert.ok(guide.includes("{formatWhole(wall.output)} W</b>"), "the power under the picture is that of the picture");
+  assert.ok(guide.includes("{formatWhole(wall.output)} W</b>"), "the heat under the picture is that of the picture");
   assert.ok(solid.includes("Math.max(1, Math.min(4, Math.round(pose.count ?? 1)))"), "a single one everywhere else");
   for (const product of electricArticles(products)) for (const variant of product.variants) assert.equal(radiatorPose(product, variant, "blanc")!.foot, electricModel(product));
   // The slider keeps its place under the finger whatever is written above it.

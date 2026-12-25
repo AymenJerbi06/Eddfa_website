@@ -91,7 +91,7 @@ function QuickView({ locale, product }: { locale: Locale; product: CatalogProduc
   const t = messages[locale];
   const [variantId, setVariantId] = useState(product.variants[0]?.id ?? "");
   const variant = product.variants.find(item => item.id === variantId) ?? product.variants[0];
-  const power = product.category === "eclat" ? variant?.resistance : variant?.thermalPower;
+  const powers = [[t.resistance, variant?.resistance], [t.thermalPower, variant?.thermalPower]] as const;
   // The colour picked during the visit, and its two dots on the photo.
   const picture = variant?.image ?? product.image, room = sceneOf(picture);
   const [paint, setPaint] = useState<Paint>(() => rememberedPaint(room?.scene.paints ?? []) ?? room?.paint ?? "blanc");
@@ -112,7 +112,7 @@ function QuickView({ locale, product }: { locale: Locale; product: CatalogProduc
       {variant && <dl className="quick-specs" key={variant.id}>
         {variant.dimensions[0] > 0 && <div><dt>{variant.dimensions.every(value => value > 0) && (product.category === "eden" || product.category === "eclat") ? t.dimensions : t.dimensionsPlain}</dt><dd dir="ltr">{dimensionsText(variant, locale)}</dd></div>}
         {variant.centres !== undefined && <div><dt>{t.centres}</dt><dd dir="ltr">{centresText(variant.centres, locale)}</dd></div>}
-        {power ? <div><dt>{product.category === "eclat" ? t.resistance : t.thermalPower}</dt><dd dir="ltr">{power} W</dd></div> : null}
+        {powers.map(([label, power]) => power ? <div key={label}><dt>{label}</dt><dd dir="ltr">{power} W</dd></div> : null)}
       </dl>}
       <div className="quick-actions">
         {variant && <AddToQuote locale={locale} lineId={`v:${variant.id}`} onAdd={() => { if ((room?.scene.paints.length ?? 0) > 1) setLinePaint(`v:${variant.id}`, paint); }} />}

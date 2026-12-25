@@ -15,21 +15,21 @@ export function requiredPower(surface: number, ceiling: number) {
   return Math.round(surface * ceiling * coefficient);
 }
 
-/** Heat an appliance can deliver: announced thermal output for hot water, element power for electric models. */
-export function variantOutput(variant: ProductVariant, basis: SizingBasis) {
-  return basis === "electric" ? variant.resistance ?? 0 : variant.thermalPower;
-}
+/** What a version gives to the bathroom: the « puissance thermique » of EDDFA's own tables, for hot water and for electricity
+ *  alike. The power of an electric model's element has nothing to do with the choice (EDDFA, 25 December 2026); it is written
+ *  by its name once the model is chosen. */
+export const variantOutput = (variant: ProductVariant) => variant.thermalPower;
 
-// ECLAT comes as two models with their own powers, EDDFA's own table: Classique 150, 250 and 400 W, Confort 200, 300, 400
-// and 600 W. The visitor chooses one before the bathroom (EDDFA's note of 23 December 2026: Confort or Classique comes
+// ECLAT comes as two models with their own powers, EDDFA's own table: Classique 310, 420 and 542 W, Confort 317, 435, 544
+// and 680 W. The visitor chooses one before the bathroom (EDDFA's note of 23 December 2026: Confort or Classique comes
 // before the surface, since the power and the picture are not the same), so an advice never mixes them.
 export type ElectricModel = "classique" | "confort";
 export const electricModels: ElectricModel[] = ["classique", "confort"];
 export const electricModel = (product: Pick<CatalogProduct, "id">): ElectricModel => product.id.includes("confort") ? "confort" : "classique";
 /** The electric articles the sizing tools advise, one model or both. */
 export const electricArticles = (products: CatalogProduct[], model?: ElectricModel | null) => products.filter(product => product.category === "eclat" && !product.noSizing && (!model || electricModel(product) === model));
-/** The powers a model comes in, smallest first: [150, 250, 400]. */
-export const electricPowers = (products: CatalogProduct[], model: ElectricModel) => [...new Set(electricArticles(products, model).flatMap(product => product.variants.map(variant => variant.resistance ?? 0)))].filter(power => power > 0).sort((a, b) => a - b);
+/** The heat a model comes in, smallest first: [310, 420, 542]. */
+export const electricPowers = (products: CatalogProduct[], model: ElectricModel) => [...new Set(electricArticles(products, model).flatMap(product => product.variants.map(variantOutput)))].filter(power => power > 0).sort((a, b) => a - b);
 
 export type SizingOption = { product: CatalogProduct; variant: ProductVariant; output: number; units: number };
 export type SizingResult = { best: SizingOption | null; alternatives: SizingOption[] };
@@ -40,7 +40,7 @@ export type SizingResult = { best: SizingOption | null; alternatives: SizingOpti
 export function recommend(products: CatalogProduct[], basis: SizingBasis, power: number, centres?: number): SizingResult {
   const options = products
     .filter(product => product.category !== "bundle" && !product.noSizing)
-    .flatMap(product => product.variants.map(variant => ({ product, variant, output: variantOutput(variant, basis), units: 1 })))
+    .flatMap(product => product.variants.map(variant => ({ product, variant, output: variantOutput(variant), units: 1 })))
     .filter(option => option.output > 0 && (centres === undefined || option.variant.centres === centres))
     .sort((a, b) => a.output - b.output || a.variant.dimensions[0] - b.variant.dimensions[0]);
   if (!options.length || power <= 0) return { best: null, alternatives: [] };

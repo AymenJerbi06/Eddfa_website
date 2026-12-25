@@ -27,7 +27,8 @@ function WarmRadiators({ units, load }: { units: number; load: number }) {
 // follows the client's notes like the home page's guide: no insulation question (the insulation is taken as correct,
 // 40 W per m³), the surface from 1.5 m² to « plus de 15 m² », and on EDEN the pipe centres of the visitor's installation
 // (40 to 60 cm), which decide the radiator's width; on ECLAT, first Classique or Confort (EDDFA, 23 December 2026), so that
-// the advice, its power and its photo stay with one model. How the power is worked out is not shown (EDDFA, 22 December 2026:
+// the advice, its power and its photo stay with one model, chosen by the heat it gives; its element's power is written beside
+// it, by its name (EDDFA, 25 December 2026). How the power is worked out is not shown (EDDFA, 22 December 2026:
 // « we don't have to show how the calculation is done »): the answer, and a line saying the team confirms it.
 export function SizingCalculator({ locale, family }: { locale: Locale; family: ProductFamily }) {
   const t = messages[locale];
@@ -66,6 +67,7 @@ export function SizingCalculator({ locale, family }: { locale: Locale; family: P
   const pickName = best ? `${best.units > 1 ? `${best.units} × ` : ""}${best.product.title[locale]}` : "";
   const large = surface >= sizingRanges.surface.max;
   const surfaceText = large ? t.surfaceMore : `${formatDecimal(surface, locale)} m²`;
+  const watts = (value: number) => `${best && best.units > 1 ? `${best.units} × ` : ""}${formatWhole(value)} W`;
   const spec = (variant: ProductVariant) => `${sizeText(variant, locale)}${variant.centres !== undefined ? ` · E ${centimetres(variant.centres, locale)} cm` : ""}`;
   return <section id="choisir" className="section plate sizing-section"><div className="container">
     <div className="section-heading"><span className="eyebrow">{t.sizingEyebrow}</span><h2>{t.sizingTitle}</h2><p>{t.sizingText}</p></div>
@@ -74,7 +76,7 @@ export function SizingCalculator({ locale, family }: { locale: Locale; family: P
         {!eden && <fieldset className="segmented models" style={{ "--index": electricModels.indexOf(electric), "--count": electricModels.length } as React.CSSProperties}>
           <legend>{t.guideElectric}</legend>
           <div className="segmented-track"><SegmentedThumb index={electricModels.indexOf(electric)} />{electricModels.map(key => <label key={key} className={electric === key ? "active" : undefined}><input type="radio" name={`${id}-model`} value={key} checked={electric === key} onChange={() => { setElectric(key); keep("eddfa-electric", key); }} /><bdi>{key === "confort" ? "Confort" : "Classique"}</bdi></label>)}</div>
-          <p className="segmented-hint">{electric === "confort" ? t.guideConfort : t.guideClassique}{powers.length > 0 && ` · ${t.guidePowers.replace("{from}", String(powers[0])).replace("{to}", String(powers[powers.length - 1]))}`}</p>
+          <p className="segmented-hint">{electric === "confort" ? t.guideConfort : t.guideClassique}{powers.length > 0 && ` · ${t.thermalPower} ${t.guidePowers.replace("{from}", String(powers[0])).replace("{to}", String(powers[powers.length - 1]))}`}</p>
         </fieldset>}
         <div className="slider-field">
           <div className="slider-head"><label htmlFor={`${id}-surface`}>{t.surface}</label><output htmlFor={`${id}-surface`} dir="ltr">{surfaceText}</output></div>
@@ -99,7 +101,11 @@ export function SizingCalculator({ locale, family }: { locale: Locale; family: P
           </div>{best && <WarmRadiators key={`${best.variant.id}-${best.units}`} units={best.units} load={power / (best.output * best.units)} />}</div>
           {best ? <div className="sizing-pick" key={`${best.variant.id}-${best.units}`}>
             <div className="sizing-thumb">{photo && <Photo src={photo} alt={`${best.product.title[locale]} ${t.roomAlt}`} sizes="(max-width: 640px) 42vw, 200px" />}</div>
-            <div><span className="eyebrow">{t.recommended}</span><h3><bdi>{pickName}</bdi></h3><p className="sizing-spec" dir="ltr">{spec(best.variant)} · <span className="figure">{best.units > 1 ? `${best.units} × ` : ""}{formatWhole(best.output)} W</span></p></div>
+            <div><span className="eyebrow">{t.recommended}</span><h3><bdi>{pickName}</bdi></h3>{eden ? <p className="sizing-spec" dir="ltr">{spec(best.variant)} · <span className="figure">{watts(best.output)}</span></p> : <>
+              <p className="sizing-spec" dir="ltr">{spec(best.variant)}</p>
+              <p className="sizing-spec sizing-watts"><span>{t.thermalPower}</span> <bdi className="figure" dir="ltr">{watts(best.output)}</bdi></p>
+              <p className="sizing-spec sizing-watts"><span>{t.resistance}</span> <bdi className="figure" dir="ltr">{watts(best.variant.resistance ?? 0)}</bdi></p>
+            </>}</div>
           </div> : <p className="sizing-warning guide-instead">{instead ? t.guideNeedConfort : t.noneAtAll} {tryConfort}</p>}
           {best && best.units > 1 && <p className="sizing-warning guide-instead">{instead ? t.guideOneConfort.replace("{n}", String(best.units)).replace("{size}", `\u2066${centimetres(instead.variant.dimensions[0], locale)}\u00a0cm\u2069`).replace("{power}", `\u2066${formatWhole(instead.output)}\u00a0W\u2069`) : t.noneSingle} {tryConfort}</p>}
           {large && <p className="sizing-warning">{t.largeRoom}</p>}

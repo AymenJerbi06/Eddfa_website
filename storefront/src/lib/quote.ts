@@ -16,8 +16,10 @@ export function clampQuantity(value: number) {
   return Math.min(maxQuantity, Math.max(1, Math.round(value)));
 }
 
+// An electric line also names its element, so EDDFA's team and an installer know which one is asked for.
 function lineDetail(variant: ProductVariant, locale: Locale) {
-  return variant.dimensions[0] > 0 ? variantLabel(variant, locale) : "";
+  if (variant.dimensions[0] <= 0) return "";
+  return `${variantLabel(variant, locale)}${variant.resistance !== undefined ? ` · ${messages[locale].quoteElement.replace("{power}", String(variant.resistance))}` : ""}`;
 }
 
 /** A version with a photo of its own (each size of ECLAT has one) shows it in every colour; the others show the article's. */

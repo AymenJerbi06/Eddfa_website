@@ -80,14 +80,14 @@ test("active image records only use existing EDDFA renditions", () => {
 
 test("quote variant descriptions distinguish electrical and thermal power", () => {
   const variant = products.find(p => p.id === "eclat-confort")!.variants[3];
-  assert.equal(variantLabel(variant), "120 × 50 cm · 600 W");
+  assert.equal(variantLabel(variant), "120 × 50 cm", "no watts without their name (25 December 2026)");
   assert.match(variantSummary(variant, "fr"), /Puissance de la résistance: 600 W/);
   assert.match(variantSummary(variant, "fr"), /Puissance thermique: 680 W/);
   assert.match(variantSummary(variant, "ar"), /600 W/);
   assert.match(variantSummary(variant, "ar"), /120 × 50 × 2.5 cm/);
   assert.match(variantSummary(variant, "en"), /Element power: 600 W/);
   const nounou = products.find(p => p.id === "eclat-nounou")!.variants[1];
-  assert.equal(variantLabel(nounou), "Confort · 200 W");
+  assert.equal(variantLabel(nounou), "Confort");
   const michelaire = products.find(p => p.id === "extra-michelaire")!.variants[0];
   assert.equal(variantLabel(michelaire), "80 cm · E 45", "no width where EDDFA gives none");
 });

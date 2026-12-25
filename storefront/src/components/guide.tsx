@@ -46,8 +46,9 @@ const photoOf = (product: CatalogProduct, variant: ProductVariant, color: Finish
 // questions, in 3D and to the right shape: it starts as bare aluminium; the heating brings its valves or its thermostat,
 // the bathroom its height and width, the colour runs down the metal, and at the end its tubes warm one after the other.
 // It turns under a finger. Without WebGL the drawing of the technical sheet takes its place. When the room needs several,
-// several hang on the wall, and the power of what is shown is written under it (EDDFA, 23 December 2026: the picture has to
-// change at the right powers).
+// several hang on the wall, and the heat of what is shown is written under it (EDDFA, 23 December 2026: the picture has to
+// change at the right powers). An electric radiator is chosen by the heat it gives, the « puissance thermique » of EDDFA's
+// table; its element's power only appears in the summary, by its name (EDDFA, 25 December 2026).
 export function HomeGuide({ locale }: { locale: Locale }) {
   const t = messages[locale];
   const id = useId();
@@ -167,13 +168,13 @@ export function HomeGuide({ locale }: { locale: Locale }) {
     ...(step > 2 && color ? [[2, `${t.resultColor}${colon(locale)}${colorName}`] as [number, string]] : []),
   ];
   const powersOf = (key: ElectricModel) => { const powers = electricPowers(catalog, key); return powers.length ? t.guidePowers.replace("{from}", String(powers[0])).replace("{to}", String(powers[powers.length - 1])) : ""; };
-  // Under the radiator: what it is so far, its size and the power it gives.
+  // Under the radiator: what it is so far, its size and the heat it gives.
   const wall = step >= 1 ? advised : null;
   const known = step >= 1 ? `${wall && wall.units > 1 ? `${wall.units} × ` : ""}${model?.product.title[locale] ?? ""}` : step === MODEL && electric ? sample?.title[locale] : family?.name;
   const modelLine = model && <p className="guide-model">
     <strong key={range ? known : "bare"}><bdi>{range ? known : colorName || t.bare}</bdi></strong>
     {range && step >= 1 && <span dir="ltr">{sizeText(model.variant, locale)}{wall ? <> · <b>{wall.units > 1 ? `${wall.units} × ` : ""}{formatWhole(wall.output)} W</b></> : ""}</span>}
-    {range && step < 1 && <span>{step === MODEL && electric ? powersOf(electric) : family?.kind[locale]}</span>}
+    {range && step < 1 && <span>{step === MODEL && electric ? `${t.thermalPower} ${powersOf(electric)}` : family?.kind[locale]}</span>}
   </p>;
   // On a phone the step's name takes its own line beside the radiator, so the dot goes there.
   const progress = step < RESULT ? <>{t.guideProgress.replace("{n}", String(Math.floor(step) + 1))}<span className="guide-dot"> · </span><span className="guide-name">{step === MODEL ? t.guideModel : t.guideSteps[step]}</span></> : t.guideResult;
@@ -213,7 +214,7 @@ export function HomeGuide({ locale }: { locale: Locale }) {
           <div ref={choices} className="guide-choices guide-models">{electricModels.map(key => <label key={key} className={electric === key ? "active" : undefined}>
             <input type="radio" name={`${id}-model`} value={key} checked={electric === key} onChange={() => { setElectric(key); setMissing(null); }} />
             <span className="guide-element" aria-hidden="true"><Photo src={modelPhotos[key]} alt="" sizes="(max-width: 640px) 44vw, 220px" /></span>
-            <strong><bdi>{modelNames[key]}</bdi></strong><small>{key === "confort" ? t.guideConfort : t.guideClassique}</small><small className="guide-powers">{powersOf(key)}</small>
+            <strong><bdi>{modelNames[key]}</bdi></strong><small>{key === "confort" ? t.guideConfort : t.guideClassique}</small><small className="guide-powers"><span>{t.thermalPower}</span> {powersOf(key)}</small>
           </label>)}</div>
           {missingLine}
         </fieldset>}
@@ -254,7 +255,8 @@ export function HomeGuide({ locale }: { locale: Locale }) {
                 <div><dt>{t.resultName}</dt><dd><h3 data-step-focus tabIndex={-1}><bdi>{pickName}</bdi></h3></dd></div>
                 <div><dt>{t.resultSize}</dt><dd dir="ltr">{sizeText(best.variant, locale)}{best.variant.centres !== undefined ? ` · E ${centimetres(best.variant.centres, locale)} cm` : ""}</dd></div>
                 <div><dt>{t.resultColor}</dt><dd><span className={`swatch small ${color}`} aria-hidden="true" />{colorName}</dd></div>
-                <div><dt>{t.resultPower}</dt><dd><bdi dir="ltr" className="figure">{best.units > 1 ? `${best.units} × ` : ""}{formatWhole(best.output)} W</bdi> <small>({t.requiredPower} <bdi dir="ltr" className="figure">≈ {formatWhole(shownPower)} W</bdi>)</small></dd></div>
+                <div><dt>{t.thermalPower}</dt><dd><bdi dir="ltr" className="figure">{best.units > 1 ? `${best.units} × ` : ""}{formatWhole(best.output)} W</bdi> <small>({t.requiredPower} <bdi dir="ltr" className="figure">≈ {formatWhole(shownPower)} W</bdi>)</small></dd></div>
+                {best.variant.resistance !== undefined && <div><dt>{t.resistance}</dt><dd><bdi dir="ltr" className="figure">{best.units > 1 ? `${best.units} × ` : ""}{formatWhole(best.variant.resistance)} W</bdi></dd></div>}
               </dl>
             </div>
             {insteadLine || (best.units > 1 && <p className="guide-warning">{t.noneSingle}</p>)}

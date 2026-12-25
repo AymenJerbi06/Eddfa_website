@@ -6,7 +6,7 @@ import { Calculator, ChevronLeft, ChevronRight, Download, Expand, ExternalLink, 
 import { colon, company, connectionKind, facebookUrl, familyById, installationGuides, installationKind, isRtl, messages, paintName, type CatalogProduct, type Locale, type Paint } from "@/lib/content";
 import { centresText, dimensionsText, tubeGroups, variantLabel } from "@/lib/products";
 import { radiatorPose } from "@/lib/radiator-model";
-import { centimetres, sizeText, weightText } from "@/lib/sizing";
+import { centimetres, sizeText, variantOutput, weightText } from "@/lib/sizing";
 import { setLinePaint } from "@/lib/basket";
 import { Photo } from "./media";
 import { GalleryDialog } from "./galleries";
@@ -22,7 +22,8 @@ import { Radiator3D } from "./radiator-3d";
 import { brush, choosePaint, PaintDots, PaintedPhoto, rememberedPaint, usePaint } from "./paint";
 import { photosIn, sceneOf } from "@/lib/scenes";
 
-// The two figures a visitor compares first, read from the catalogue: heights, then heat (element power for ECLAT).
+// The two figures a visitor compares first, read from the catalogue: heights, then the heat given (for ECLAT too, never its
+// element's power: EDDFA, 25 December 2026).
 export function quickFacts(product: CatalogProduct, locale: Locale) {
   const span = (values: number[], unit: string) => {
     const list = values.filter(value => value > 0);
@@ -31,7 +32,7 @@ export function quickFacts(product: CatalogProduct, locale: Locale) {
     const show = (value: number) => unit === "cm" ? centimetres(value, locale) : `${value}`;
     return low === high ? `${show(low)} ${unit}` : `${show(low)} – ${show(high)} ${unit}`;
   };
-  const heat = product.variants.map(variant => product.category === "eclat" ? variant.resistance ?? 0 : variant.thermalPower);
+  const heat = product.variants.map(variantOutput);
   // EOLE and ELAN carry weight, not heat: their figure is the load.
   if (product.category === "eole" || product.category === "elan") return [span(product.variants.map(variant => variant.dimensions[0]), "cm"), span(product.variants.map(variant => variant.totalLoad ?? 0), "kg")].filter(Boolean).join(" · ");
   return [span(product.variants.map(variant => variant.dimensions[0]), "cm"), span(heat, "W")].filter(Boolean).join(" · ");

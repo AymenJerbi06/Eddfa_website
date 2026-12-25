@@ -112,10 +112,11 @@ test("sizing formula and model choice follow EDDFA's coefficient and tables", ()
   assert.equal(pick(recommend(eden, "thermal", 500, 600)), "1xeden-100-600");
   assert.equal(pick(recommend(eden, "thermal", 900)), "1xeden-150-600");
   assert.equal(pick(recommend(eden, "thermal", 1000)), "2xeden-150-600");
-  // Electric models heat with their element's power, not the radiator's thermal output; NOUNOU is not for bathrooms.
-  assert.equal(pick(recommend(eclat, "electric", 350)), "1xeclat-classic-1000");
+  // Electric models are chosen by their « puissance thermique » too, never by their element's power (EDDFA, 25 December
+  // 2026; notes-25-december.test.ts); NOUNOU is not for bathrooms.
+  assert.equal(pick(recommend(eclat, "electric", 350)), "1xeclat-classic-800");
   // Several together, still as close to the need as the model allows (23 December 2026; notes-23-december.test.ts).
-  assert.equal(pick(recommend(electricArticles(products, "confort"), "electric", 650)), "2xeclat-confort-1000");
+  assert.equal(pick(recommend(electricArticles(products, "confort"), "electric", 700)), "2xeclat-confort-800");
   assert.ok(!recommend(eclat, "electric", 150).best?.product.noSizing);
   assert.equal(recommend(eclat, "electric", 5000).best, null);
   assert.equal(recommend(eden, "thermal", 0).best, null);
@@ -126,7 +127,7 @@ test("quote lines cover every version and every range, and preselect where the v
   assert.deepEqual(groups.map(group => [group.key, group.lines.length]), [["eden", 20], ["eclat", 9], ["extra", 6], ["eole", 3], ["elan", 1], ["eclipse", 2]]);
   // In centimetres since 22 December 2026 (EDDFA: « turn everything into centimetres »).
   assert.equal(groups[0].lines[0].detail, "80 × 42,5 cm · E 40");
-  assert.equal(groups[1].lines[0].detail, "60 × 50 cm · 150 W");
+  assert.equal(groups[1].lines[0].detail, "60 × 50 cm · résistance 150 W", "the element's power, by its name (25 December 2026)");
   assert.equal(groups[2].lines[0].detail, "80 cm · E 45");
   assert.deepEqual(initialSelection(products, groups, { ref: "eden-100-500", qty: "3" }), { "v:eden-100-500": 3 });
   assert.deepEqual(initialSelection(products, groups, { ref: "eclat-nounou" }), { "v:eclat-nounou-classique": 1 });
@@ -381,7 +382,7 @@ test("nothing turns, glides or counts by itself but the first section's loop the
   }
   assert.deepEqual(messages.fr.facts.map(fact => `${fact.value} => ${fact.label}`), ["Spécialité => Fabrication en aluminium", "Certifié EN 442 => Par Veritas", "100 % => Produit tunisien", "Environnement => Produits écologiques", "6 articles => Fabriqués par nos soins"]);
   const catalog = source("../src/components/catalog.tsx");
-  assert.ok(catalog.includes('product.category === "eclat" ? variant.resistance ?? 0 : variant.thermalPower'), "card figures: element power for ECLAT, announced output for EDEN");
+  assert.ok(catalog.includes("const heat = product.variants.map(variantOutput);"), "card figures: the heat given, for ECLAT as for EDEN (25 December 2026)");
 });
 
 // The client's notes, 18 December 2026: « Avez-vous une chaudière et une installation de chauffage central », the

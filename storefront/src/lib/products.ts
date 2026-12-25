@@ -12,12 +12,13 @@ export function dimensionsText(variant: ProductVariant, locale: Locale = "fr") {
 /** The distance between the two water connections, « 42,5 cm ». */
 export const centresText = (centres: number, locale: Locale = "fr") => `${centimetres(centres, locale)} cm`;
 
-/** The short name of a version, as the version buttons, the quote lines and the forms show it. */
+/** The short name of a version, as the version buttons, the quote lines and the forms show it. An electric version goes by its
+ *  size: its two powers, the heat it gives and its element's, are never written without their names (EDDFA, 25 December 2026). */
 export function variantLabel(variant: ProductVariant, locale: Locale = "fr") {
   const [height, width] = variant.dimensions.map(value => centimetres(value, locale));
-  if (variant.name && variant.resistance !== undefined) return `${variant.name} · ${variant.resistance} W`;
+  if (variant.name && variant.resistance !== undefined) return variant.name;
   if (variant.name) return `${variant.name} · ${dimensionsText(variant, locale)}`;
-  if (variant.resistance !== undefined) return `${height} × ${width} cm · ${variant.resistance} W`;
+  if (variant.resistance !== undefined) return `${height} × ${width} cm`;
   if (variant.centres !== undefined) return `${variant.dimensions[1] > 0 ? `${height} × ${width}` : height} cm · E ${centimetres(variant.centres, locale)}`;
   return dimensionsText(variant, locale);
 }
